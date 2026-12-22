@@ -1,0 +1,254 @@
+package com.c3team21.weave
+
+import android.app.Application
+import androidx.compose.runtime.*
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.URL
+import javax.net.ssl.HttpsURLConnection
+import java.time.LocalDate
+
+fun JSONArray.rows() = List(length()) { getJSONObject(it) }
+fun JSONObject.field(key: String) = if (isNull(key)) "" else optString(key)
+val JSONObject.id get() = field("id")
+data class Story(val book:String, val title:String, val subtitle:String, val body:String, val image:String?)
+
+private class Backend {
+    private val host = BuildConfig.SUPABASE_HOST
+    private val key = BuildConfig.SUPABASE_PUBLISHABLE_KEY
+    var token = ""
+
+    suspend fun request(path:String, method:String="GET", body:JSONObject?=null) = withContext(Dispatchers.IO) {
+        check(host.isNotBlank() && key.isNotBlank()) { "Set the Supabase staging configuration in local.properties." }
+        val conn = URL("https://$host/$path").openConnection() as HttpsURLConnection
+        try {
+            conn.instanceFollowRedirects = false
+            conn.requestMethod = method
+            conn.connectTimeout = 10000
+            conn.readTimeout = 15000
+            conn.setRequestProperty("apikey",key)
+            if (token.isNotEmpty()) conn.setRequestProperty("Authorization","Bearer $token")
+            body?.let {
+                conn.setRequestProperty("Content-Type","application/json")
+                conn.doOutput = true
+                conn.outputStream.use { stream -> stream.write(it.toString().toByteArray()) }
+            }
+            val code = conn.responseCode
+            check(code in 200..299) {
+                when {
+                    path.startsWith("auth/") -> "Sign-in failed. Check your email and password."
+                    code == 401 -> "Session expired. Please sign out and sign in again."
+                    else -> "Request failed ($code). Please try again."
+                }
+            }
+            conn.inputStream.bufferedReader().use { it.readText() }
+        } finally { conn.disconnect() }
+    }
+
+    suspend fun list(query:String) = JSONArray(request("rest/v1/$query")).rows()
+}
+
+class WeaveModel(app:Application): AndroidViewModel(app) {
+    val navigator=Navigator()
+    private val api = Backend()
+    val discussions = mutableStateMapOf<String,List<JSONObject>>()
+    private var blockedAuthors = emptySet<String>()
+    private var reportedIds = emptySet<String>()
+    fun loadDiscussion(post:String) = execute { readComments(post) }
+    private suspend fun readComments(post:String) {
+        val rows=api.list("comments?post_id=eq.$post&order=created_at.asc,id.asc")
+        discussions[post]=rows.filterNot {
+            it.optBoolean("is_deleted") || it.field("user_id") in blockedAuthors || it.id in reportedIds
+        }
+    }
+    fun comment(post:String, parent:String?, text:String, done:(String)->Unit) = execute {
+        check(user.isNotEmpty()) { "Sign in to comment." }
+        check(parent==null || discussions[post].orEmpty().any { it.id==parent }) { "This comment is no longer available." }
+        val body=text.trim()
+        require(body.isNotBlank() && body.codePointCount(0,body.length)<=2000)
+        val id=java.util.UUID.randomUUID().toString()
+        val values=JSONObject().put("id",id).put("user_id",user).put("post_id",post).put("body",body)
+        if(parent!=null) values.put("parent_comment_id",parent)
+        api.request("rest/v1/comments","POST",values)
+        // The insert succeeded. A failed refresh must never send the same reply twice.
+        discussions[post]=discussions[post].orEmpty()+values.put("created_at",java.time.Instant.now().toString())
+        done(id)
+        readComments(post)
+        refresh()
+    }
+    fun report(type:String,id:String,reason:String) = execute {
+        check(user.isNotBlank())
+        api.request("rest/v1/content_reports","POST",JSONObject(mapOf(
+            "reporter_id" to user,"target_type" to type,"target_id" to id,"reason" to reason)))
+        reportedIds=reportedIds+id
+        discussions.keys.toList().forEach { key -> discussions[key]=discussions[key].orEmpty().filterNot { it.id==id } }
+        if(type=="post" && navigator.stack.last().row?.id==id) navigator.back()
+        refresh()
+    }
+    fun draft() = prefs.getString("draft-$user","").orEmpty()
+    fun saveDraft(text:String) { prefs.edit().putString("draft-$user",text).apply() }
+    fun publish(body:String,done:()->Unit) = execute {
+        check(user.isNotEmpty())
+        val tags=Regex("#([\\p{L}\\p{M}\\p{N}_]+)").findAll(body).map { it.groupValues[1] }.distinct().take(10).toList()
+        val post=JSONObject().put("content",body.trim()).put("user_id",user).put("post_type","text")
+        if(tags.isNotEmpty()) post.put("tags",JSONArray(tags))
+        api.request("rest/v1/posts","POST",post)
+        saveDraft("")
+        latest=true
+        done()
+        refresh()
+    }
+    private val prefs = app.getSharedPreferences("library",0)
+    var saved by mutableStateOf(prefs.getStringSet("saved",emptySet()).orEmpty().toSet())
+    var read by mutableStateOf(prefs.getStringSet("read",emptySet()).orEmpty().toSet())
+    var fontSize by mutableIntStateOf(prefs.getInt("size",19))
+    val stories = run {
+        val images = app.assets.list("images").orEmpty().toSet()
+        val json = app.assets.open("library.json").bufferedReader().use { JSONObject(it.readText()) }
+        json.getJSONArray("collections").rows().flatMap { book ->
+            book.getJSONArray("stories").rows().map {
+                val file = it.field("image")+".jpg"
+                Story(book.field("collectionName"),it.field("title"),it.field("subtitle"),it.field("story"),
+                    if(file in images) "file:///android_asset/images/$file" else null)
+            }
+        }
+    }
+    val today get() = stories[LocalDate.now().dayOfYear % stories.size]
+    fun save(story:Story) {
+        saved = if(story.title in saved) saved-story.title else saved+story.title
+        prefs.edit().putStringSet("saved",saved).apply()
+    }
+    fun markRead(story:Story) {
+        read = read+story.title
+        prefs.edit().putStringSet("read",read).apply()
+    }
+    fun resize(delta:Int) {
+        fontSize = (fontSize+delta).coerceIn(15,29)
+        prefs.edit().putInt("size",fontSize).apply()
+    }
+
+    var user by mutableStateOf("")
+        private set
+    var busy by mutableStateOf(false)
+    var error by mutableStateOf("")
+    var data by mutableStateOf<Map<String,List<JSONObject>>>(emptyMap())
+        private set
+    operator fun get(key:String) = data[key].orEmpty()
+    fun name(id:String) = this["people"].find { it.id==id }?.field("name").orEmpty().ifBlank { "Weave member" }
+    fun has(table:String,key:String,id:String) = this[table].any { it.field(key)==id }
+
+    private fun execute(action:suspend ()->Unit) {
+        if(busy) return
+        busy=true
+        error=""
+        viewModelScope.launch {
+            try { action() }
+            catch(e:CancellationException) { throw e }
+            catch(e:IllegalStateException) { error=e.message.orEmpty() }
+            catch(e:Exception) { error="Couldn’t connect to Weave. Check your connection and retry." }
+            finally { busy=false }
+        }
+    }
+
+    fun login(email:String,password:String) = execute {
+        val result = JSONObject(api.request("auth/v1/token?grant_type=password","POST",
+            JSONObject().put("email",email.trim()).put("password",password)))
+        discussions.clear()
+        api.token=result.getString("access_token")
+        if(navigator.stack.last().title=="Sign in") navigator.back() else navigator.tab("Home")
+        user=result.getJSONObject("user").getString("id")
+        refresh()
+    }
+    fun logout() {
+        if(busy) return
+        navigator.tab("Home")
+        discussions.clear()
+        blockedAuthors=emptySet()
+        reportedIds=emptySet()
+        thread=emptyList()
+        currentQuery=""
+        api.token=""
+        user=""
+        data=emptyMap()
+        ranked=emptyList()
+        error=""
+    }
+    var prompt by mutableStateOf("")
+    var latest by mutableStateOf(false)
+    var ranked by mutableStateOf(emptyList<JSONObject>())
+        private set
+    fun account(action:String, run:()->Unit) {
+        if(user.isBlank()) prompt=action else run()
+    }
+    fun reload() = execute { refresh() }
+
+    private suspend fun refresh() = supervisorScope {
+        val blocked = if(user.isBlank()) emptySet() else api.list("blocked_users?select=blocked_id&blocker_id=eq.$user").map { it.field("blocked_id") }.toSet()
+        blockedAuthors=blocked
+        reportedIds=if(user.isBlank()) emptySet() else api.list("content_reports?select=target_id&reporter_id=eq.$user").map { it.field("target_id") }.toSet()
+        discussions.keys.toList().forEach { key ->
+            discussions[key]=discussions[key].orEmpty().filterNot { it.field("user_id") in blocked || it.id in reportedIds }
+        }
+        val ranking = async { runCatching { api.list("rpc/buzz_feed?p_limit=300") }.getOrNull() }
+        val queries = mapOf(
+            "people" to "public_profiles?select=id,name,username,bio,profile_picture",
+            "Buzz" to "posts?order=created_at.desc&limit=300",
+            "Community" to "communities?order=name",
+            "InTown" to "events?order=date.asc&date=gte.${LocalDate.now()}",
+        ) + if(user.isEmpty()) emptyMap() else mapOf(
+            "likes" to "likes?user_id=eq.$user",
+            "bookmarks" to "bookmarks?user_id=eq.$user",
+            "community_memberships" to "community_memberships?user_id=eq.$user",
+            "event_participations" to "event_participations?user_id=eq.$user&status=eq.going",
+            "Chats" to "conversations?participant_ids=cs.{$user}&order=last_message_at.desc.nullslast"
+        )
+        val results = queries.mapValues { (_,query) -> async {
+            runCatching { api.list(query).filter { row ->
+                row.id !in reportedIds && listOf("id","user_id","created_by").none { row.field(it) in blocked } &&
+                    blocked.none { row.field("participant_ids").contains(it) }
+            } }
+        } }
+        data = results.mapValues { it.value.await().getOrDefault(emptyList()) }
+        ranked=rankBuzz(this@WeaveModel["Buzz"],ranking.await())
+        val failed = results.filterValues { it.await().isFailure }
+        if(failed.isNotEmpty()) error="Couldn’t load ${failed.keys.joinToString()}. Tap to retry."
+    }
+    fun change(table:String, values:Map<String,String>, remove:Boolean=false, done:()->Unit={}) = execute {
+        check(user.isNotEmpty()) { "Sign in to continue." }
+        if(remove) {
+            val filters=values.entries.joinToString("&") { "${it.key}=eq.${it.value}" }
+            api.request("rest/v1/$table?$filters","DELETE")
+        } else {
+            api.request("rest/v1/$table","POST",JSONObject(values))
+        }
+        done()
+        refresh()
+    }
+    var thread by mutableStateOf(emptyList<JSONObject>())
+    private var currentQuery by mutableStateOf("")
+    fun isCurrent(query:String) = currentQuery==query
+    fun loadThread(query:String) {
+        if(busy) return
+        if(currentQuery!=query) thread=emptyList()
+        currentQuery=query
+        execute { fetchThread(query) }
+    }
+    private suspend fun fetchThread(query:String) {
+        val rows=api.list(query+"&order=created_at.asc")
+        if(currentQuery==query) thread=rows.filter { row ->
+            !row.optBoolean("is_deleted") && listOf("user_id","sender_id","asker_id").all { key ->
+                row.field(key).isEmpty() || this["people"].any { it.id==row.field(key) }
+            }
+        }
+    }
+    fun send(table:String, values:Map<String,String>, done:()->Unit) = execute {
+        check(user.isNotEmpty()) { "Sign in to continue." }
+        api.request("rest/v1/$table","POST",JSONObject(values))
+        done()
+        fetchThread(currentQuery)
+
+    }
+}
