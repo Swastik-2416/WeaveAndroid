@@ -63,19 +63,15 @@ fun rankBuzz(posts:List<JSONObject>, ranking:List<JSONObject>?):List<JSONObject>
 @Composable fun BuzzFeed(m:WeaveModel,modifier:Modifier) {
     var refreshing by remember { mutableStateOf(false) }
     LaunchedEffect(m.busy) { if(!m.busy) refreshing=false }
-    val feed=if(m.latest) m["Buzz"] else m.ranked
-    val forYou=rememberLazyListState()
-    val latest=rememberLazyListState()
-    val list=if(m.latest) latest else forYou
-    Column(modifier.fillMaxSize()) {
-        PrimaryTabRow(selectedTabIndex=if(m.latest) 1 else 0,containerColor=colors.background,
-            divider={ HorizontalDivider(color=colors.surfaceVariant) }) {
-            listOf("For You","Latest").forEachIndexed { i,label ->
-                Tab(selected=m.latest==(i==1),onClick={m.latest=i==1},
-                    selectedContentColor=colors.primary,unselectedContentColor=colors.onSurfaceVariant,
-                    text={ Text(label,fontWeight=FontWeight.SemiBold) })
-            }
+    val feed=m.ranked
+    val list=rememberLazyListState()
+    LaunchedEffect(m.justPosted) {
+        if(m.justPosted!=null && feed.firstOrNull()?.id==m.justPosted) {
+            list.scrollToItem(0)
+            m.justPosted=null
         }
+    }
+    Column(modifier.fillMaxSize()) {
         PullToRefreshBox(isRefreshing=refreshing,onRefresh={refreshing=true;m.reload()},modifier=Modifier.fillMaxSize()) {
             if(m.data.isEmpty() && m.busy) CircularProgressIndicator(Modifier.align(Alignment.Center))
             LazyColumn(Modifier.fillMaxSize(),state=list,contentPadding=PaddingValues(14.dp),

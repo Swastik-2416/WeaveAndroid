@@ -10,7 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.*
@@ -19,7 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import org.json.JSONObject
 
-internal data class Branch(val row:JSONObject,val depth:Int,val replies:Int)
+internal data class Branch(val row:JSONObject,val depth:Int,val replies:Int,val continuing:Set<Int>)
 
 // Index once per refresh. The same tree backs post detail and a focused thread.
 internal class DiscussionTree(rows:List<JSONObject>) {
@@ -27,11 +30,13 @@ internal class DiscussionTree(rows:List<JSONObject>) {
     private val byId=rows.associateBy { it.id }
     fun visible(root:String?,hidden:Set<String>):List<Branch> = buildList {
         val visited=mutableSetOf<String>()
-        fun addBranch(row:JSONObject,depth:Int) {
+        fun addBranch(row:JSONObject,depth:Int,lines:Set<Int> = emptySet()) {
             if(!visited.add(row.id)) return
             val replies=children[row.id].orEmpty()
-            add(Branch(row,depth,replies.size))
-            if(depth<3 && row.id !in hidden) replies.forEach { addBranch(it,depth+1) }
+            add(Branch(row,depth,replies.size,lines))
+            if(depth<3 && row.id !in hidden) replies.forEachIndexed { i,child ->
+                addBranch(child,depth+1,if(i<replies.lastIndex) lines+depth else lines)
+            }
         }
         if(root==null) children[""].orEmpty().forEach { addBranch(it,0) }
         else byId[root]?.let { addBranch(it,0) }
@@ -165,16 +170,35 @@ internal class DiscussionTree(rows:List<JSONObject>) {
     val author=m["people"].find { it.id==row.field("user_id") }
     val name=m.name(row.field("user_id"))
     val depth=branch.depth
-    val size=if(collapsed) 24.dp else if(depth==0) 36.dp else 28.dp
-    val line=colors.onSurfaceVariant.copy(alpha=.22f)
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal=20.dp)) {
-        repeat(depth) {
-            Box(Modifier.width(28.dp).fillMaxHeight(),contentAlignment=Alignment.Center) {
-                VerticalDivider(color=line)
-            }
+    val size=if(depth==0) 36.dp else 28.dp
+    val line=colors.onSurfaceVariant.copy(alpha=.38f)
+    val top=if(depth==0) 12.dp else 4.dp
+    val indent=32.dp
+    // Each row paints the uninterrupted portions of its ancestors' stems.
+    // The last sibling terminates its parent's line at the elbow.
+    Column(Modifier.fillMaxWidth().padding(horizontal=20.dp).drawBehind {
+        fun axis(level:Int) = (indent*level + if(level==0) 18.dp else 14.dp).toPx()
+        val y=(top+24.dp).toPx()
+        val stroke=1.5.dp.toPx()
+        branch.continuing.forEach { level ->
+            drawLine(line,Offset(axis(level),0f),Offset(axis(level),this.size.height),stroke)
         }
-        Column(Modifier.weight(1f).padding(top=if(depth==0) 12.dp else 4.dp,bottom=4.dp)) {
-            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        if(depth>0) {
+            val x=axis(depth-1)
+            val radius=8.dp.toPx()
+            val elbow=Path().apply {
+                moveTo(x,0f)
+                lineTo(x,y-radius)
+                quadraticTo(x,y,x+radius,y)
+                lineTo((indent*depth).toPx(),y)
+            }
+            drawPath(elbow,line,style=Stroke(stroke))
+        }
+        if(!collapsed && branch.replies>0 && depth<3) {
+            drawLine(line,Offset(axis(depth),y+size.toPx()/2),Offset(axis(depth),this.size.height),stroke)
+        }
+    }.padding(start=indent*depth,top=top,bottom=4.dp)) {
+            Row(Modifier.heightIn(min=48.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Avatar(author,name,size) { if(author!=null) m.navigator.open("Author",author) }
                 Text(name,Modifier.weight(1f).clickable {
                     if(collapsed) collapse() else if(author!=null) m.navigator.open("Author",author)
@@ -201,4 +225,3 @@ internal class DiscussionTree(rows:List<JSONObject>) {
             }
         }
     }
-}

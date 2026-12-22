@@ -18,6 +18,12 @@ class DiscussionTest {
         assertEquals(1,rows[3].replies)
     }
 
+    @Test fun elbowsStopAtLastSibling() {
+        val rows=tree.visible(null,emptySet())
+        assertEquals(setOf(0),rows.first { it.row.id=="a11" }.continuing)
+        assertTrue(rows.first { it.row.id=="a2" }.continuing.isEmpty())
+    }
+
     @Test fun collapsedSubtreeKeepsSiblings() {
         val rows=tree.visible(null,setOf("a1"))
         assertEquals(listOf("a","a1","a2","b"),rows.map { it.row.id })

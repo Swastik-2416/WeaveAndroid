@@ -8,7 +8,7 @@ Run `./gradlew assembleDebug` to build or `./gradlew installDebug` with an emula
 
 Home, Search and the Folk Library work offline. The app includes a snapshot of 92 English stories from the Weave cultural library seed and 54 illustrations. Stories without matching artwork use a landscape drawn in Compose. Bookmarks, read status and text size are local to this installation.
 
-Guests can browse public Buzz posts, comments, communities, and upcoming events. Buzz uses the server ranking with local diversity and repost filtering, or newest-first ordering in Latest. The current feed loads up to 300 recent posts.
+Guests can browse public Buzz posts, comments, communities, and upcoming events. Buzz uses the server ranking with local diversity and repost filtering. The current feed loads up to 300 recent posts.
 
 For connected development add these properties to the ignored local.properties alongside sdk.dir.
 

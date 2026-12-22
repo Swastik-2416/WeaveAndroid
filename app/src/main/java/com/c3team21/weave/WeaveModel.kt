@@ -97,7 +97,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         if(tags.isNotEmpty()) post.put("tags",JSONArray(tags))
         api.request("rest/v1/posts","POST",post)
         saveDraft("")
-        latest=true
+
         done()
         refresh()
     }
@@ -177,7 +177,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         error=""
     }
     var prompt by mutableStateOf("")
-    var latest by mutableStateOf(false)
+    var justPosted by mutableStateOf<String?>(null)
     var ranked by mutableStateOf(emptyList<JSONObject>())
         private set
     fun account(action:String, run:()->Unit) {
