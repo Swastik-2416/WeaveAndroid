@@ -94,9 +94,9 @@ fun LazyListScope.social(page:Page,m:WeaveModel,nav:Navigator) {
                 Action("Refresh") { m.loadThread(query) }
             }
             val receiver=target.other(m.user)
-            if(m.user.isEmpty()) item {
+            if(m.user.isEmpty() || (title=="Questions" && !m.joined(target))) item {
                 Action("Join the discussion") {
-                    m.prompt="join the discussion"
+                    if(m.user.isEmpty()) m.prompt="join the discussion" else nav.open("About",target)
                 }
             } else if(title!="Messages" || target.optBoolean("is_group") || receiver!="") item {
                 ComposeText(when(title) {
@@ -170,17 +170,7 @@ fun JSONObject.other(user:String):String {
             Text(row.field("last_message"))
             Action("Open chat") { nav.open("Messages",row) }
         }
-        "Community" -> Panel {
-            Photo(row.field("cover_image_url"))
-            Heading(row.field("name"))
-            Text(row.field("about"))
-            Row {
-                val role=m["community_memberships"].find { it.field("community_id")==row.id }?.field("role")
-                if(role==null || role.equals("member",true)) Toggle(m,row,"community_memberships","community_id","Join","Leave")
-                else Text(role,Modifier.padding(12.dp))
-                TextButton({nav.open("Questions",row)}) { Text("Questions") }
-            }
-        }
+        "Community" -> CommunityCard(row,m,m.joined(row))
         else -> BuzzCard(row,m)
     }
 }

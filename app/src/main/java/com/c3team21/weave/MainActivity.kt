@@ -137,6 +137,14 @@ val colors @Composable get() = MaterialTheme.colorScheme
                     PostComposer(m,page,Modifier.padding(inset).consumeWindowInsets(inset))
                     return@SaveableStateProvider
                 }
+                if(title=="Community") {
+                    CommunityDirectory(m,Modifier.padding(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="About") {
+                    AboutGroup(page.row!!,m,Modifier.padding(inset))
+                    return@SaveableStateProvider
+                }
                 if(title=="Buzz") {
                     BuzzFeed(m,Modifier.padding(inset))
                     return@SaveableStateProvider
@@ -191,6 +199,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
                                 }
                             }
                         }
+                        "Participants" -> participants(page.row!!,m)
                         else -> social(page,m,nav)
                     }
                 }

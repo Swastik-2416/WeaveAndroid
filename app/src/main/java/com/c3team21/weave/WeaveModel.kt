@@ -237,8 +237,12 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             "people" to "public_profiles?select=id,name,username,bio,profile_picture",
             "Buzz" to "posts?order=created_at.desc&limit=300",
             "Community" to "communities?order=name",
+            "members" to "community_memberships?select=community_id,user_id,role,points_total",
+            "links" to "community_tags?select=community_id,tag_id",
+            "tags" to "tags?select=id,name",
             "InTown" to "events?order=date.asc&date=gte.${LocalDate.now()}",
         ) + if(user.isEmpty()) emptyMap() else mapOf(
+            "viewer" to "users?id=eq.$user&select=interests,state",
             "likes" to "likes?user_id=eq.$user",
             "bookmarks" to "bookmarks?user_id=eq.$user",
             "community_memberships" to "community_memberships?user_id=eq.$user",
