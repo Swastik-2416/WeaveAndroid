@@ -79,47 +79,25 @@ fun LazyListScope.social(page:Page,m:WeaveModel,nav:Navigator) {
             }
             items(m["Buzz"].filter { it.field("user_id")==m.user }) { SocialCard("Buzz",it,m,nav) }
         }
-        "Questions","Answers","Messages" -> {
+        "Messages" -> {
             val target=row!!
-            val (table,key,author)=when(title) {
-
-                "Questions" -> Triple("community_queries","community_id","asker_id")
-                "Answers" -> Triple("query_answers","query_id","user_id")
-                else -> Triple("messages","conversation_id","sender_id")
-            }
-
-            val query="$table?$key=eq.${target.id}"
+            val query="messages?conversation_id=eq.${target.id}"
             item {
                 LaunchedEffect(query,m.busy) { if(!m.busy && !m.isCurrent(query)) m.loadThread(query) }
                 Action("Refresh") { m.loadThread(query) }
             }
             val receiver=target.other(m.user)
-            if(m.user.isEmpty() || (title=="Questions" && !m.joined(target))) item {
-                Action("Join the discussion") {
-                    if(m.user.isEmpty()) m.prompt="join the discussion" else nav.open("About",target)
-                }
-            } else if(title!="Messages" || target.optBoolean("is_group") || receiver!="") item {
-                ComposeText(when(title) {
-                    "Questions" -> "Ask a question"
-                    "Answers" -> "Answer"
-
-                    else -> "Send message"
-                },m) { body,done ->
-                    val values=mutableMapOf(key to target.id,author to m.user)
-                    when(title) {
-                        "Messages" -> { values["content"]=body; if(!target.optBoolean("is_group")) values["receiver_id"]=receiver }
-                        "Questions" -> { values["title"]=body.take(100); values["body"]=body }
-                        else -> values["body"]=body
-                    }
-                    m.send(table,values,done)
+            if(target.optBoolean("is_group") || receiver!="") item {
+                ComposeText("Send message",m) { body,done ->
+                    val values=mutableMapOf("conversation_id" to target.id,"sender_id" to m.user,"content" to body)
+                    if(!target.optBoolean("is_group")) values["receiver_id"]=receiver
+                    m.send("messages",values,done)
                 }
             }
             if(m.isCurrent(query)) items(m.thread.asReversed()) { entry ->
                 Panel {
-                    Text(m.name(entry.field(author)),fontWeight=FontWeight.Bold,color=colors.primary)
-                    if(title=="Questions") Heading(entry.field("title"))
-                    Text(entry.field("body").ifEmpty { entry.field("content") })
-                    if(title=="Questions") Action("Answers") { nav.open("Answers",entry) }
+                    Text(m.name(entry.field("sender_id")),fontWeight=FontWeight.Bold,color=colors.primary)
+                    Text(entry.field("content"))
                 }
             }
         }

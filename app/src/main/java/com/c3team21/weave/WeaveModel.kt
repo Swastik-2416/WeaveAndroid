@@ -205,6 +205,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         discussions.clear()
         blockedAuthors=emptySet()
         reportedIds=emptySet()
+        answers=emptyList()
         thread=emptyList()
         currentQuery=""
         api.token=""
@@ -237,11 +238,14 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             "people" to "public_profiles?select=id,name,username,bio,profile_picture",
             "Buzz" to "posts?order=created_at.desc&limit=300",
             "Community" to "communities?order=name",
+            "questions" to "community_queries?is_deleted=eq.false&order=created_at.desc",
             "members" to "community_memberships?select=community_id,user_id,role,points_total",
             "links" to "community_tags?select=community_id,tag_id",
             "tags" to "tags?select=id,name",
             "InTown" to "events?order=date.asc&date=gte.${LocalDate.now()}",
         ) + if(user.isEmpty()) emptyMap() else mapOf(
+            "votes" to "answer_upvotes?select=answer_id&user_id=eq.$user",
+            "pods" to "pods?order=expires_at",
             "viewer" to "users?id=eq.$user&select=interests,state",
             "likes" to "likes?user_id=eq.$user",
             "bookmarks" to "bookmarks?user_id=eq.$user",
@@ -251,7 +255,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         )
         val results = queries.mapValues { (_,query) -> async {
             runCatching { api.list(query).filter { row ->
-                row.id !in reportedIds && listOf("id","user_id","created_by").none { row.field(it) in blocked } &&
+                row.id !in reportedIds && listOf("id","user_id","created_by","asker_id").none { row.field(it) in blocked } &&
                     blocked.none { row.field("participant_ids").contains(it) }
             } }
         } }
@@ -272,6 +276,44 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             api.request("rest/v1/$table","POST",JSONObject(values))
         }
         done()
+        refresh()
+    }
+    var answers by mutableStateOf(emptyList<JSONObject>())
+        private set
+    fun loadAnswers(id:String)=execute { readAnswers(id) }
+    private suspend fun readAnswers(id:String) {
+        answers=api.list("query_answers?query_id=eq.$id&is_deleted=eq.false&order=created_at.desc").filter {
+            it.field("user_id") !in blockedAuthors && it.id !in reportedIds
+        }
+    }
+    fun ask(group:JSONObject,title:String,body:String,tags:List<String>,done:()->Unit)=execute {
+        check(joined(group))
+        val question=JSONObject().put("community_id",group.id).put("asker_id",user)
+            .put("title",title.trim()).put("body",body.trim()).put("tags",JSONArray(tags)).put("status","open")
+        api.request("rest/v1/community_queries","POST",question)
+        done()
+        refresh()
+    }
+    fun answer(query:JSONObject,text:String,parent:String?,formal:Boolean,done:()->Unit)=execute {
+        check(user.isNotBlank() && query.field("status")=="open")
+        val answer=JSONObject().put("query_id",query.id).put("user_id",user).put("body",text.trim())
+            .put("parent_answer_id",parent).put("message_type",if(formal) "answer" else "chat")
+        api.request("rest/v1/query_answers","POST",answer)
+        done()
+        readAnswers(query.id)
+        refresh()
+    }
+    fun vote(answer:JSONObject)=execute {
+        check(user.isNotBlank())
+        if(has("votes","answer_id",answer.id)) {
+            api.request("rest/v1/answer_upvotes?answer_id=eq.${answer.id}&user_id=eq.$user","DELETE")
+        } else api.request("rest/v1/answer_upvotes","POST",JSONObject().put("answer_id",answer.id).put("user_id",user))
+        readAnswers(answer.field("query_id"))
+        refresh()
+    }
+    fun resolve(query:JSONObject,answer:JSONObject)=execute {
+        check(user.isNotBlank())
+        api.request("rest/v1/rpc/resolve_query","POST",JSONObject().put("p_query_id",query.id).put("p_answer_id",answer.id))
         refresh()
     }
     var thread by mutableStateOf(emptyList<JSONObject>())

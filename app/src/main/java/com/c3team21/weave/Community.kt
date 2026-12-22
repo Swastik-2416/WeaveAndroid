@@ -105,7 +105,7 @@ internal fun relevance(group:JSONObject,user:JSONObject?,count:Int):Double {
 @Composable fun CommunityCard(group:JSONObject,m:WeaveModel,joined:Boolean) {
     val count=m.members(group).size
     val public=group.optBoolean("is_public")
-    Surface(onClick={m.navigator.open(if(joined) "Questions" else "About",group)},shape=rounded,border=BorderStroke(1.dp,colors.surfaceVariant)) {
+    Surface(onClick={m.navigator.open(if(joined) "Group" else "About",group)},shape=rounded,border=BorderStroke(1.dp,colors.surfaceVariant)) {
         Column {
             Cover(group,150.dp)
             Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
@@ -166,7 +166,7 @@ internal fun relevance(group:JSONObject,user:JSONObject?,count:Int):Double {
             },Modifier.weight(1f),enabled=!m.busy) { Text("Join Group") }
             OutlinedButton({
                 if(m.navigator.stack.getOrNull(m.navigator.stack.lastIndex-1)?.title=="Group") m.navigator.back()
-                else m.navigator.open("Questions",group)
+                else m.navigator.open("Group",group)
             },Modifier.weight(1f)) { Text("See Group") }
         }
     }

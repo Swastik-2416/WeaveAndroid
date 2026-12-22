@@ -83,9 +83,17 @@ val colors @Composable get() = MaterialTheme.colorScheme
             Column(Modifier.statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
                     if(!root) IconButton({backDispatcher?.onBackPressed()}) { Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Back") }
-                    Text(page.story?.book ?: (if(title=="Author") "Profile" else title),Modifier.weight(1f).padding(start=6.dp),
+                    Text(page.story?.book ?: when(title) {
+                        "Author" -> "Profile"
+                        "Group" -> page.row!!.field("name")
+                        else -> title
+                    },Modifier.weight(1f).padding(start=6.dp).clickable(enabled=title=="Group") { nav.open("About",page.row) },
                         fontSize=if(root) 34.sp else 21.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    if(title=="Post" || title=="Thread") {
+                    if(title=="Group") {
+                        IconButton({nav.open("About",page.row)}) { Icon(Icons.Rounded.Info,"About group") }
+                        val chat=m["Chats"].find { it.field("group_name")==page.row!!.field("name")+" Chat" }
+                        if(chat!=null && m.joined(page.row!!)) IconButton({nav.open("Messages",chat)}) { Icon(Icons.Rounded.Forum,"Group chat") }
+                    } else if(title=="Post" || title=="Thread") {
                         IconButton({m.loadDiscussion(page.row!!.id)},enabled=!m.busy) { Icon(Icons.Rounded.Refresh,"Refresh comments") }
                     } else if(page.story!=null) {
                         TextButton({m.resize(-2)}) { Text("A−") }
@@ -139,6 +147,18 @@ val colors @Composable get() = MaterialTheme.colorScheme
                 }
                 if(title=="Community") {
                     CommunityDirectory(m,Modifier.padding(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="Group") {
+                    GroupScreen(page.row!!,m,Modifier.padding(inset).consumeWindowInsets(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="Query") {
+                    QueryScreen(page.row!!,m,Modifier.padding(inset).consumeWindowInsets(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="Ask a question") {
+                    AskQuestion(page.row!!,m,Modifier.padding(inset).consumeWindowInsets(inset))
                     return@SaveableStateProvider
                 }
                 if(title=="About") {

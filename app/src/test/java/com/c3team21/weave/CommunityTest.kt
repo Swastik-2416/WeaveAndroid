@@ -13,4 +13,21 @@ class CommunityTest {
         assertTrue(relevance(group,null,8)>relevance(group,null,2))
         assertTrue(relevance(group,viewer,0)>relevance(group,null,50))
     }
+
+    @Test fun filterUsesGroupStatusTagAndTextTogether() {
+        fun item(id:String,group:String,status:String)=JSONObject().put("id",id).put("title","Kite making")
+            .put("tags",JSONArray(listOf("craft"))).put("status",status).put("community_id",group)
+        val data=listOf(item("a","art","open"),item("b","art","resolved"),item("c","food","open"))
+        assertEquals(listOf("a"),questions(data,"art","open","craft","KITE",true).map { it.id })
+        assertTrue(questions(data,"art","open","music","",false).isEmpty())
+        assertEquals("b",questions(data,"art","resolved","","",false).single().id)
+    }
+
+    @Test fun bestAnswersPreserveNestedReplies() {
+        fun item(id:String,votes:Int,parent:String?=null)=JSONObject().put("id",id)
+            .put("parent_answer_id",parent).put("upvote_count",votes)
+        val data=listOf(item("a",1),item("b",4),item("child",10,"b"))
+        assertEquals(listOf("b","child","a"),answerRows(data,true).map { it.first.id })
+        assertEquals(listOf("a","b","child"),answerRows(data,false).map { it.first.id })
+    }
 }
