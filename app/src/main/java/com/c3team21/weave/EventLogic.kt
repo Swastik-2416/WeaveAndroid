@@ -57,7 +57,7 @@ data class TownEvent(val row:JSONObject,val going:Int=0,val likes:Int=0,val endo
     val point=Place.of(row.optDouble("latitude"),row.optDouble("longitude"))
     val category=Culture.parse(row.field("category"))
     val public=row.optBoolean("is_public",true)
-    val address=listOf(row.field("venue"),row.field("location")).filter(String::isNotBlank).distinct().joinToString(", ")
+    val address=listOf(row.field("venue"),row.field("location")).flatMap { it.split(",") }.map { it.trim() }.filter(String::isNotBlank).distinctBy { it.lowercase() }.joinToString(", ")
     val image=row.field("image_url").takeIf { it.startsWith("https://") } ?: defaultEventImage(id)
     val proof=going+likes
     fun ended(now:Instant)=start?.let { !it.plusSeconds((if(minutes>0) minutes else 180)*60L).isAfter(now) } ?: false

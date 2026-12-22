@@ -58,9 +58,11 @@ internal suspend fun preparePhoto(app:Application,value:String)=withContext(Disp
 
 @Composable fun PostComposer(m:WeaveModel,page:Page,modifier:Modifier) {
     val group=page.row?.id
+    val shared=page.shared
+    val key=shared?.let { "event-${it.id}-${group.orEmpty()}" } ?: group
     val context=LocalContext.current
-    var text by rememberSaveable(m.user,group) { mutableStateOf(m.draft(group)) }
-    var images by rememberSaveable(m.user,group) { mutableStateOf(ArrayList(m.draftMedia(group))) }
+    var text by rememberSaveable(m.user,group) { mutableStateOf(m.draft(key).ifBlank { shared?.let { "📅 ${it.title} · ${it.start?.formatTime("d MMM · h:mm a") ?: "TBD"} · ${it.address}" }.orEmpty() }) }
+    var images by rememberSaveable(m.user,group) { mutableStateOf(ArrayList(m.draftMedia(key))) }
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { selection ->
         val chosen=(images+selection.map { it.toString() }).distinct()
         if(chosen.size>10) m.error="You can attach up to 10 photos."
@@ -73,7 +75,7 @@ internal suspend fun preparePhoto(app:Application,value:String)=withContext(Disp
         images.forEach { runCatching {
             context.contentResolver.takePersistableUriPermission(Uri.parse(it),Intent.FLAG_GRANT_READ_URI_PERMISSION)
         } }
-        m.saveDraft(group,text,images)
+        m.saveDraft(key,text,images)
     }
     BackHandler { if(!m.busy) { save(); m.navigator.back() } }
     Column(modifier.fillMaxSize().imePadding().padding(horizontal=16.dp),
@@ -81,7 +83,7 @@ internal suspend fun preparePhoto(app:Application,value:String)=withContext(Disp
         Row(verticalAlignment=Alignment.CenterVertically) {
             if(person!=null) Box(Modifier.weight(1f)) { Author(person,false,m) }
             else Spacer(Modifier.weight(1f))
-            Button({m.publish(text,images,group) {
+            Button({m.publish(text,images,group,shared?.id,key) {
                 if(m.navigator.stack.last()===page) m.navigator.back()
             }},enabled=!m.busy && ready) { Text("Post") }
         }

@@ -37,7 +37,7 @@ class MainActivity: ComponentActivity() {
 val tabs = listOf("Home","Buzz","Community","InTown","Search")
 val icons = with(Icons.Rounded) { listOf(Home,AutoStories,Forum,Map,Search) }
 val rounded = RoundedCornerShape(24.dp)
-data class Page(val title:String,val story:Story?=null,val row:JSONObject?=null,val branch:String?=null,val focus:Boolean=false)
+data class Page(val title:String,val story:Story?=null,val row:JSONObject?=null,val branch:String?=null,val focus:Boolean=false,val shared:TownEvent?=null)
 class Navigator {
     val stack = mutableStateListOf(Page("Home"))
     fun open(title:String,row:JSONObject?=null) { stack.add(Page(title,row=row)) }
@@ -78,6 +78,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
             text={Text("You can keep browsing public posts and discussions as a guest.")},
             confirmButton={TextButton({m.resumeCreation=when(m.prompt) {
                 "create a post" -> "New post"
+                "create an event" -> "Create Event"
                 "create a community" -> "New Community"
                 else -> null
             }; m.prompt=""; nav.open("Sign in")}) { Text("Sign in") }},
@@ -106,7 +107,8 @@ val colors @Composable get() = MaterialTheme.colorScheme
                             Icon(if(page.story.title in m.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,"Bookmark",tint=colors.primary)
                         }
                     } else if(root) {
-                        if(title=="Community") {
+                        if(title=="InTown") TownTools(m)
+                        else if(title=="Community") {
                             IconButton({m.account("create a community") { nav.open("New Community") }}) {
                                 Icon(Icons.Rounded.EditNote,"Create community",Modifier.size(31.dp),tint=colors.primary)
                             }
@@ -131,9 +133,21 @@ val colors @Composable get() = MaterialTheme.colorScheme
         },bottomBar={
             if(root) SlidingTabs(title,nav::tab)
         }) { inset ->
-            holder.SaveableStateProvider(title+(page.story?.title ?: page.row?.id.orEmpty())+page.branch.orEmpty()) {
+            holder.SaveableStateProvider(title+(page.story?.title ?: page.row?.id.orEmpty())+page.branch.orEmpty()+page.shared?.id.orEmpty()) {
                 if(title=="Post" || title=="Thread") {
                     Discussion(page,m,Modifier.padding(inset).consumeWindowInsets(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="InTown" || title=="Liked Events") {
+                    TownFeed(m,title=="Liked Events",Modifier.padding(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="Filters") {
+                    EventFilters(m,Modifier.padding(inset).consumeWindowInsets(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="Event") {
+                    EventDetail(page.row!!,m,Modifier.padding(inset))
                     return@SaveableStateProvider
                 }
                 if(title=="New post" && m.user.isNotEmpty()) {

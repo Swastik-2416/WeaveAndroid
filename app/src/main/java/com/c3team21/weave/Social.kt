@@ -119,26 +119,7 @@ fun JSONObject.other(user:String):String {
     if(url.startsWith("https://")) AsyncImage(url,null,Modifier.fillMaxWidth().height(190.dp),contentScale=ContentScale.Crop)
 }
 
-@Composable fun Toggle(m:WeaveModel,row:JSONObject,table:String,key:String,off:String,on:String) {
-    val active=m.has(table,key,row.id)
-    TextButton({
-        if(m.user.isEmpty()) { m.prompt=off.lowercase(); return@TextButton }
-        val values=mutableMapOf("user_id" to m.user,key to row.id)
-        if(table=="event_participations" && !active) values["status"]="going"
-        m.change(table,values,active)
-    },enabled=!m.busy) { Text(if(active) on else off) }
-}
 
-@Composable fun Event(row:JSONObject,m:WeaveModel) {
-    Panel {
-        Photo(row.field("image_url"))
-        Text(row.field("date")+"  "+row.field("time"),color=colors.primary,fontWeight=FontWeight.Bold)
-        Heading(row.field("name"))
-        Text(listOf("venue","location").map { row.field(it) }.filter { it!="" }.joinToString(" · "))
-        Text(row.field("description"))
-        Toggle(m,row,"event_participations","event_id","Join event","Going ✓ · Leave")
-    }
-}
 
 @Composable fun SocialCard(type:String,row:JSONObject,m:WeaveModel,nav:Navigator) {
     when(type) {

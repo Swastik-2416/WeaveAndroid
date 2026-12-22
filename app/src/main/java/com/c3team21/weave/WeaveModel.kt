@@ -104,13 +104,14 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             .putString(draftKey(group)+"-images",JSONArray(images).toString()).apply()
     }
     private var pinned:String?=null
-    fun publish(body:String,images:List<String>,group:String?,done:()->Unit) = execute {
+    fun publish(body:String,images:List<String>,group:String?,eventId:String?,draftId:String?,done:()->Unit) = execute {
         check(user.isNotEmpty() && (body.isNotBlank() || images.isNotEmpty()))
         require(images.size<=10 && body.codePointCount(0,body.length)<=5000)
         val id=java.util.UUID.randomUUID().toString()
         val tags=Regex("#([\\p{L}\\p{M}\\p{N}_]+)").findAll(body).map { it.groupValues[1] }.distinct().take(10).toList()
         val post=JSONObject().put("id",id).put("content",body.trim()).put("user_id",user)
             .put("post_type",if(images.isEmpty()) "text" else "image")
+        if(eventId!=null) post.put("shared_event_id",eventId)
         if(group!=null) post.put("community_id",group).put("community_post_type","post")
         if(tags.isNotEmpty()) post.put("tags",JSONArray(tags))
         val uploaded=mutableListOf<String>()
@@ -129,7 +130,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             uploaded.forEach { path -> runCatching { api.request("storage/v1/object/$path","DELETE") } }
             throw e
         }
-        saveDraft(group,"",emptyList())
+        saveDraft(draftId,"",emptyList())
         if(group==null) { pinned=id; justPosted=id }
         done()
         refresh()
@@ -279,6 +280,18 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         ranked=if(first==null) ordered else listOf(first)+ordered.filterNot { it.id==first.id }
         val failed = results.filterValues { it.await().isFailure }
         if(failed.isNotEmpty()) error="Couldn’t load ${failed.keys.joinToString()}. Tap to retry."
+    }
+    fun contactHost(id:String)=execute {
+        check(user.isNotBlank() && user!=id)
+        val existing=this["Chats"].firstOrNull { !it.optBoolean("is_group") && it.other(user)==id }
+        val chat=existing ?: JSONObject().put("id",java.util.UUID.randomUUID().toString())
+            .put("participant_ids",JSONArray(listOf(user,id))).put("is_group",false)
+            .put("last_message","").put("last_message_at",java.time.Instant.now().toString())
+        if(existing==null) {
+            api.request("rest/v1/conversations","POST",chat)
+            data=data+("Chats" to (this["Chats"]+chat))
+        }
+        if(navigator.stack.last().title=="Event") navigator.open("Messages",chat)
     }
     fun change(table:String, values:Map<String,String>, remove:Boolean=false, done:()->Unit={}) = execute {
         check(user.isNotEmpty()) { "Sign in to continue." }
