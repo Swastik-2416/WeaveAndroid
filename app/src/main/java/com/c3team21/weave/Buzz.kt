@@ -244,28 +244,3 @@ private fun String.source()=when {
             }
         },confirmButton={TextButton({reporting=false}) {Text("Cancel")}})
 }
-
-@Composable fun PostComposer(m:WeaveModel,modifier:Modifier) {
-    var text by rememberSaveable(m.user) { mutableStateOf(m.draft()) }
-    val person=m["people"].find { it.id==m.user }
-    val count=text.codePointCount(0,text.length)
-    Column(modifier.fillMaxSize().imePadding().padding(horizontal=18.dp,vertical=12.dp),
-        verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        if(person!=null) Author(person,false,m)
-        TextField(text,{if(it.codePointCount(0,it.length)<=5000) text=it},
-            Modifier.fillMaxWidth().weight(1f),readOnly=m.busy,
-            placeholder={Text("Write a caption…")},shape=RoundedCornerShape(18.dp),
-            colors=TextFieldDefaults.colors(focusedContainerColor=colors.surface,unfocusedContainerColor=colors.surface,
-                focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent))
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            TextButton({
-                m.saveDraft(text)
-                m.navigator.back()
-            },enabled=!m.busy) { Text("Save draft") }
-            Spacer(Modifier.weight(1f))
-            Text("$count / 5000",color=colors.onSurfaceVariant,fontSize=12.sp,modifier=Modifier.padding(end=12.dp))
-            Button({m.publish(text) { if(m.navigator.stack.last().title=="New post") m.navigator.back() }},
-                enabled=!m.busy && text.isNotBlank()) { Text("Post") }
-        }
-    }
-}

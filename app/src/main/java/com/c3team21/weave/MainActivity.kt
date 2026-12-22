@@ -51,6 +51,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
 
 @Composable fun Weave(m:WeaveModel=viewModel()) {
     val nav=m.navigator
+    val backDispatcher=androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val page=nav.stack.last()
     val root=nav.stack.size==1
     val title=page.title
@@ -75,13 +76,13 @@ val colors @Composable get() = MaterialTheme.colorScheme
             containerColor=colors.surface,
             title={Text("Sign in to ${m.prompt}")},
             text={Text("You can keep browsing public posts and discussions as a guest.")},
-            confirmButton={TextButton({m.prompt=""; nav.open("Sign in")}) { Text("Sign in") }},
+            confirmButton={TextButton({m.resumePost=m.prompt=="create a post"; m.prompt=""; nav.open("Sign in")}) { Text("Sign in") }},
             dismissButton={TextButton({m.prompt=""}) { Text("Keep browsing") }}
         )
         Scaffold(contentColor=colors.onSurface,topBar={
             Column(Modifier.statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
-                    if(!root) IconButton(nav::back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Back") }
+                    if(!root) IconButton({backDispatcher?.onBackPressed()}) { Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Back") }
                     Text(page.story?.book ?: (if(title=="Author") "Profile" else title),Modifier.weight(1f).padding(start=6.dp),
                         fontSize=if(root) 34.sp else 21.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis)
                     if(title=="Post" || title=="Thread") {
@@ -133,7 +134,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
                     return@SaveableStateProvider
                 }
                 if(title=="New post" && m.user.isNotEmpty()) {
-                    PostComposer(m,Modifier.padding(inset).consumeWindowInsets(inset))
+                    PostComposer(m,page,Modifier.padding(inset).consumeWindowInsets(inset))
                     return@SaveableStateProvider
                 }
                 if(title=="Buzz") {

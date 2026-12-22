@@ -21,7 +21,7 @@ private class Backend {
     private val key = BuildConfig.SUPABASE_PUBLISHABLE_KEY
     var token = ""
 
-    suspend fun request(path:String, method:String="GET", body:JSONObject?=null) = withContext(Dispatchers.IO) {
+    suspend fun request(path:String, method:String="GET", body:JSONObject?=null, jpeg:ByteArray?=null) = withContext(Dispatchers.IO) {
         check(host.isNotBlank() && key.isNotBlank()) { "Set the Supabase staging configuration in local.properties." }
         val conn = URL("https://$host/$path").openConnection() as HttpsURLConnection
         try {
@@ -31,6 +31,12 @@ private class Backend {
             conn.readTimeout = 15000
             conn.setRequestProperty("apikey",key)
             if (token.isNotEmpty()) conn.setRequestProperty("Authorization","Bearer $token")
+            jpeg?.let {
+                conn.setRequestProperty("Content-Type","image/jpeg")
+                conn.setFixedLengthStreamingMode(it.size)
+                conn.doOutput=true
+                conn.outputStream.use { out -> out.write(it) }
+            }
             body?.let {
                 conn.setRequestProperty("Content-Type","application/json")
                 conn.doOutput = true
@@ -88,16 +94,43 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         if(type=="post" && navigator.stack.last().row?.id==id) navigator.back()
         refresh()
     }
-    fun draft() = prefs.getString("draft-$user","").orEmpty()
-    fun saveDraft(text:String) { prefs.edit().putString("draft-$user",text).apply() }
-    fun publish(body:String,done:()->Unit) = execute {
-        check(user.isNotEmpty())
+    private fun draftKey(group:String?)="draft-$user"+(group?.let { "-$it" } ?: "")
+    fun draft(group:String?) = prefs.getString(draftKey(group),"").orEmpty()
+    fun draftMedia(group:String?) = JSONArray(prefs.getString(draftKey(group)+"-images","[]")).let { a ->
+        List(a.length()) { a.getString(it) }
+    }
+    fun saveDraft(group:String?,text:String,images:List<String>) {
+        prefs.edit().putString(draftKey(group),text)
+            .putString(draftKey(group)+"-images",JSONArray(images).toString()).apply()
+    }
+    private var pinned:String?=null
+    fun publish(body:String,images:List<String>,group:String?,done:()->Unit) = execute {
+        check(user.isNotEmpty() && (body.isNotBlank() || images.isNotEmpty()))
+        require(images.size<=10 && body.codePointCount(0,body.length)<=5000)
+        val id=java.util.UUID.randomUUID().toString()
         val tags=Regex("#([\\p{L}\\p{M}\\p{N}_]+)").findAll(body).map { it.groupValues[1] }.distinct().take(10).toList()
-        val post=JSONObject().put("content",body.trim()).put("user_id",user).put("post_type","text")
+        val post=JSONObject().put("id",id).put("content",body.trim()).put("user_id",user)
+            .put("post_type",if(images.isEmpty()) "text" else "image")
+        if(group!=null) post.put("community_id",group).put("community_post_type","post")
         if(tags.isNotEmpty()) post.put("tags",JSONArray(tags))
-        api.request("rest/v1/posts","POST",post)
-        saveDraft("")
-
+        val uploaded=mutableListOf<String>()
+        try {
+            for((index,uri) in images.withIndex()) {
+                val path="post-media/post_images/${id}_$index.jpg"
+                val bytes=preparePhoto(getApplication(),uri)
+                api.request("storage/v1/object/$path","POST",jpeg=bytes)
+                uploaded.add(path)
+            }
+            if(uploaded.isNotEmpty()) post.put("media_name",JSONArray(uploaded.map {
+                "https://${BuildConfig.SUPABASE_HOST}/storage/v1/object/public/$it"
+            }))
+            api.request("rest/v1/posts","POST",post)
+        } catch(e:Exception) {
+            uploaded.forEach { path -> runCatching { api.request("storage/v1/object/$path","DELETE") } }
+            throw e
+        }
+        saveDraft(group,"",emptyList())
+        if(group==null) { pinned=id; justPosted=id }
         done()
         refresh()
     }
@@ -158,7 +191,11 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             JSONObject().put("email",email.trim()).put("password",password)))
         discussions.clear()
         api.token=result.getString("access_token")
-        if(navigator.stack.last().title=="Sign in") navigator.back() else navigator.tab("Home")
+        if(navigator.stack.last().title=="Sign in") {
+            navigator.back()
+            if(resumePost) navigator.open("New post")
+        } else navigator.tab("Home")
+        resumePost=false
         user=result.getJSONObject("user").getString("id")
         refresh()
     }
@@ -173,9 +210,12 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         api.token=""
         user=""
         data=emptyMap()
+        pinned=null
+        justPosted=null
         ranked=emptyList()
         error=""
     }
+    var resumePost=false
     var prompt by mutableStateOf("")
     var justPosted by mutableStateOf<String?>(null)
     var ranked by mutableStateOf(emptyList<JSONObject>())
@@ -212,7 +252,10 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             } }
         } }
         data = results.mapValues { it.value.await().getOrDefault(emptyList()) }
-        ranked=rankBuzz(this@WeaveModel["Buzz"],ranking.await())
+        val posts=this@WeaveModel["Buzz"]
+        val ordered=rankBuzz(posts,ranking.await())
+        val first=posts.find { it.id==pinned && it.field("user_id")==user }
+        ranked=if(first==null) ordered else listOf(first)+ordered.filterNot { it.id==first.id }
         val failed = results.filterValues { it.await().isFailure }
         if(failed.isNotEmpty()) error="Couldn’t load ${failed.keys.joinToString()}. Tap to retry."
     }
