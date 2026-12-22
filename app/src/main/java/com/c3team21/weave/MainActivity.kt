@@ -177,7 +177,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
                             item { Hero(m.today) { nav.read(m.today) } }
                             item { LibraryCard { nav.open("The Folk Library") } }
                             item { Heading("Upcoming Events") }
-                            val joined=m["InTown"].filter { m.has("event_participations","event_id",it.id) }
+                            val joined=m.town.publicEvents.filter { m.has("event_participations","event_id",it.id) && !it.ended(java.time.Instant.now()) }.sortedBy { it.start }.map { it.row }
                             if(joined.isEmpty()) item { Action("Explore InTown") { nav.tab("InTown") } }
                             items(joined) { Event(it,m) }
                         }

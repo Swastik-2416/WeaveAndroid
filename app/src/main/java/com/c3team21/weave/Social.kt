@@ -102,7 +102,7 @@ fun LazyListScope.social(page:Page,m:WeaveModel,nav:Navigator) {
             }
         }
         else -> {
-            val list=if(title=="Saved posts") m["Buzz"].filter { m.has("bookmarks","post_id",it.id) } else m[title]
+            val list=if(title=="InTown") m.town.feed(m.townFilter).map { it.row } else if(title=="Saved posts") m["Buzz"].filter { m.has("bookmarks","post_id",it.id) } else m[title]
             item { Action("Refresh") { m.reload() } }
             if(list.isEmpty() && !m.busy) item { Text("Nothing here yet.") }
             items(list) { SocialCard(title,it,m,nav) }

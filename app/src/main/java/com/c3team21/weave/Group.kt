@@ -45,7 +45,7 @@ internal fun questions(rows:List<JSONObject>,group:String,status:String,tag:Stri
             verticalArrangement=Arrangement.spacedBy(14.dp)) {
             when(section) {
                 2 -> {
-                    val events=m["InTown"].filter { it.field("community_id")==group.id }
+                    val events=m.town.events.filter { it.row.field("community_id")==group.id && !it.ended(java.time.Instant.now()) }.sortedBy { it.start }.map { it.row }
                     if(events.isEmpty()) item { Heading("No upcoming events") }
                     items(events) { Event(it,m) }
                 }

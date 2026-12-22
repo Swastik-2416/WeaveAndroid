@@ -211,6 +211,8 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         api.token=""
         user=""
         data=emptyMap()
+        townFilter=TownFilter()
+        refreshClock()
         showFollowing=false
         pinned=null
         justPosted=null
@@ -225,6 +227,10 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
     fun account(action:String, run:()->Unit) {
         if(user.isBlank()) prompt=action else run()
     }
+    var townFilter by mutableStateOf(TownFilter())
+    var town by mutableStateOf(TownIndex(emptyMap(),java.time.Instant.now()))
+        private set
+    fun refreshClock() { town=TownIndex(data,java.time.Instant.now()) }
     fun reload() = execute { refresh() }
 
     private suspend fun refresh() = supervisorScope {
@@ -243,24 +249,30 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             "members" to "community_memberships?select=community_id,user_id,role,points_total",
             "links" to "community_tags?select=community_id,tag_id",
             "tags" to "tags?select=id,name",
-            "InTown" to "events?order=date.asc&date=gte.${LocalDate.now()}",
+            "InTown" to "events?order=created_at.desc",
+            "attendance" to "event_participations?select=event_id&status=eq.going",
+            "eventLikes" to "event_likes?select=event_id",
+            "seals" to "event_endorsements?select=event_id",
         ) + if(user.isEmpty()) emptyMap() else mapOf(
             "votes" to "answer_upvotes?select=answer_id&user_id=eq.$user",
             "pods" to "pods?order=expires_at",
-            "viewer" to "users?id=eq.$user&select=interests,state",
+            "viewer" to "users?id=eq.$user&select=interests,state,language",
             "likes" to "likes?user_id=eq.$user",
             "bookmarks" to "bookmarks?user_id=eq.$user",
             "community_memberships" to "community_memberships?user_id=eq.$user",
+            "event_likes" to "event_likes?user_id=eq.$user",
+            "event_endorsements" to "event_endorsements?user_id=eq.$user",
             "event_participations" to "event_participations?user_id=eq.$user&status=eq.going",
             "Chats" to "conversations?participant_ids=cs.{$user}&order=last_message_at.desc.nullslast"
         )
         val results = queries.mapValues { (_,query) -> async {
             runCatching { api.list(query).filter { row ->
-                row.id !in reportedIds && listOf("id","user_id","created_by","asker_id").none { row.field(it) in blocked } &&
+                row.id !in reportedIds && listOf("id","user_id","created_by","organizer_id","asker_id").none { row.field(it) in blocked } &&
                     blocked.none { row.field("participant_ids").contains(it) }
             } }
         } }
         data = results.mapValues { it.value.await().getOrDefault(emptyList()) }
+        refreshClock()
         val posts=this@WeaveModel["Buzz"]
         val ordered=rankBuzz(posts,ranking.await())
         val first=posts.find { it.id==pinned && it.field("user_id")==user }
