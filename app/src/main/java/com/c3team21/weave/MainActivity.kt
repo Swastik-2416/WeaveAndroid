@@ -129,20 +129,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
                 }.padding(12.dp),color=colors.error)
             }
         },bottomBar={
-            if(root) Surface(Modifier.navigationBarsPadding().padding(10.dp),shape=CircleShape,shadowElevation=8.dp) {
-                Row(Modifier.padding(6.dp)) {
-                    tabs.forEachIndexed { i,t ->
-                        val active=title==t
-                        Column(Modifier.weight(if(i==2) 1.4f else 1f).clip(CircleShape)
-                            .background(if(active) colors.primary.copy(alpha=.12f) else Color.Transparent)
-                            .clickable { nav.tab(t) }.padding(vertical=9.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                            val ink=if(active) colors.primary else colors.onSurfaceVariant
-                            Icon(icons[i],null,tint=ink)
-                            Text(t,color=ink,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1)
-                        }
-                    }
-                }
-            }
+            if(root) SlidingTabs(title,nav::tab)
         }) { inset ->
             holder.SaveableStateProvider(title+(page.story?.title ?: page.row?.id.orEmpty())+page.branch.orEmpty()) {
                 if(title=="Post" || title=="Thread") {
