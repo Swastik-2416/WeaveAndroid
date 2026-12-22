@@ -30,4 +30,16 @@ class CommunityTest {
         assertEquals(listOf("b","child","a"),answerRows(data,true).map { it.first.id })
         assertEquals(listOf("a","b","child"),answerRows(data,false).map { it.first.id })
     }
+
+    @Test fun creationRequiresDescriptionAndNormalizesOptionalFields() {
+        val form=GroupForm("id","  Studio ","About","Art, art, music","",false,"Respect\n\nPrivacy",null)
+        assertTrue(form.valid)
+        assertFalse(form.copy(about=" ").valid)
+        val row=form.payload("owner")
+        assertEquals("Studio",row.field("name"))
+        assertEquals("Private",row.field("type"))
+        assertEquals(listOf("Art","music"),row.strings("categories"))
+        assertEquals(listOf("Respect","Privacy"),row.strings("rules"))
+        assertFalse(row.has("state"))
+    }
 }

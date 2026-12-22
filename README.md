@@ -23,10 +23,18 @@ Use a publishable key only. These values are compiled into the app. Sign in with
 
 This is a development build. Connected screens use Supabase Auth and REST for recent Buzz posts and interactions, community membership and Q&A, upcoming events, profile and existing text conversations. Refresh manually to see changes. Search filters the locally loaded data.
 
-The connected workflows still need staging validation. Before release, finish account registration and recovery, Android device verification, session renewal, account and moderation controls, realtime updates, media attachments, live Pods, event and community creation, full calendar, localization, and the remaining iOS flows. Do not use this build with production data.
+The connected workflows still need staging validation. Before release, finish account registration and recovery, Android device verification, session renewal, account and moderation controls, realtime updates, video attachments, live Pods, event creation, community invitations and admin tools, full calendar, localization, and the remaining iOS flows. Do not use this build with production data.
 
-## Buzz 0.3
+## Buzz 0.4
 
-Swipe down to refresh Buzz. Open a post to read discussions. Tap a comment bubble to collapse it, or choose Reply to address that comment. After three levels of indentation, Read more opens the next branch in Thread. The bar in Thread replies to the branch root unless you select a different comment. Sending requires an account. Comment likes are local to the screen. Text post drafts are saved on this device per account.
+Swipe down to refresh Buzz. Open a post to read discussions. Tap a comment bubble to collapse it, or choose Reply to address that comment. After three levels of indentation, Read more opens the next branch in Thread. The bar in Thread replies to the branch root unless you select a different comment. Sending requires an account. Comment likes are local to the screen. Photo and text drafts are saved on this device per account.
 
 Run `./gradlew testDebugUnitTest` for discussion ordering, depth, collapse and missing-parent tests. The previews named reply-test and thread-test show an isolated test conversation.
+
+## Community 0.4
+
+Explore shows communities the viewer has not joined. Open a card to read the description and rules, see participants, or browse the group. Following opens joined groups directly. Open and Resolved support question search, tag filtering and sorting. The Events section shows upcoming group events. Pods lists active rooms for signed-in users. Voice and room controls are pending.
+
+New Community supports a cover photo, categories, region, visibility and rules. Creating a group and assigning the administrator are separate backend writes. Validate both on staging before rollout. The Android form saves categories directly on the group. Separate tag mappings, custom tiers and invitations remain future work.
+
+Run `./gradlew testDebugUnitTest assembleDebug` to verify the debug build. The community tests cover relevance, query filters, reply grouping and creation payloads.

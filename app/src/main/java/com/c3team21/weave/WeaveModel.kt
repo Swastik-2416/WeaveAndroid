@@ -193,9 +193,9 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         api.token=result.getString("access_token")
         if(navigator.stack.last().title=="Sign in") {
             navigator.back()
-            if(resumePost) navigator.open("New post")
+            resumeCreation?.let { navigator.open(it) }
         } else navigator.tab("Home")
-        resumePost=false
+        resumeCreation=null
         user=result.getJSONObject("user").getString("id")
         refresh()
     }
@@ -211,12 +211,13 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         api.token=""
         user=""
         data=emptyMap()
+        showFollowing=false
         pinned=null
         justPosted=null
         ranked=emptyList()
         error=""
     }
-    var resumePost=false
+    var resumeCreation:String?=null
     var prompt by mutableStateOf("")
     var justPosted by mutableStateOf<String?>(null)
     var ranked by mutableStateOf(emptyList<JSONObject>())
@@ -285,6 +286,35 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         answers=api.list("query_answers?query_id=eq.$id&is_deleted=eq.false&order=created_at.desc").filter {
             it.field("user_id") !in blockedAuthors && it.id !in reportedIds
         }
+    }
+    var showFollowing by mutableStateOf(false)
+    fun createGroup(form:GroupForm,done:()->Unit)=execute {
+        check(user.isNotEmpty() && form.valid)
+        val group=form.payload(user)
+        val path="community-images/$user/${form.id}.jpg"
+        if(form.cover!=null) {
+            api.request("storage/v1/object/$path","POST",jpeg=preparePhoto(getApplication(),form.cover))
+            group.put("cover_image_url","https://${BuildConfig.SUPABASE_HOST}/storage/v1/object/public/$path")
+        }
+        try {
+            api.request("rest/v1/communities","POST",group)
+        } catch(e:Exception) {
+            if(form.cover!=null) runCatching { api.request("storage/v1/object/$path","DELETE") }
+            throw e
+        }
+        try {
+            val membership=JSONObject().put("community_id",form.id).put("user_id",user).put("role","admin")
+            api.request("rest/v1/community_memberships","POST",membership)
+        } catch(e:Exception) {
+            // Never invite a second insert after a successful community creation.
+            done()
+            refresh()
+            error="Community created. Couldn’t confirm administrator access."
+            return@execute
+        }
+        showFollowing=true
+        done()
+        refresh()
     }
     fun ask(group:JSONObject,title:String,body:String,tags:List<String>,done:()->Unit)=execute {
         check(joined(group))

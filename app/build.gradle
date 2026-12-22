@@ -11,8 +11,8 @@ android {
     defaultConfig {
         minSdk 26
         targetSdk 37
-        versionCode 3
-        versionName '0.3'
+        versionCode 4
+        versionName '0.4'
         ['SUPABASE_HOST','SUPABASE_PUBLISHABLE_KEY'].each { key ->
             buildConfigField 'String', key, groovy.json.JsonOutput.toJson(providers.gradleProperty(key).getOrElse(staging.getProperty(key,'')).trim())
         }

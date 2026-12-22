@@ -57,6 +57,9 @@ internal fun relevance(group:JSONObject,user:JSONObject?,count:Int):Double {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun CommunityDirectory(m:WeaveModel,modifier:Modifier) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(m.showFollowing) {
+        if(m.showFollowing) { selected=1; m.showFollowing=false }
+    }
     val explore=rememberLazyListState()
     val following=rememberLazyListState()
     val groups=remember(m.data,selected) {
@@ -140,7 +143,7 @@ internal fun relevance(group:JSONObject,user:JSONObject?,count:Int):Double {
             item { Text(group.field("name"),fontSize=27.sp,fontWeight=FontWeight.Bold) }
             item { Tags(m.categories(group)) }
             item { Heading("About"); Text(group.field("about"),Modifier.padding(top=8.dp),lineHeight=24.sp) }
-            val rules=group.strings("rules").ifEmpty { listOf(group.field("rules_and_guidelines")).filter { it.isNotBlank() } }
+            val rules=group.strings("rules").ifEmpty { group.strings("rules_and_guidelines") }
             if(rules.isNotEmpty()) item { Heading("Rules and guidelines") }
             itemsIndexed(rules) { i,rule -> Row { Text("${i+1}.  ",color=colors.primary,fontWeight=FontWeight.Bold); Text(rule) } }
             item {

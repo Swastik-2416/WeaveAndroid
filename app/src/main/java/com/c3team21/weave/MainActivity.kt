@@ -76,7 +76,11 @@ val colors @Composable get() = MaterialTheme.colorScheme
             containerColor=colors.surface,
             title={Text("Sign in to ${m.prompt}")},
             text={Text("You can keep browsing public posts and discussions as a guest.")},
-            confirmButton={TextButton({m.resumePost=m.prompt=="create a post"; m.prompt=""; nav.open("Sign in")}) { Text("Sign in") }},
+            confirmButton={TextButton({m.resumeCreation=when(m.prompt) {
+                "create a post" -> "New post"
+                "create a community" -> "New Community"
+                else -> null
+            }; m.prompt=""; nav.open("Sign in")}) { Text("Sign in") }},
             dismissButton={TextButton({m.prompt=""}) { Text("Keep browsing") }}
         )
         Scaffold(contentColor=colors.onSurface,topBar={
@@ -102,7 +106,11 @@ val colors @Composable get() = MaterialTheme.colorScheme
                             Icon(if(page.story.title in m.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,"Bookmark",tint=colors.primary)
                         }
                     } else if(root) {
-                        if(title=="Buzz") {
+                        if(title=="Community") {
+                            IconButton({m.account("create a community") { nav.open("New Community") }}) {
+                                Icon(Icons.Rounded.EditNote,"Create community",Modifier.size(31.dp),tint=colors.primary)
+                            }
+                        } else if(title=="Buzz") {
 
                             IconButton({m.account("create a post") { nav.open("New post") }}) {
                                 Icon(Icons.Rounded.EditNote,"Create post",tint=colors.primary,modifier=Modifier.size(31.dp))
@@ -143,6 +151,10 @@ val colors @Composable get() = MaterialTheme.colorScheme
                 }
                 if(title=="New post" && m.user.isNotEmpty()) {
                     PostComposer(m,page,Modifier.padding(inset).consumeWindowInsets(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="New Community") {
+                    CommunityForm(m,Modifier.padding(inset).consumeWindowInsets(inset))
                     return@SaveableStateProvider
                 }
                 if(title=="Community") {
