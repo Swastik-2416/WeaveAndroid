@@ -73,7 +73,7 @@ import org.json.JSONObject
             }
         }
         PullToRefreshBox(m.busy,m::reload,Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxSize(),state=list,contentPadding=PaddingValues(horizontal=18.dp,vertical=10.dp),
+            LazyColumn(Modifier.fillMaxSize(),state=list,contentPadding=PaddingValues(horizontal=20.dp,vertical=10.dp),
                 verticalArrangement=Arrangement.spacedBy(16.dp)) {
                 if(rows.isEmpty() && !m.busy) item {
                     Column(Modifier.fillMaxWidth().padding(top=60.dp),horizontalAlignment=Alignment.CenterHorizontally,
@@ -204,10 +204,10 @@ import org.json.JSONObject
                     val suffix=distance?.let { if(it<1) " · %.0f m".format(it*1000) else " · %.1f km".format(it) }.orEmpty()
                     Text(e.row.field("location").ifBlank { e.address }+suffix,color=colors.onSurfaceVariant,fontSize=13.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                 }
-                Column(Modifier.size(70.dp,65.dp).background(colors.primary.copy(.10f),RoundedCornerShape(16.dp)),
+                Column(Modifier.size(70.dp,65.dp).background(colors.primary,RoundedCornerShape(14.dp)),
                     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                    Text(e.start?.formatTime("d") ?: "–",fontWeight=FontWeight.Black,fontSize=24.sp,color=colors.primary)
-                    Text(e.start?.formatTime("MMM").orEmpty(),fontSize=13.sp,fontWeight=FontWeight.Bold,color=colors.primary)
+                    Text(e.start?.formatTime("d") ?: "–",fontWeight=FontWeight.Black,fontSize=19.sp,color=colors.onPrimary)
+                    Text(e.start?.formatTime("MMM").orEmpty(),fontSize=14.sp,fontWeight=FontWeight.Medium,color=colors.onPrimary)
                 }
             }
         }

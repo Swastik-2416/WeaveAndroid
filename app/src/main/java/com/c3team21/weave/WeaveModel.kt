@@ -284,7 +284,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
     fun saveEvent(draft:EventDraft,photo:String?,original:JSONObject?,done:()->Unit)=execute {
         check(user.isNotBlank())
         val edit=original!=null
-        check(!edit || original?.field("created_by")==user)
+        check(!edit || original.field("created_by")==user)
         check(draft.valid(java.time.Instant.now(),edit)) { "Check the event name and field lengths." }
         val values=draft.payload(user,edit)
         val imagePath="event-images/$user/${java.util.UUID.randomUUID()}.jpg"

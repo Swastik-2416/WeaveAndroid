@@ -133,7 +133,14 @@ val colors @Composable get() = MaterialTheme.colorScheme
         },bottomBar={
             if(root) SlidingTabs(title,nav::tab)
         }) { inset ->
-            holder.SaveableStateProvider(title+(page.story?.title ?: page.row?.id.orEmpty())+page.branch.orEmpty()+page.shared?.id.orEmpty()) {
+            val stateKey=title+(page.story?.title ?: page.row?.id.orEmpty())+page.branch.orEmpty()+page.shared?.id.orEmpty()
+            if(title=="Create Event" || title=="Edit Event") {
+                // Keep a draft while inspecting a duplicate, discard it once the form is popped.
+                DisposableEffect(page) {
+                    onDispose { if(nav.stack.none { it===page }) holder.removeState(stateKey) }
+                }
+            }
+            holder.SaveableStateProvider(stateKey) {
                 if(title=="Post" || title=="Thread") {
                     Discussion(page,m,Modifier.padding(inset).consumeWindowInsets(inset))
                     return@SaveableStateProvider

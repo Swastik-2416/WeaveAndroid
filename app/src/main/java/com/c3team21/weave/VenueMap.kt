@@ -58,7 +58,7 @@ private fun map(context:Context,initial:Place?,interactive:Boolean):MapView {
 @Composable fun VenuePreview(point:Place) {
     val context=LocalContext.current
     val view=remember(context,point) { map(context,point,false) }
-    MapCanvas(view,Modifier.fillMaxWidth().height(160.dp),false)
+    MapCanvas(view,Modifier.fillMaxWidth().height(140.dp),false)
 }
 
 @Suppress("DEPRECATION")
