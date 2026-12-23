@@ -98,6 +98,7 @@ import java.time.Instant
                             }
                         } }
                     }
+                    e.point?.let { VenuePreview(it) }
                     if(e.address.isNotBlank() || e.point!=null) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Place,null,tint=colors.primary)

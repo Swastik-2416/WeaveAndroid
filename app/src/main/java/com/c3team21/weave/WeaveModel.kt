@@ -281,6 +281,32 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         val failed = results.filterValues { it.await().isFailure }
         if(failed.isNotEmpty()) error="Couldn’t load ${failed.keys.joinToString()}. Tap to retry."
     }
+    fun saveEvent(draft:EventDraft,photo:String?,original:JSONObject?,done:()->Unit)=execute {
+        check(user.isNotBlank())
+        val edit=original!=null
+        check(!edit || original?.field("created_by")==user)
+        check(draft.valid(java.time.Instant.now(),edit)) { "Check the event name and field lengths." }
+        val values=draft.payload(user,edit)
+        val imagePath="event-images/$user/${java.util.UUID.randomUUID()}.jpg"
+        if(photo!=null) {
+            api.request("storage/v1/object/$imagePath","POST",jpeg=preparePhoto(getApplication(),photo))
+            values.put("image_url","https://${BuildConfig.SUPABASE_HOST}/storage/v1/object/public/$imagePath")
+        }
+        try {
+            if(edit) api.request("rest/v1/events?id=eq.${draft.id}&created_by=eq.$user","PATCH",values)
+            else api.request("rest/v1/events","POST",values)
+        } catch(e:Exception) {
+            if(photo!=null && e is IllegalStateException) runCatching { api.request("storage/v1/object/$imagePath","DELETE") }
+            throw e
+        }
+        done()
+        val joined=edit || runCatching {
+            api.request("rest/v1/event_participations","POST",
+                JSONObject().put("event_id",draft.id).put("user_id",user).put("status","going"))
+        }.isSuccess
+        refresh()
+        if(!joined) error="Event created. Automatic joining failed. You can join from the event page."
+    }
     fun contactHost(id:String)=execute {
         check(user.isNotBlank() && user!=id)
         val existing=this["Chats"].firstOrNull { !it.optBoolean("is_group") && it.other(user)==id }

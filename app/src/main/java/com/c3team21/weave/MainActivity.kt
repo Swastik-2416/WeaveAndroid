@@ -142,6 +142,10 @@ val colors @Composable get() = MaterialTheme.colorScheme
                     TownFeed(m,title=="Liked Events",Modifier.padding(inset))
                     return@SaveableStateProvider
                 }
+                if(title=="Create Event" || title=="Edit Event") {
+                    EventForm(page,m,Modifier.padding(inset).consumeWindowInsets(inset))
+                    return@SaveableStateProvider
+                }
                 if(title=="Filters") {
                     EventFilters(m,Modifier.padding(inset).consumeWindowInsets(inset))
                     return@SaveableStateProvider
