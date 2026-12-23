@@ -75,6 +75,8 @@ val colors @Composable get() = MaterialTheme.colorScheme
         LaunchedEffect(title,m.user) {
             if(title in tabs.drop(1) && m.data.isEmpty() && !m.busy) m.reload()
         }
+        if(m.accountNotice.isNotEmpty()) AlertDialog(onDismissRequest={m.accountNotice=""},
+            text={Text(m.accountNotice)},confirmButton={TextButton({m.accountNotice=""}) {Text("OK")}})
         if(m.prompt.isNotEmpty()) AlertDialog(
             onDismissRequest={m.prompt=""},
             containerColor=colors.surface,
@@ -146,7 +148,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
             if(root) SlidingTabs(title,nav::tab)
         }) { inset ->
             val stateKey=m.user+":"+title+page.row?.id.orEmpty()+page.branch.orEmpty()+page.shared?.id.orEmpty()
-            if(title in listOf("Edit profile","Create Event","Edit Event","Start a Pod","Ask a question","New Community","Edit Community")) {
+            if(title in listOf("Username","Edit profile","Create Event","Edit Event","Start a Pod","Ask a question","New Community","Edit Community")) {
                 // Keep a draft while inspecting a duplicate, discard it once the form is popped.
                 DisposableEffect(page) {
                     onDispose { if(nav.stack.none { it===route }) holder.removeState(stateKey) }

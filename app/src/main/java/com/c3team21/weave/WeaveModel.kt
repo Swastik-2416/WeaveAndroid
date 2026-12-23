@@ -56,6 +56,8 @@ private class Backend {
             val code = conn.responseCode
             check(code in 200..299) {
                 when {
+                    path=="auth/v1/user" -> "Couldn’t update your password. Choose another password or sign in again."
+                    path=="functions/v1/delete-account" && code==403 -> "Verify your password again before deleting."
                     path.startsWith("auth/") -> "Sign-in failed. Check your email and password."
                     path.endsWith("/join_pod") -> when(runCatching {
                         JSONObject(conn.errorStream.bufferedReader().use {it.readText()}).field("code")
@@ -273,6 +275,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         val result = JSONObject(api.request("auth/v1/token?grant_type=password","POST",
             JSONObject().put("email",email.trim()).put("password",password)))
         discussions.clear()
+        loginEmail=email.trim()
         api.token=result.getString("access_token")
         if(navigator.stack.last().title=="Sign in") {
             navigator.back()
@@ -291,8 +294,78 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         }
         refresh()
     }
+    var accountNotice by mutableStateOf("")
+    private var loginEmail=""
+    private var verifiedPage:Page?=null
+
+    internal suspend fun usernameHistory()=api.list("users?id=eq.$user&select=username_change_dates")
+        .single().strings("username_change_dates")
+
+    internal suspend fun availableUsername(value:String):Boolean {
+        require(validHandle(value))
+        val pattern=value.replace("_","%5C_")
+        return api.list("public_profiles?select=id&username=ilike.$pattern&id=neq.$user&limit=1").isEmpty()
+    }
+
+    internal fun changeUsername(page:Page,value:String)=execute {
+        val history=usernameHistory()
+        val now=java.time.Instant.now()
+        check(handleChangesLeft(history,now)>0) { "You’ve used both changes in the past 30 days." }
+        check(availableUsername(value)) { "Username is already taken." }
+        val old=this["viewer"].single().field("username")
+        check(!value.equals(old,true))
+        val patch=JSONObject().put("username",value).put("username_change_dates",JSONArray(history+now.toString()))
+        val reply=api.request("rest/v1/users?id=eq.$user&username=eq.${android.net.Uri.encode(old)}&select=id","PATCH",patch,returnRows=true)
+        check(JSONArray(reply).rows().singleOrNull()?.id==user) { "Username changed elsewhere. Reload your profile." }
+        if(navigator.stack.last()===page) navigator.back()
+        refresh()
+    }
+
+    private suspend fun verifyPassword(password:String) {
+        check(user.isNotBlank() && loginEmail.isNotBlank()) { "Sign in again to continue." }
+        val session=JSONObject(api.request("auth/v1/token?grant_type=password","POST",
+            JSONObject().put("email",loginEmail).put("password",password)))
+        check(session.getJSONObject("user").id==user) { "Please sign in again." }
+        api.token=session.getString("access_token")
+    }
+
+    internal fun changePassword(page:Page,current:String,next:String,repeat:String)=execute {
+        check(passwordRules(current,next,repeat).all { it })
+        verifyPassword(current)
+        api.request("auth/v1/user","PUT",JSONObject().put("password",next))
+        if(navigator.stack.last()===page) navigator.back()
+        accountNotice="Password updated."
+    }
+
+    internal fun verifyDeletion(page:Page,password:String,done:()->Unit)=execute {
+        verifiedPage=null
+        verifyPassword(password)
+        if(navigator.stack.last()===page) {
+            verifiedPage=page
+            done()
+        }
+    }
+
+    internal fun deleteAccount(page:Page)=execute {
+        check(verifiedPage===page && navigator.stack.last()===page && user.isNotEmpty()) { "Verify your password again." }
+        verifiedPage=null
+        val status=JSONObject(api.request("functions/v1/delete-account","POST",JSONObject())).field("status")
+        check(status in listOf("completed","pending")) { "Deletion status unknown. Please contact support." }
+        val editor=prefs.edit()
+        prefs.all.keys.filter { it=="draft-$user" || it.startsWith("draft-$user-") || it.startsWith("progress:$user:") ||
+            it=="culture:$user" }.forEach { editor.remove(it) }
+        editor.apply()
+        positions.keys.filter { it.startsWith("progress:$user:") }.forEach { positions.remove(it) }
+        clearSession()
+        accountNotice=if(status=="completed") "Account deleted." else "Deletion requested. Processing can take up to 24 hours."
+    }
+
     fun logout() {
-        if(busy) return
+        if(!busy) clearSession()
+    }
+    private fun clearSession() {
+        loginEmail=""
+        verifiedPage=null
         navigator.tab("Home")
         discussions.clear()
         blockedAuthors=emptySet()

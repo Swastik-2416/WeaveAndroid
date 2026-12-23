@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 
-internal val settingPages=setOf("Settings","Edit profile","My communities","Past events","Blocked users")
+internal val settingPages=setOf("Settings","Username","Change password","Delete account","Edit profile","My communities","Past events","Blocked users")
 
 @Composable private fun Setting(icon:ImageVector,label:String,action:()->Unit) {
     ListItem(headlineContent={Text(label)},leadingContent={Icon(icon,null,tint=colors.onSurfaceVariant)},
@@ -31,6 +31,8 @@ internal val settingPages=setOf("Settings","Edit profile","My communities","Past
 }
 
 @Composable fun Settings(page:Page,m:WeaveModel,modifier:Modifier) {
+    if(page.title=="Username") return Username(page,m,modifier)
+    if(page.title=="Change password" || page.title=="Delete account") return Security(page,m,modifier)
     if(page.title=="Edit profile") return EditProfile(page,m,modifier)
     val nav=m.navigator
     val context=LocalContext.current
@@ -51,6 +53,7 @@ internal val settingPages=setOf("Settings","Edit profile","My communities","Past
                         val text=m.name(m.user)+(if(handle.isBlank()) "" else " (@$handle)")+" on Weave"
                         launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),null))
                     }
+                    Setting(Icons.Rounded.Key,"Change password") { nav.open("Change password") }
                     Setting(Icons.Rounded.Block,"Blocked users") { nav.open("Blocked users") }
                 } }
                 item { Section("Activity & history") {
@@ -69,6 +72,7 @@ internal val settingPages=setOf("Settings","Edit profile","My communities","Past
                 } }
                 item {
                     OutlinedButton({confirm="logout"},Modifier.fillMaxWidth(),enabled=!m.busy) { Text("Sign out",color=colors.error) }
+                    TextButton({nav.open("Delete account")},Modifier.fillMaxWidth()) {Text("Delete account",color=colors.error)}
                     Text("Weave "+BuildConfig.VERSION_NAME,Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
                 }
             }
