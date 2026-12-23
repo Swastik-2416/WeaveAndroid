@@ -27,6 +27,9 @@ internal fun questions(rows:List<JSONObject>,group:String,status:String,tag:Stri
     return if(most) filtered.sortedByDescending { it.optInt("answer_count") } else filtered
 }
 
+internal fun communityEvents(events:List<TownEvent>,group:String,joined:Boolean)=
+    events.filter {it.row.field("community_id")==group && (joined || it.public)}
+
 @Composable fun GroupScreen(group:JSONObject,m:WeaveModel,modifier:Modifier) {
     var section by rememberSaveable { mutableIntStateOf(0) }
     var term by rememberSaveable { mutableStateOf("") }
@@ -45,10 +48,14 @@ internal fun questions(rows:List<JSONObject>,group:String,status:String,tag:Stri
             verticalArrangement=Arrangement.spacedBy(14.dp)) {
             when(section) {
                 2 -> {
-                    val events=m.town.events.filter { it.row.field("community_id")==group.id && !it.ended(java.time.Instant.now()) }.sortedBy { it.start }.map { it.row }
-                    if(joined) item { Action("Create event") {m.navigator.open("Create Event",group)} }
-                    if(events.isEmpty()) item { Heading("No upcoming events") }
-                    items(events) { Event(it,m) }
+                    val events=communityEvents(m.town.events,group.id,joined)
+                    item {
+                        Action(if(joined) "Create event" else "Join to create an event") {
+                            if(joined) m.navigator.open("Create Event",group) else m.navigator.open("About",group)
+                        }
+                    }
+                    if(events.isEmpty()) item { Heading("No events yet") }
+                    items(events,key={it.id}) { EventCard(it,m) }
                 }
                 3 -> {
                     val pods=m["pods"].filter { it.field("community_id")==group.id &&

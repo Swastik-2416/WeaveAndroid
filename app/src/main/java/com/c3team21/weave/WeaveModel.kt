@@ -280,8 +280,6 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         blockedAuthors=emptySet()
         reportedIds=emptySet()
         answers=emptyList()
-        thread=emptyList()
-        currentQuery=""
         api.token=""
         user=""
         data=emptyMap()
@@ -342,7 +340,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         val results = queries.mapValues { (_,query) -> async {
             runCatching { api.list(query).filter { row ->
                 row.id !in reportedIds && listOf("id","user_id","created_by","organizer_id","asker_id").none { row.field(it) in blocked } &&
-                    blocked.none { row.field("participant_ids").contains(it) }
+                    (row.optBoolean("is_group") || blocked.none { row.field("participant_ids").contains(it) })
             } }
         } }
         data = results.mapValues { it.value.await().getOrDefault(emptyList()) }
@@ -470,28 +468,58 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         api.request("rest/v1/rpc/resolve_query","POST",JSONObject().put("p_query_id",query.id).put("p_answer_id",answer.id))
         refresh()
     }
-    var thread by mutableStateOf(emptyList<JSONObject>())
-    private var currentQuery by mutableStateOf("")
-    fun isCurrent(query:String) = currentQuery==query
-    fun loadThread(query:String) {
-        if(busy) return
-        if(currentQuery!=query) thread=emptyList()
-        currentQuery=query
-        execute { fetchThread(query) }
-    }
-    private suspend fun fetchThread(query:String) {
-        val rows=api.list(query+"&order=created_at.asc")
-        if(currentQuery==query) thread=rows.filter { row ->
-            !row.optBoolean("is_deleted") && listOf("user_id","sender_id","asker_id").all { key ->
-                row.field(key).isEmpty() || this["people"].any { it.id==row.field(key) }
-            }
+    fun openGroupChat(group:JSONObject)=execute {
+        check(joined(group)) {"Join the community to open its chat."}
+        val proposed=newGroupChat(group,user)
+        val name=android.net.Uri.encode(proposed.field("group_name"))
+        val existing=api.list("conversations?is_group=eq.true&group_name=eq.$name&order=id&limit=1").firstOrNull()
+        val chat=existing ?: proposed
+        check(chat.id !in reportedIds) {"This conversation was reported."}
+        if(existing==null) {
+            api.request("rest/v1/conversations","POST",chat)
+        } else if(user !in chat.strings("participant_ids")) {
+            val ids=JSONArray(participantsWith(chat,user))
+            api.request("rest/v1/conversations?id=eq.${chat.id}","PATCH",JSONObject().put("participant_ids",ids))
+            chat.put("participant_ids",ids)
         }
+        updateChat(chat)
+        if(navigator.stack.last().row?.id==group.id) navigator.open("Messages",chat)
     }
-    fun send(table:String, values:Map<String,String>, done:()->Unit) = execute {
-        check(user.isNotEmpty()) { "Sign in to continue." }
-        api.request("rest/v1/$table","POST",JSONObject(values))
-        done()
-        fetchThread(currentQuery)
 
+    private fun updateChat(chat:JSONObject) {
+        data=data+("Chats" to (listOf(chat)+this["Chats"].filterNot {it.id==chat.id}))
+    }
+
+    suspend fun chatHistory(id:String)=api.list("messages?conversation_id=eq.$id&order=created_at.desc,id.desc&limit=200")
+        .filter {it.field("sender_id") !in blockedAuthors && it.id !in reportedIds && !it.optBoolean("is_deleted")}
+
+    suspend fun chatImage(value:String):String? {
+        val path=value.substringAfter("/object/public/chat-media/")
+        if(path.substringBefore('/') !in listOf("conversations","chat_images","chat_pdfs","chat_audio") ||
+            path.contains("..") || path.endsWith(".pdf",true)) return null
+        val result=JSONObject(api.request("storage/v1/object/sign/chat-media/"+android.net.Uri.encode(path,"/"),
+            "POST",JSONObject().put("expiresIn",3600)))
+        return "https://${BuildConfig.SUPABASE_HOST}/storage/v1"+result.getString("signedURL")
+    }
+
+    fun sendChat(chat:JSONObject,text:String,photo:String?,done:()->Unit)=execute {
+        val message=chatMessage(chat,user,text)
+        val path="conversations/${chat.id}/${message.id}/photo.jpg"
+        if(photo!=null) {
+            api.request("storage/v1/object/chat-media/$path","POST",jpeg=preparePhoto(getApplication(),photo))
+            message.put("image_urls",JSONArray(listOf(path)))
+        }
+        try {
+            api.request("rest/v1/messages","POST",message)
+        } catch(e:IllegalStateException) {
+            if(photo!=null) runCatching {api.request("storage/v1/object/chat-media/$path","DELETE")}
+            throw e
+        }
+        done()
+        val preview=text.trim().ifBlank {"Photo"}
+        val update=JSONObject().put("last_message",preview).put("last_message_at",message.field("created_at"))
+        updateChat(JSONObject(chat.toString()).put("last_message",preview).put("last_message_at",message.field("created_at")))
+        runCatching {api.request("rest/v1/conversations?id=eq.${chat.id}","PATCH",update)}
+            .onFailure {error="Message sent. Couldn’t refresh the chat preview."}
     }
 }

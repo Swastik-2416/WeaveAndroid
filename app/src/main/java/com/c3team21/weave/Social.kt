@@ -33,14 +33,6 @@ import org.json.JSONObject
     }
 }
 
-@Composable fun ComposeText(label:String,m:WeaveModel,send:(String,()->Unit)->Unit) {
-    var body by remember { mutableStateOf("") }
-    Panel {
-        OutlinedTextField(body,{if(it.length<=500) body=it},Modifier.fillMaxWidth(),label={Text(label)},maxLines=8)
-        Button({send(body.trim()) { body="" }},enabled=body.isNotBlank() && !m.busy) { Text(label) }
-    }
-}
-
 fun LazyListScope.social(page:Page,m:WeaveModel,nav:Navigator) {
     val title=page.title
     val row=page.row
@@ -78,28 +70,6 @@ fun LazyListScope.social(page:Page,m:WeaveModel,nav:Navigator) {
                 }
             }
             items(m["Buzz"].filter { it.field("user_id")==m.user }) { SocialCard("Buzz",it,m,nav) }
-        }
-        "Messages" -> {
-            val target=row!!
-            val query="messages?conversation_id=eq.${target.id}"
-            item {
-                LaunchedEffect(query,m.busy) { if(!m.busy && !m.isCurrent(query)) m.loadThread(query) }
-                Action("Refresh") { m.loadThread(query) }
-            }
-            val receiver=target.other(m.user)
-            if(target.optBoolean("is_group") || receiver!="") item {
-                ComposeText("Send message",m) { body,done ->
-                    val values=mutableMapOf("conversation_id" to target.id,"sender_id" to m.user,"content" to body)
-                    if(!target.optBoolean("is_group")) values["receiver_id"]=receiver
-                    m.send("messages",values,done)
-                }
-            }
-            if(m.isCurrent(query)) items(m.thread.asReversed()) { entry ->
-                Panel {
-                    Text(m.name(entry.field("sender_id")),fontWeight=FontWeight.Bold,color=colors.primary)
-                    Text(entry.field("content"))
-                }
-            }
         }
         else -> {
             val list=if(title=="InTown") m.town.feed(m.townFilter).map { it.row } else if(title=="Saved posts") m["Buzz"].filter { m.has("bookmarks","post_id",it.id) } else m[title]

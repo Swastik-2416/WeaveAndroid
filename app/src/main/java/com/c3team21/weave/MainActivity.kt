@@ -96,6 +96,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
                     Text(when(title) {
                         "Collection" -> m.stories.firstOrNull { it.collection==page.branch }?.book ?: "Collection"
                         "Author" -> "Profile"
+                        "Messages" -> page.row!!.field("group_name").ifBlank {m.name(page.row.other(m.user))}
                         "Group" -> page.row!!.field("name")
                         else -> title
                     },Modifier.weight(1f).padding(start=6.dp).clickable(enabled=title=="Group") { nav.open("About",page.row) },
@@ -104,8 +105,15 @@ val colors @Composable get() = MaterialTheme.colorScheme
                         IconButton({nav.open("Saved stories")}) {Icon(Icons.Rounded.Bookmarks,"Saved stories")}
                     } else if(title=="Group") {
                         IconButton({nav.open("About",page.row)}) { Icon(Icons.Rounded.Info,"About group") }
-                        val chat=m["Chats"].find { it.field("group_name")==page.row!!.field("name")+" Chat" }
-                        if(chat!=null && m.joined(page.row!!)) IconButton({nav.open("Messages",chat)}) { Icon(Icons.Rounded.Forum,"Group chat") }
+                        IconButton({
+                            if(m.joined(page.row!!)) m.openGroupChat(page.row)
+                            else nav.open("About",page.row)
+                        },enabled=!m.busy) { Icon(Icons.Rounded.Forum,"Group chat") }
+                    } else if(title=="Messages" && page.row!!.optBoolean("is_group")) {
+                        TextButton({nav.open("Chat members",page.row)}) {
+                            Icon(Icons.Rounded.Group,"Chat members")
+                            Text(page.row.strings("participant_ids").size.toString())
+                        }
                     } else if(title=="Post" || title=="Thread") {
                         IconButton({m.loadDiscussion(page.row!!.id)},enabled=!m.busy) { Icon(Icons.Rounded.Refresh,"Refresh comments") }
                     } else if(root) {
@@ -179,6 +187,10 @@ val colors @Composable get() = MaterialTheme.colorScheme
                     CommunityDirectory(m,Modifier.padding(inset))
                     return@SaveableStateProvider
                 }
+                if(title=="Messages" && m.user.isNotEmpty()) {
+                    ChatScreen(page.row!!,m,Modifier.padding(inset).consumeWindowInsets(inset))
+                    return@SaveableStateProvider
+                }
                 if(title=="Group") {
                     GroupScreen(page.row!!,m,Modifier.padding(inset).consumeWindowInsets(inset))
                     return@SaveableStateProvider
@@ -238,6 +250,14 @@ val colors @Composable get() = MaterialTheme.colorScheme
                                         }
                                     }
                                 }
+                            }
+                        }
+                        "Chat members" -> items(page.row!!.strings("participant_ids")) {id ->
+                            val person=m["people"].find {it.id==id}
+                            Row(Modifier.fillMaxWidth().clickable(enabled=person!=null) {nav.open("Author",person)},
+                                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                                Avatar(person,m.name(id),42.dp)
+                                Text(m.name(id))
                             }
                         }
                         "Participants" -> participants(page.row!!,m)
