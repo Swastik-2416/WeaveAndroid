@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 
-internal val settingPages=setOf("Settings","My communities","Past events","Blocked users")
+internal val settingPages=setOf("Settings","Edit profile","My communities","Past events","Blocked users")
 
 @Composable private fun Setting(icon:ImageVector,label:String,action:()->Unit) {
     ListItem(headlineContent={Text(label)},leadingContent={Icon(icon,null,tint=colors.onSurfaceVariant)},
@@ -31,6 +31,7 @@ internal val settingPages=setOf("Settings","My communities","Past events","Block
 }
 
 @Composable fun Settings(page:Page,m:WeaveModel,modifier:Modifier) {
+    if(page.title=="Edit profile") return EditProfile(page,m,modifier)
     val nav=m.navigator
     val context=LocalContext.current
     var confirm by remember { mutableStateOf("") }
@@ -44,6 +45,7 @@ internal val settingPages=setOf("Settings","My communities","Past events","Block
         when(page.title) {
             "Settings" -> {
                 item { Section("Account & profile") {
+                    Setting(Icons.Rounded.Edit,"Edit profile") { nav.open("Edit profile") }
                     Setting(Icons.Rounded.Share,"Share profile") {
                         val handle=m["people"].find { it.id==m.user }?.field("username").orEmpty().removePrefix("@")
                         val text=m.name(m.user)+(if(handle.isBlank()) "" else " (@$handle)")+" on Weave"

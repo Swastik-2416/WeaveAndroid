@@ -68,7 +68,8 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
                 Text(m.name(id),style=MaterialTheme.typography.headlineSmall)
                 person?.field("username")?.takeIf { it.isNotBlank() }?.let { Text("@"+it.removePrefix("@"),color=colors.onSurfaceVariant) }
                 person?.field("bio")?.takeIf { it.isNotBlank() }?.let { Text(it,style=MaterialTheme.typography.bodyMedium) }
-                if(!mine) Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                if(mine) OutlinedButton({nav.open("Edit profile")}) { Text("Edit profile") }
+                else Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                     FollowButton(id,m)
                     Button({m.account("message this member") { m.contactHost(id) }},enabled=!m.busy) { Text("Message") }
                 }

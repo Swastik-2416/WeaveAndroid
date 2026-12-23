@@ -23,7 +23,7 @@ private class Backend {
     var token = ""
 
     suspend fun request(path:String, method:String="GET", body:JSONObject?=null, jpeg:ByteArray?=null,merge:Boolean=false,
-                        media:java.io.InputStream?=null,mime:String="image/jpeg") = withContext(Dispatchers.IO) {
+                        media:java.io.InputStream?=null,mime:String="image/jpeg",upsert:Boolean=false,returnRows:Boolean=false) = withContext(Dispatchers.IO) {
         check(host.isNotBlank() && key.isNotBlank()) { "Set the Supabase staging configuration in local.properties." }
         val conn = URL("https://$host/$path").openConnection() as HttpsURLConnection
         try {
@@ -32,6 +32,8 @@ private class Backend {
             conn.connectTimeout = 10000
             conn.readTimeout = 15000
             conn.setRequestProperty("apikey",key)
+            if(upsert) conn.setRequestProperty("x-upsert","true")
+            if(returnRows) conn.setRequestProperty("Prefer","return=representation")
             if(merge) conn.setRequestProperty("Prefer","resolution=merge-duplicates")
             if (token.isNotEmpty()) conn.setRequestProperty("Authorization","Bearer $token")
             if(media!=null) {
@@ -346,7 +348,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         ) + if(user.isEmpty()) emptyMap() else mapOf(
             "following" to "Follow?select=following_id&follower_id=eq.$user",
             "votes" to "answer_upvotes?select=answer_id&user_id=eq.$user",
-            "viewer" to "users?id=eq.$user&select=interests,state,language",
+            "viewer" to "users?id=eq.$user&select=id,name,username,bio,profile_picture,current_city,hometown,state,language,languages,interests",
             "likes" to "likes?user_id=eq.$user",
             "bookmarks" to "bookmarks?user_id=eq.$user",
             "community_memberships" to "community_memberships?user_id=eq.$user",
@@ -400,6 +402,20 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         refresh()
         if(!joined) error="Event created. Automatic joining failed. You can join from the event page."
     }
+    internal fun saveProfile(page:Page,original:JSONObject,edit:ProfileEdit,photo:String?)=execute {
+        check(user.isNotBlank() && original.id==user && edit.valid) { "Check your profile details." }
+        val patch=edit.changes(original)
+        if(photo!=null) {
+            val path="profile-images/$user/avatar.jpg"
+            api.request("storage/v1/object/$path","POST",jpeg=preparePhoto(getApplication(),photo),upsert=true)
+            patch.put("profile_picture","https://${BuildConfig.SUPABASE_HOST}/storage/v1/object/public/$path?v=${System.currentTimeMillis()}")
+        }
+        val result=api.request("rest/v1/users?id=eq.$user&select=id","PATCH",patch,returnRows=true)
+        check(JSONArray(result).rows().singleOrNull()?.id==user) { "Your changes weren’t saved. Please try again." }
+        if(navigator.stack.last()===page) navigator.back()
+        refresh()
+    }
+
     suspend fun profileContent(id:String):ProfileContent = coroutineScope {
         val links=async { api.list("Follow?select=follower_id,following_id&or=(follower_id.eq.$id,following_id.eq.$id)") }
         val posts=api.list("posts?user_id=eq.$id&order=created_at.desc").filter {

@@ -145,8 +145,8 @@ val colors @Composable get() = MaterialTheme.colorScheme
         },bottomBar={
             if(root) SlidingTabs(title,nav::tab)
         }) { inset ->
-            val stateKey=title+page.row?.id.orEmpty()+page.branch.orEmpty()+page.shared?.id.orEmpty()
-            if(title in listOf("Create Event","Edit Event","Start a Pod","Ask a question","New Community","Edit Community")) {
+            val stateKey=m.user+":"+title+page.row?.id.orEmpty()+page.branch.orEmpty()+page.shared?.id.orEmpty()
+            if(title in listOf("Edit profile","Create Event","Edit Event","Start a Pod","Ask a question","New Community","Edit Community")) {
                 // Keep a draft while inspecting a duplicate, discard it once the form is popped.
                 DisposableEffect(page) {
                     onDispose { if(nav.stack.none { it===route }) holder.removeState(stateKey) }
