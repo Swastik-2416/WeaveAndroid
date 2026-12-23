@@ -490,6 +490,25 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         refresh()
     }
 
+    fun profileDrafts():Map<String?,Page> {
+        val prefix=draftKey(null)
+        val keys=prefs.all.keys.filter { it==prefix || it.startsWith("$prefix-") }
+            .map { it.removeSuffix("-images").removePrefix(prefix).removePrefix("-").ifEmpty { null } }
+            .toSet().filter { draft(it).isNotBlank() || draftMedia(it).isNotEmpty() }.toSet()
+        return draftTargets(this["Community"].filter(this::joined),town.events,keys)
+    }
+
+    suspend fun suggestedProfiles()=api.list("rpc/suggested_follows?result_limit=50")
+        .map { it.field("candidate_id") }.distinct().filterNot { it==user || blocked(it) || has("following","following_id",it) }
+
+    suspend fun bookmarkedPosts():List<JSONObject> {
+        val ids=this["bookmarks"].map { it.field("post_id") }.filter { it.isNotBlank() }.distinct()
+        return ids.chunked(50).flatMap { batch ->
+            api.list("posts?id=in.(${batch.joinToString(",")})")
+        }.filter { it.id in ids && !it.optBoolean("is_deleted") && it.id !in reportedIds && !blocked(it.field("user_id")) }
+            .sortedByDescending { it.field("created_at") }
+    }
+
     suspend fun profileContent(id:String):ProfileContent = coroutineScope {
         val links=async { api.list("Follow?select=follower_id,following_id&or=(follower_id.eq.$id,following_id.eq.$id)") }
         val posts=api.list("posts?user_id=eq.$id&order=created_at.desc").filter {

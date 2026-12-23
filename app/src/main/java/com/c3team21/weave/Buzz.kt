@@ -235,13 +235,17 @@ private fun String.source()=when {
                 } else if(m.navigator.stack.last().row?.id==row.id) m.navigator.back()
             }
         },enabled=!m.busy) {Text("Delete",color=colors.error)}})
-    if(reporting) AlertDialog(onDismissRequest={reporting=false},containerColor=colors.surface,
+    if(reporting) ReportDialog(type,row.id,m) { reporting=false }
+}
+
+@Composable internal fun ReportDialog(type:String,id:String,m:WeaveModel,dismiss:()->Unit) {
+    AlertDialog(onDismissRequest={dismiss()},containerColor=colors.surface,
         title={Text("Report $type")},text={
             Column {
                 mapOf("spam" to "Spam","misleading_fake" to "Misleading or fake","inappropriate_content" to "Inappropriate content",
                     "harassment" to "Harassment","safety_concern" to "Safety concern","other" to "Other").forEach { (key,label) ->
-                    TextButton({reporting=false;m.report(type,row.id,key)},enabled=!m.busy) { Text(label) }
+                    TextButton({dismiss();m.report(type,id,key)},enabled=!m.busy) { Text(label) }
                 }
             }
-        },confirmButton={TextButton({reporting=false}) {Text("Cancel")}})
+        },confirmButton={TextButton({dismiss()}) {Text("Cancel")}})
 }

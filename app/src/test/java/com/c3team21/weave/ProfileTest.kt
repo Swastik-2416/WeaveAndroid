@@ -6,6 +6,15 @@ import org.junit.Test
 import java.time.Instant
 
 class ProfileTest {
+    @Test fun draftTargetsRespectPrivateEventsAndMembership() {
+        val group=JSONObject().put("id","group")
+        val event=TownEvent(JSONObject().put("id","event").put("community_id","group").put("is_public",false))
+        val drafts=draftTargets(listOf(group),listOf(event),setOf("event-event-group","event-event-","other",null))
+        assertEquals(setOf(null,"event-event-group"),drafts.keys)
+        assertEquals(group,drafts["event-event-group"]!!.row)
+        assertEquals(event,drafts["event-event-group"]!!.shared)
+    }
+
     @Test fun connectionListsRespectDirectionAndBlocks() {
         fun edge(a:String,b:String)=JSONObject().put("follower_id",a).put("following_id",b)
         val edges=listOf(edge("a","me"),edge("me","b"),edge("x","me"),edge("me","b"),edge("b","z"))

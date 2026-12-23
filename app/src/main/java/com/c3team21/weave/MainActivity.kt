@@ -228,7 +228,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
                     BuzzFeed(m,Modifier.padding(inset))
                     return@SaveableStateProvider
                 }
-                if(title=="Author" || title=="Profile" && m.user.isNotEmpty() || title in listOf("Followers","Following")) {
+                if(title=="Author" || title=="Profile" && m.user.isNotEmpty() || title in listOf("Followers","Following","People you may know")) {
                     Profile(page,m,Modifier.padding(inset))
                     return@SaveableStateProvider
                 }
