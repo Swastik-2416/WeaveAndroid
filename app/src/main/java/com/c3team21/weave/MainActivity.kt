@@ -43,6 +43,7 @@ class Navigator {
     fun open(title:String,row:JSONObject?=null) { stack.add(Page(title,row=row)) }
     fun post(row:JSONObject,focus:Boolean=false) { stack.add(Page("Post",row=row,focus=focus)) }
     fun thread(post:JSONObject,branch:String) { stack.add(Page("Thread",row=post,branch=branch)) }
+    fun book(story:Story) { stack.add(Page("Collection",branch=story.collection)) }
     fun read(story:Story) { stack.add(Page("Story",story)) }
     fun back() { if(stack.size>1) stack.removeAt(stack.lastIndex) }
     fun tab(title:String) { stack.clear(); open(title) }
@@ -89,12 +90,15 @@ val colors @Composable get() = MaterialTheme.colorScheme
                 Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
                     if(!root) IconButton({backDispatcher?.onBackPressed()}) { Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Back") }
                     Text(page.story?.book ?: when(title) {
+                        "Collection" -> m.stories.firstOrNull { it.collection==page.branch }?.book ?: "Collection"
                         "Author" -> "Profile"
                         "Group" -> page.row!!.field("name")
                         else -> title
                     },Modifier.weight(1f).padding(start=6.dp).clickable(enabled=title=="Group") { nav.open("About",page.row) },
                         fontSize=if(root) 34.sp else 21.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    if(title=="Group") {
+                    if(title=="The Folk Library") {
+                        IconButton({nav.open("Saved stories")}) {Icon(Icons.Rounded.Bookmarks,"Saved stories")}
+                    } else if(title=="Group") {
                         IconButton({nav.open("About",page.row)}) { Icon(Icons.Rounded.Info,"About group") }
                         val chat=m["Chats"].find { it.field("group_name")==page.row!!.field("name")+" Chat" }
                         if(chat!=null && m.joined(page.row!!)) IconButton({nav.open("Messages",chat)}) { Icon(Icons.Rounded.Forum,"Group chat") }
@@ -141,6 +145,10 @@ val colors @Composable get() = MaterialTheme.colorScheme
                 }
             }
             holder.SaveableStateProvider(stateKey) {
+                if(title in listOf("The Folk Library","All Collections","Collection")) {
+                    FolkLibrary(page,m,Modifier.padding(inset))
+                    return@SaveableStateProvider
+                }
                 if(title=="Post" || title=="Thread") {
                     Discussion(page,m,Modifier.padding(inset).consumeWindowInsets(inset))
                     return@SaveableStateProvider
@@ -214,9 +222,8 @@ val colors @Composable get() = MaterialTheme.colorScheme
                             }
                             item { Action(if(s.title in m.read) "Read ✓" else "Mark as read") { m.markRead(s) } }
                         }
-                        "The Folk Library","Search","Saved stories" -> {
+                        "Search","Saved stories" -> {
                             item { OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),placeholder={Text(if(title=="Search") "Search Weave" else "Find stories or collections")},shape=CircleShape,singleLine=true) }
-                            if(title=="The Folk Library") item { Action("Saved stories  ·  ${m.saved.size}") { nav.open("Saved stories") } }
                             if(title=="Search" && search.isNotBlank()) {
                                 tabs.slice(1..3).forEach { type ->
                                     val matches=m[type].filter { (it.field("name")+it.field("content")).contains(search,true) }

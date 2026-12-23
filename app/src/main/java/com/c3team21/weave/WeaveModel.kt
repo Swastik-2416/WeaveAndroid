@@ -14,14 +14,15 @@ import java.time.LocalDate
 fun JSONArray.rows() = List(length()) { getJSONObject(it) }
 fun JSONObject.field(key: String) = if (isNull(key)) "" else optString(key)
 val JSONObject.id get() = field("id")
-data class Story(val book:String, val title:String, val subtitle:String, val body:String, val image:String?)
+data class Story(val book:String,val title:String,val subtitle:String,val body:String,val image:String?,
+    val id:String,val collection:String,val chapter:Int,val cover:String?,val region:String,val language:String)
 
 private class Backend {
     private val host = BuildConfig.SUPABASE_HOST
     private val key = BuildConfig.SUPABASE_PUBLISHABLE_KEY
     var token = ""
 
-    suspend fun request(path:String, method:String="GET", body:JSONObject?=null, jpeg:ByteArray?=null) = withContext(Dispatchers.IO) {
+    suspend fun request(path:String, method:String="GET", body:JSONObject?=null, jpeg:ByteArray?=null,merge:Boolean=false) = withContext(Dispatchers.IO) {
         check(host.isNotBlank() && key.isNotBlank()) { "Set the Supabase staging configuration in local.properties." }
         val conn = URL("https://$host/$path").openConnection() as HttpsURLConnection
         try {
@@ -30,6 +31,7 @@ private class Backend {
             conn.connectTimeout = 10000
             conn.readTimeout = 15000
             conn.setRequestProperty("apikey",key)
+            if(merge) conn.setRequestProperty("Prefer","resolution=merge-duplicates")
             if (token.isNotEmpty()) conn.setRequestProperty("Authorization","Bearer $token")
             jpeg?.let {
                 conn.setRequestProperty("Content-Type","image/jpeg")
@@ -139,15 +141,77 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
     var saved by mutableStateOf(prefs.getStringSet("saved",emptySet()).orEmpty().toSet())
     var read by mutableStateOf(prefs.getStringSet("read",emptySet()).orEmpty().toSet())
     var fontSize by mutableIntStateOf(prefs.getInt("size",19))
-    val stories = run {
-        val images = app.assets.list("images").orEmpty().toSet()
-        val json = app.assets.open("library.json").bufferedReader().use { JSONObject(it.readText()) }
-        json.getJSONArray("collections").rows().flatMap { book ->
+    private val art=app.assets.list("images").orEmpty().toSet()
+    private fun illustration(value:String):String? {
+        val file=android.net.Uri.decode(value.substringAfterLast('/')).removeSuffix(".jpg")+".jpg"
+        return if(file in art) "file:///android_asset/images/$file" else value.takeIf {it.startsWith("https://")}
+    }
+    private val bundled=app.assets.open("library.json").bufferedReader().use { stream ->
+        JSONObject(stream.readText()).getJSONArray("collections").rows().flatMap { book ->
             book.getJSONArray("stories").rows().map {
-                val file = it.field("image")+".jpg"
                 Story(book.field("collectionName"),it.field("title"),it.field("subtitle"),it.field("story"),
-                    if(file in images) "file:///android_asset/images/$file" else null)
+                    illustration(it.field("image")),it.id,book.id,it.getInt("chapter"),
+                    illustration(book.field("coverImage")),book.field("region"),book.field("language"))
             }
+        }
+    }
+    var stories by mutableStateOf(bundled)
+        private set
+    var libraryLoading by mutableStateOf(false)
+    var libraryOffline by mutableStateOf(false)
+    fun refreshLibrary() {
+        if(libraryLoading) return
+        libraryLoading=true
+        viewModelScope.launch {
+            try {
+                val books=api.list("story_collections?order=sort_order,id")
+                val rows=mutableListOf<JSONObject>()
+                do {
+                    val page=api.list("cultural_stories?order=sort_order,id&limit=250&offset=${rows.size}")
+                    rows.addAll(page)
+                } while(page.size==250)
+                val grouped=rows.groupBy { it.field("collection_id") }
+                val fresh=books.flatMap { book ->
+                    grouped[book.id].orEmpty().map { row ->
+                        Story(book.field("collection_name"),row.field("title"),row.field("subtitle"),row.field("story"),
+                            illustration(row.field("image_url")),row.id,book.id,row.getInt("chapter"),
+                            illustration(book.field("image_url")),book.field("region"),book.field("language"))
+                    }
+                }
+                check(fresh.isNotEmpty())
+                stories=fresh
+                libraryOffline=false
+            } catch(e:CancellationException) { throw e }
+            catch(e:Exception) { libraryOffline=true }
+            finally { libraryLoading=false }
+        }
+    }
+    private val positions=mutableStateMapOf<String,Float>()
+    private fun progressKey(story:Story)="progress:$user:${story.id}"
+    fun progress(story:Story)=positions[progressKey(story)] ?: prefs.getFloat(progressKey(story),0f)
+    fun lastRead(story:Story)=prefs.getLong(progressKey(story)+":time",0)
+    private fun cachePage(key:String,value:Float,time:Long) {
+        positions[key]=value
+        prefs.edit().putFloat(key,value).putLong("$key:time",time).apply()
+    }
+    private val sync= kotlinx.coroutines.sync.Mutex()
+    fun recordPage(story:Story,value:Float) {
+        val now=java.time.Instant.now()
+        val owner=user
+        val key=progressKey(story)
+        cachePage(key,value,now.toEpochMilli())
+        if(value>=.98f) markRead(story)
+        if(owner.isBlank()) return
+        viewModelScope.launch {
+            sync.lock()
+            try {
+                if(user!=owner || positions[key]!=value) return@launch
+                val row=JSONObject().put("user_id",owner).put("story_id",story.id).put("collection_id",story.collection)
+                    .put("progress",value.toDouble()).put("completed",value>=.98f).put("last_read_at",now.toString())
+                api.request("rest/v1/story_reads?on_conflict=user_id,story_id","POST",row,merge=true)
+            } catch(e:CancellationException) { throw e }
+            catch(e:Exception) { /* Local progress remains available offline. */ }
+            finally {sync.unlock()}
         }
     }
     val today get() = stories[LocalDate.now().dayOfYear % stories.size]
@@ -198,6 +262,15 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         } else navigator.tab("Home")
         resumeCreation=null
         user=result.getJSONObject("user").getString("id")
+        val owner=user
+        viewModelScope.launch {
+            val rows=runCatching {api.list("story_reads?user_id=eq.$owner")}.getOrNull() ?: return@launch
+            if(owner==user) rows.forEach {row ->
+                val key="progress:$owner:"+row.field("story_id")
+                val time=row.field("last_read_at").instant()?.toEpochMilli() ?: 0
+                if(time>prefs.getLong("$key:time",0)) cachePage(key,row.optDouble("progress",0.0).toFloat().coerceIn(0f,1f),time)
+            }
+        }
         refresh()
     }
     fun logout() {
