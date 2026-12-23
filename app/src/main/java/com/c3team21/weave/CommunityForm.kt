@@ -56,7 +56,7 @@ data class GroupForm(val id:String,val name:String,val about:String,val tags:Str
                 .clickable {picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))},
                 contentAlignment=Alignment.Center) {
                 if(cover==null && !original?.field("cover_image_url").isNullOrBlank()) {
-                    AsyncImage(original?.field("cover_image_url"),"Replace photo",Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+                    AsyncImage(original.field("cover_image_url"),"Replace photo",Modifier.matchParentSize(),contentScale=ContentScale.Crop)
                 } else if(cover==null) Column(horizontalAlignment=Alignment.CenterHorizontally) {
                     Icon(Icons.Rounded.AddPhotoAlternate,null,tint=colors.primary)
                     Text("Add cover photo")

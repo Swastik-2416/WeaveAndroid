@@ -1,8 +1,5 @@
 package com.c3team21.weave
 
-import androidx.activity.compose.*
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -43,16 +40,24 @@ internal fun chatMessage(chat:JSONObject,user:String,text:String):JSONObject {
 @Composable fun ChatScreen(chat:JSONObject,m:WeaveModel,modifier:Modifier) {
     var draft by rememberSaveable {mutableStateOf("")}
     var photo by rememberSaveable {mutableStateOf<String?>(null)}
-    val picker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {if(it!=null) photo=it.toString()}
+    var type by rememberSaveable {mutableStateOf("image/jpeg")}
+    var recording by remember {mutableStateOf(false)}
+    var limit by remember {mutableIntStateOf(100)}
+    var more by remember {mutableStateOf(false)}
+    fun clearAttachment() {
+        if(type=="audio/mp4") photo?.let {java.io.File(java.net.URI(it)).delete()}
+        photo=null
+    }
     var messages by remember(chat.id) {mutableStateOf(emptyList<JSONObject>())}
     var issue by remember {mutableStateOf(false)}
     var loading by remember {mutableStateOf(true)}
     var revision by remember {mutableIntStateOf(0)}
     val list=rememberLazyListState()
-    LaunchedEffect(chat.id,revision) {
+    LaunchedEffect(chat.id,revision,limit) {
         while(true) {
-            runCatching {m.chatHistory(chat.id)}.onSuccess {rows ->
+            runCatching {m.chatHistory(chat.id,limit)}.onSuccess {(rows,hasMore) ->
                 messages=rows
+                more=hasMore
                 issue=false
             }.onFailure {issue=true}
             loading=false
@@ -74,13 +79,9 @@ internal fun chatMessage(chat:JSONObject,user:String,text:String):JSONObject {
                         contentColor=if(mine) colors.onPrimary else colors.onSurface) {
                         Column(Modifier.widthIn(max=290.dp).padding(horizontal=14.dp,vertical=8.dp)) {
                             if(!mine && chat.optBoolean("is_group")) Text(m.name(sender),fontWeight=FontWeight.Bold,color=colors.primary)
-                            entry.strings("image_urls").forEach { path ->
-                                val url by produceState<String?>(null,path) {value=runCatching {m.chatImage(path)}.getOrNull()}
-                                if(url!=null) AsyncImage(url,"Photo",Modifier.fillMaxWidth().heightIn(max=240.dp).clip(rounded))
-                                else Text("Attachment",fontSize=13.sp)
-                            }
+                            entry.strings("image_urls").forEach {path -> ChatAttachment(path,m)}
                             if(entry.field("content").isNotEmpty()) Text(entry.field("content"))
-                            if(entry.field("audio_url").isNotEmpty()) Text("Voice message")
+                            if(entry.field("audio_url").isNotEmpty()) ChatAttachment(entry.field("audio_url"),m)
                             Row(Modifier.align(Alignment.End),verticalAlignment=Alignment.CenterVertically) {
                                 Text(entry.field("created_at").instant()?.formatTime("h:mm a").orEmpty(),fontSize=11.sp)
                                 ChatActions(entry,m,mine) {revision++}
@@ -89,21 +90,22 @@ internal fun chatMessage(chat:JSONObject,user:String,text:String):JSONObject {
                     }
                 }
             }
+            if(more) item {TextButton({limit+=100}) {Text("Load earlier messages")}}
         }
+        if(recording) Text("Recording… Tap Stop to attach.",Modifier.padding(10.dp),color=colors.error)
         photo?.let {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                AsyncImage(it,"Attached photo",Modifier.size(76.dp))
-                IconButton({photo=null},enabled=!m.busy) {Icon(Icons.Rounded.Close,"Remove photo")}
+                if(type=="image/jpeg") AsyncImage(it,"Attached photo",Modifier.size(76.dp))
+                else Text(when(type) {"application/pdf"->"PDF document";"audio/mp4"->"Voice note";else->"Video"},Modifier.padding(12.dp))
+                IconButton({clearAttachment()},enabled=!m.busy) {Icon(Icons.Rounded.Close,"Remove attachment")}
             }
         }
         Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Alignment.CenterVertically) {
-            IconButton({picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))},enabled=!m.busy) {
-                Icon(Icons.Rounded.AddPhotoAlternate,"Attach photo")
-            }
+            AttachButton(m,!m.busy && photo==null,{recording=it}) {uri,mime->photo=uri;type=mime}
             OutlinedTextField(draft,{if(it.codePointCount(0,it.length)<=4000) draft=it},Modifier.weight(1f),
                 shape=rounded,placeholder={Text("Message")},maxLines=5,readOnly=m.busy)
-            FilledIconButton({m.sendChat(chat,draft,photo) {draft="";photo=null;revision++}},
-                enabled=!m.busy && (draft.isNotBlank() || photo!=null)) {Icon(Icons.AutoMirrored.Rounded.Send,"Send")}
+            FilledIconButton({m.sendChat(chat,draft,photo,type) {draft="";clearAttachment();revision++}},
+                enabled=!recording && !m.busy && (draft.isNotBlank() || photo!=null)) {Icon(Icons.AutoMirrored.Rounded.Send,"Send")}
         }
     }
 }

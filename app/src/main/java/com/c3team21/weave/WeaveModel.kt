@@ -22,7 +22,8 @@ private class Backend {
     private val key = BuildConfig.SUPABASE_PUBLISHABLE_KEY
     var token = ""
 
-    suspend fun request(path:String, method:String="GET", body:JSONObject?=null, jpeg:ByteArray?=null,merge:Boolean=false) = withContext(Dispatchers.IO) {
+    suspend fun request(path:String, method:String="GET", body:JSONObject?=null, jpeg:ByteArray?=null,merge:Boolean=false,
+                        media:java.io.InputStream?=null,mime:String="image/jpeg") = withContext(Dispatchers.IO) {
         check(host.isNotBlank() && key.isNotBlank()) { "Set the Supabase staging configuration in local.properties." }
         val conn = URL("https://$host/$path").openConnection() as HttpsURLConnection
         try {
@@ -33,6 +34,12 @@ private class Backend {
             conn.setRequestProperty("apikey",key)
             if(merge) conn.setRequestProperty("Prefer","resolution=merge-duplicates")
             if (token.isNotEmpty()) conn.setRequestProperty("Authorization","Bearer $token")
+            if(media!=null) {
+                conn.setRequestProperty("Content-Type",mime)
+                conn.setChunkedStreamingMode(65536)
+                conn.doOutput=true
+                conn.outputStream.use { media.copyTo(it) }
+            }
             jpeg?.let {
                 conn.setRequestProperty("Content-Type","image/jpeg")
                 conn.setFixedLengthStreamingMode(it.size)
@@ -527,24 +534,39 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         data=data+("Chats" to (listOf(chat)+this["Chats"].filterNot {it.id==chat.id}))
     }
 
-    suspend fun chatHistory(id:String)=api.list("messages?conversation_id=eq.$id&order=created_at.desc,id.desc&limit=200")
-        .filter {it.field("sender_id") !in blockedAuthors && it.id !in reportedIds && !it.optBoolean("is_deleted")}
+    suspend fun chatHistory(id:String,limit:Int):Pair<List<JSONObject>,Boolean> {
+        val rows=mutableListOf<JSONObject>()
+        while(rows.size<=limit) {
+            val count=minOf(200,limit+1-rows.size)
+            val batch=api.list("messages?conversation_id=eq.$id&order=created_at.desc,id.desc&limit=$count&offset=${rows.size}")
+            rows.addAll(batch)
+            if(batch.size<count) break
+        }
+        return rows.take(limit).distinctBy {it.id}.filter {
+            it.field("sender_id") !in blockedAuthors && it.id !in reportedIds && !it.optBoolean("is_deleted")
+        } to (rows.size>limit)
+    }
 
-    suspend fun chatImage(value:String):String? {
+    suspend fun chatMedia(value:String):String? {
         val path=value.substringAfter("/object/public/chat-media/")
         if(path.substringBefore('/') !in listOf("conversations","chat_images","chat_pdfs","chat_audio") ||
-            path.contains("..") || path.endsWith(".pdf",true)) return null
+            path.contains("..")) return null
         val result=JSONObject(api.request("storage/v1/object/sign/chat-media/"+android.net.Uri.encode(path,"/"),
             "POST",JSONObject().put("expiresIn",3600)))
         return "https://${BuildConfig.SUPABASE_HOST}/storage/v1"+result.getString("signedURL")
     }
 
-    fun sendChat(chat:JSONObject,text:String,photo:String?,done:()->Unit)=execute {
+    fun sendChat(chat:JSONObject,text:String,photo:String?,type:String,done:()->Unit)=execute {
         val message=chatMessage(chat,user,text)
-        val path="conversations/${chat.id}/${message.id}/photo.jpg"
+        val path=if(photo!=null) attachChatMedia(message,type) else null
         if(photo!=null) {
-            api.request("storage/v1/object/chat-media/$path","POST",jpeg=preparePhoto(getApplication(),photo))
-            message.put("image_urls",JSONArray(listOf(path)))
+            if(type=="image/jpeg") api.request("storage/v1/object/chat-media/$path","POST",jpeg=preparePhoto(getApplication(),photo))
+            else withContext(Dispatchers.IO) {
+                val uri=android.net.Uri.parse(photo)
+                val input=getApplication<Application>().contentResolver.openInputStream(uri)
+                checkNotNull(input) {"Attachment is unavailable. Please select it again."}
+                input.use {api.request("storage/v1/object/chat-media/$path","POST",media=it,mime=type)}
+            }
         }
         try {
             api.request("rest/v1/messages","POST",message)
@@ -553,7 +575,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             throw e
         }
         done()
-        val preview=text.trim().ifBlank {"Photo"}
+        val preview=text.trim().ifBlank {when(type) {"application/pdf"->"PDF";"audio/mp4"->"Voice note";"image/jpeg"->"Photo";else->"Video"}}
         val update=JSONObject().put("last_message",preview).put("last_message_at",message.field("created_at"))
         updateChat(JSONObject(chat.toString()).put("last_message",preview).put("last_message_at",message.field("created_at")))
         runCatching {api.request("rest/v1/conversations?id=eq.${chat.id}","PATCH",update)}

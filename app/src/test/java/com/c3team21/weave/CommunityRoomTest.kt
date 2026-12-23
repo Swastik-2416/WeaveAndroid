@@ -31,4 +31,16 @@ class CommunityRoomTest {
         assertEquals(listOf("old"),communityEvents(all,"g",false).map {it.id})
         assertEquals(listOf("old","private"),communityEvents(all,"g",true).map {it.id})
     }
+
+    @Test fun attachmentPathsMatchSwiftStorage() {
+        val message=chatMessage(newGroupChat(group,"me"),"me","")
+        val folder="conversations/"+message.field("conversation_id")+"/"+message.id+"/"
+        attachChatMedia(message,"audio/mp4")
+        assertEquals(folder+"voice.m4a",message.field("audio_url"))
+        assertFalse(message.has("image_urls"))
+        attachChatMedia(message,"application/pdf")
+        assertEquals(listOf(folder+"document.pdf"),message.strings("image_urls"))
+        attachChatMedia(message,"video/mp4")
+        assertEquals(listOf(folder+"video.mp4"),message.strings("image_urls"))
+    }
 }
