@@ -78,7 +78,8 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
     val navigator=Navigator()
     private val api = Backend()
     val discussions = mutableStateMapOf<String,List<JSONObject>>()
-    private var blockedAuthors = emptySet<String>()
+    var blockedAuthors by mutableStateOf(emptySet<String>())
+        private set
     private var reportedIds = emptySet<String>()
     fun loadDiscussion(post:String) = execute { readComments(post) }
     private suspend fun readComments(post:String) {
@@ -274,7 +275,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         if(navigator.stack.last().title=="Sign in") {
             navigator.back()
             resumeCreation?.let { navigator.open(it) }
-        } else navigator.tab("Home")
+        } else if(navigator.stack.last().title!="Profile") navigator.tab("Home")
         resumeCreation=null
         user=result.getJSONObject("user").getString("id")
         val owner=user
@@ -354,13 +355,17 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             "event_participations" to "event_participations?user_id=eq.$user&status=eq.going",
             "Chats" to "conversations?participant_ids=cs.{$user}&order=last_message_at.desc.nullslast"
         )
+        var blockedProfiles=emptyList<JSONObject>()
         val results = queries.mapValues { (_,query) -> async {
-            runCatching { api.list(query).filter { row ->
+            runCatching {
+                val rows=api.list(query)
+                if(query.startsWith("public_profiles?")) blockedProfiles=rows.filter { it.id in blocked }
+                rows.filter { row ->
                 row.id !in reportedIds && listOf("id","user_id","created_by","organizer_id","asker_id").none { row.field(it) in blocked } &&
                     (row.optBoolean("is_group") || blocked.none { row.field("participant_ids").contains(it) })
             } }
         } }
-        data = results.mapValues { it.value.await().getOrDefault(emptyList()) }
+        data = results.mapValues { it.value.await().getOrDefault(emptyList()) } + ("blockedProfiles" to blockedProfiles)
         refreshClock()
         val posts=this@WeaveModel["Buzz"]
         val ordered=rankBuzz(posts,ranking.await())
@@ -395,6 +400,15 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         refresh()
         if(!joined) error="Event created. Automatic joining failed. You can join from the event page."
     }
+    suspend fun profileContent(id:String):ProfileContent = coroutineScope {
+        val links=async { api.list("Follow?select=follower_id,following_id&or=(follower_id.eq.$id,following_id.eq.$id)") }
+        val posts=api.list("posts?user_id=eq.$id&order=created_at.desc").filter {
+            it.field("user_id")==id && !it.optBoolean("is_deleted") && it.id !in reportedIds && !blocked(id)
+        }
+        val edges=links.await()
+        ProfileContent(posts,connectionIds(edges,id,false,blockedAuthors),connectionIds(edges,id,true,blockedAuthors))
+    }
+
     fun contactHost(id:String)=execute {
         check(user.isNotBlank() && user!=id)
         val existing=this["Chats"].firstOrNull { !it.optBoolean("is_group") && it.other(user)==id }
@@ -405,7 +419,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             api.request("rest/v1/conversations","POST",chat)
             data=data+("Chats" to (this["Chats"]+chat))
         }
-        if(navigator.stack.last().title=="Event") navigator.open("Messages",chat)
+        if(navigator.stack.last().title in listOf("Event","Author")) navigator.open("Messages",chat)
     }
     fun change(table:String, values:Map<String,String>, remove:Boolean=false, done:()->Unit={}) = execute {
         check(user.isNotEmpty()) { "Sign in to continue." }

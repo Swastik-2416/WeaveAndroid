@@ -1,5 +1,6 @@
 package com.c3team21.weave
 
+import androidx.compose.ui.semantics.*
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -103,7 +104,9 @@ val colors @Composable get() = MaterialTheme.colorScheme
                         else -> title
                     },Modifier.weight(1f).padding(start=6.dp).clickable(enabled=title=="Group") { nav.open("About",page.row) },
                         fontSize=if(root) 34.sp else 21.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    if(title=="The Folk Library") {
+                    if(m.user.isNotEmpty() && (title=="Profile" || title=="Author" && page.row?.id==m.user)) {
+                        IconButton({nav.open("Settings")}) { Icon(Icons.Rounded.Settings,"Settings") }
+                    } else if(title=="The Folk Library") {
                         IconButton({nav.open("Saved stories")}) {Icon(Icons.Rounded.Bookmarks,"Saved stories")}
                     } else if(title=="Group") {
                         IconButton({nav.open("About",page.row)}) { Icon(Icons.Rounded.Info,"About group") }
@@ -127,7 +130,9 @@ val colors @Composable get() = MaterialTheme.colorScheme
                         } else {
                         IconButton({nav.open("Chats")}) { Icon(Icons.Rounded.ChatBubbleOutline,"Chats") }
                         IconButton({nav.open("Profile")},Modifier.background(colors.surfaceVariant,CircleShape)) {
-                            Icon(Icons.Rounded.Person,"Profile",tint=colors.primary)
+                            val me=m["people"].find { it.id==m.user }
+                            if(me==null) Icon(Icons.Rounded.Person,"Profile",tint=colors.primary)
+                            else Box(Modifier.semantics { contentDescription="Profile" }) { Avatar(me,m.name(m.user),42.dp) }
                         }
                         }
                     }
@@ -218,6 +223,14 @@ val colors @Composable get() = MaterialTheme.colorScheme
                 }
                 if(title=="Buzz") {
                     BuzzFeed(m,Modifier.padding(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="Author" || title=="Profile" && m.user.isNotEmpty() || title in listOf("Followers","Following")) {
+                    Profile(page,m,Modifier.padding(inset))
+                    return@SaveableStateProvider
+                }
+                if(title in settingPages && m.user.isNotEmpty()) {
+                    Settings(page,m,Modifier.padding(inset).consumeWindowInsets(inset))
                     return@SaveableStateProvider
                 }
                 val state=rememberLazyListState()
