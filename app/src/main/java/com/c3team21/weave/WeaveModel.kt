@@ -48,6 +48,14 @@ private class Backend {
             check(code in 200..299) {
                 when {
                     path.startsWith("auth/") -> "Sign-in failed. Check your email and password."
+                    path.endsWith("/join_pod") -> when(runCatching {
+                        JSONObject(conn.errorStream.bufferedReader().use {it.readText()}).field("code")
+                    }.getOrNull()) {
+                        "P0020","P0021" -> "This Pod has dissolved."
+                        "P0022" -> "Join the community first."
+                        "P0023" -> "This Pod is full."
+                        else -> "Couldn’t join the Pod. Please retry."
+                    }
                     code == 401 -> "Session expired. Please sign out and sign in again."
                     else -> "Request failed ($code). Please try again."
                 }
@@ -280,6 +288,8 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         blockedAuthors=emptySet()
         reportedIds=emptySet()
         answers=emptyList()
+        pods=emptyList()
+        podMembers=emptyList()
         api.token=""
         user=""
         data=emptyMap()
@@ -327,7 +337,6 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             "seals" to "event_endorsements?select=event_id",
         ) + if(user.isEmpty()) emptyMap() else mapOf(
             "votes" to "answer_upvotes?select=answer_id&user_id=eq.$user",
-            "pods" to "pods?order=expires_at",
             "viewer" to "users?id=eq.$user&select=interests,state,language",
             "likes" to "likes?user_id=eq.$user",
             "bookmarks" to "bookmarks?user_id=eq.$user",
@@ -522,4 +531,69 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         runCatching {api.request("rest/v1/conversations?id=eq.${chat.id}","PATCH",update)}
             .onFailure {error="Message sent. Couldn’t refresh the chat preview."}
     }
+
+    var pods by mutableStateOf(emptyList<JSONObject>())
+        private set
+    var podMembers by mutableStateOf(emptyList<JSONObject>())
+        private set
+    var podRevision by mutableIntStateOf(0)
+        private set
+
+    fun podUsers(pod:JSONObject)=(listOf(pod.field("created_by"))+podMembers.filter { it.field("pod_id")==pod.id }
+        .map {it.field("user_id")}).distinct()
+
+    suspend fun loadPods(group:String) {
+        val owner=user
+        val version=podRevision
+        val rows=api.list("pods?community_id=eq.$group&order=expires_at")
+            .filter {it.expiry()>java.time.Instant.now() && it.field("created_by") !in blockedAuthors && it.id !in reportedIds}
+        val members=rows.chunked(30).flatMap {batch ->
+            api.list("pod_members?pod_id=in.("+batch.joinToString(","){it.id}+")&order=joined_at")
+        }
+        currentCoroutineContext().ensureActive()
+        if(user==owner && version==podRevision) {
+            pods=rows
+            podMembers=members
+        }
+    }
+
+    fun launchPod(group:JSONObject,draft:PodDraft)=execute {
+        check(joined(group)) {"Join this community first."}
+        val pod=draft.row(user,group.id,java.time.Instant.now())
+        api.request("rest/v1/pods","POST",pod)
+        pods=pods+pod
+        podRevision++
+        if(navigator.stack.last().title=="Start a Pod" && navigator.stack.last().row?.id==group.id) {
+            navigator.back()
+            navigator.stack.add(Page("Pod",row=group,branch=pod.id))
+        }
+    }
+
+    fun podAction(pod:JSONObject,action:String,target:String?=null,done:()->Unit={})=execute {
+        val id=pod.id
+        val host=user==pod.field("created_by")
+        check(user.isNotEmpty() && pod.expiry()>java.time.Instant.now()) {"This Pod has dissolved."}
+        when {
+            action=="join" -> api.request("rest/v1/rpc/join_pod","POST",JSONObject().put("p_pod_id",id))
+            action=="leave" && !host -> api.request("rest/v1/pod_members?pod_id=eq.$id&user_id=eq.$user","DELETE")
+            host && pod.field("pod_type")=="audioRoom" ->
+                api.request("functions/v1/livekit-room-control","POST",JSONObject().put("podId",id)
+                    .put("action",action).put("targetUserId",target))
+            host && action=="remove" && target!=null ->
+                api.request("rest/v1/pod_members?pod_id=eq.$id&user_id=eq.$target","DELETE")
+            host && action=="end" -> api.request("rest/v1/pods?id=eq.$id&created_by=eq.$user","DELETE")
+            else -> error("Only the host can manage this Pod.")
+        }
+        if(action=="end") pods=pods.filterNot {it.id==id}
+        if(action=="leave" || action=="remove") podMembers=podMembers.filterNot {it.field("pod_id")==id && it.field("user_id")==target}
+        if(action=="join" && user !in podUsers(pod)) {
+            podMembers=podMembers+JSONObject().put("pod_id",id).put("user_id",user).put("role","member")
+        }
+        if(action in listOf("leave","end") && navigator.stack.last().branch==id) navigator.back()
+        podRevision++
+        done()
+    }
+
+    suspend fun voiceToken(id:String)=JSONObject(api.request("functions/v1/livekit-token","POST",JSONObject().put("podId",id)))
+    fun blocked(id:String)=id in blockedAuthors
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -102,7 +103,7 @@ internal fun chatMessage(chat:JSONObject,user:String,text:String):JSONObject {
             OutlinedTextField(draft,{if(it.codePointCount(0,it.length)<=4000) draft=it},Modifier.weight(1f),
                 shape=rounded,placeholder={Text("Message")},maxLines=5,readOnly=m.busy)
             FilledIconButton({m.sendChat(chat,draft,photo) {draft="";photo=null;revision++}},
-                enabled=!m.busy && (draft.isNotBlank() || photo!=null)) {Icon(Icons.Rounded.Send,"Send")}
+                enabled=!m.busy && (draft.isNotBlank() || photo!=null)) {Icon(Icons.AutoMirrored.Rounded.Send,"Send")}
         }
     }
 }

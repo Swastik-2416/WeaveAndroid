@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import org.json.JSONObject
-import java.time.Instant
+import androidx.compose.material.icons.automirrored.rounded.Sort
 
 internal fun questions(rows:List<JSONObject>,group:String,status:String,tag:String,term:String,most:Boolean):List<JSONObject> {
     val filtered=rows.filter {
@@ -44,6 +44,10 @@ internal fun communityEvents(events:List<TownEvent>,group:String,joined:Boolean)
         Sections(listOf("Open","Resolved","Events","Pods"),section) {
             if(section!=it) { term=""; tag=""; section=it; list.requestScrollToItem(0) }
         }
+        if(section==3) {
+            Pods(group,m)
+            return@Column
+        }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(),state=list,contentPadding=PaddingValues(16.dp),
             verticalArrangement=Arrangement.spacedBy(14.dp)) {
             when(section) {
@@ -57,21 +61,6 @@ internal fun communityEvents(events:List<TownEvent>,group:String,joined:Boolean)
                     if(events.isEmpty()) item { Heading("No events yet") }
                     items(events,key={it.id}) { EventCard(it,m) }
                 }
-                3 -> {
-                    val pods=m["pods"].filter { it.field("community_id")==group.id &&
-                        runCatching { Instant.parse(it.field("expires_at"))>Instant.now() }.getOrDefault(false) }
-                    if(m.user.isEmpty()) item { Action("Sign in to see live Pods") { m.navigator.open("Sign in") } }
-                    else if(pods.isEmpty()) item { Heading("No live Pods here yet") }
-                    else items(pods) { pod ->
-                        Panel {
-                            Text(pod.field("pod_type"),color=colors.primary)
-                            Heading(pod.field("title"))
-                            Text(pod.field("description"))
-                            Text(pod.field("location"))
-                            Text("Capacity · "+pod.optInt("member_cap"))
-                        }
-                    }
-                }
                 else -> {
                     item {
                         OutlinedTextField(term,{term=it},Modifier.fillMaxWidth(),singleLine=true,shape=CircleShape,
@@ -80,7 +69,7 @@ internal fun communityEvents(events:List<TownEvent>,group:String,joined:Boolean)
                     if(all.isNotEmpty()) item {
                         Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                             AssistChip({most=!most},{Text(if(most) "Most answers" else "Newest")},
-                                leadingIcon={Icon(Icons.Rounded.Sort,"Sort questions")})
+                                leadingIcon={Icon(Icons.AutoMirrored.Rounded.Sort,"Sort questions")})
                             all.flatMap { it.strings("tags") }.distinct().forEach { value ->
                                 FilterChip(tag==value,{tag=if(tag==value) "" else value},{Text("#$value")})
                             }
@@ -159,7 +148,7 @@ internal fun communityEvents(events:List<TownEvent>,group:String,joined:Boolean)
             item {
                 Row(Modifier.padding(horizontal=18.dp),verticalAlignment=Alignment.CenterVertically) {
                     Text("${answers.size} answers",Modifier.weight(1f),fontWeight=FontWeight.Bold)
-                    TextButton({best=!best}) { Text(if(best) "Best" else "Newest"); Icon(Icons.Rounded.Sort,"Sort answers") }
+                    TextButton({best=!best}) { Text(if(best) "Best" else "Newest"); Icon(Icons.AutoMirrored.Rounded.Sort,"Sort answers") }
                 }
             }
             if(answers.isEmpty() && !m.busy) item { Text("No answers yet",Modifier.padding(18.dp)) }

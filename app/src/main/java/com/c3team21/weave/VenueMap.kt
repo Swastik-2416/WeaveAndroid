@@ -42,12 +42,12 @@ private fun map(context:Context,initial:Place?,interactive:Boolean):MapView {
     }
 }
 
-@Composable private fun MapCanvas(view:MapView,modifier:Modifier,interactive:Boolean) {
+@Composable private fun MapCanvas(view:MapView,modifier:Modifier,interactive:Boolean,centerPin:Boolean=true) {
     val context=LocalContext.current
     Box(modifier.clip(RoundedCornerShape(16.dp))) {
         AndroidView(factory={view},modifier=Modifier.fillMaxSize())
         if(!interactive) Box(Modifier.matchParentSize().clickable { })
-        Icon(Icons.Rounded.LocationOn,"Selected venue",Modifier.align(Alignment.Center).size(42.dp).offset(y=(-19).dp),tint=Color(0xffc33a14))
+        if(centerPin) Icon(Icons.Rounded.LocationOn,"Selected venue",Modifier.align(Alignment.Center).size(42.dp).offset(y=(-19).dp),tint=Color(0xffc33a14))
         Text("© OpenStreetMap contributors",Modifier.align(Alignment.BottomEnd).background(Color.White.copy(.9f))
             .clickable { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.openstreetmap.org/copyright"))) } }
             .padding(horizontal=5.dp),color=Color.Black,fontSize=11.sp)
@@ -112,5 +112,28 @@ private fun map(context:Context,initial:Place?,interactive:Boolean):MapView {
                 },Modifier.fillMaxWidth(),enabled=!busy) {Text(if(busy) "Finding address…" else "Confirm location")}
             }
         }
+    }
+}
+
+@Composable fun PodMap(pods:List<org.json.JSONObject>,open:(org.json.JSONObject)->Unit) {
+    val context=LocalContext.current
+    val positions=pods.map {it.id to it.place()!!}
+    val current by rememberUpdatedState(pods)
+    key(positions) {
+        val view=remember {
+            map(context,positions.first().second,true).apply {
+                val points=positions.map { (id,p) ->
+                    val point=GeoPoint(p.lat,p.lon)
+                    val pin=org.osmdroid.views.overlay.Marker(this)
+                    pin.position=point
+                    pin.setAnchor(.5f,1f)
+                    pin.setOnMarkerClickListener {_,_ -> current.find {it.id==id}?.let(open);true}
+                    overlays.add(pin)
+                    point
+                }
+                if(points.size>1) post {zoomToBoundingBox(org.osmdroid.util.BoundingBox.fromGeoPoints(points),false,80)}
+            }
+        }
+        MapCanvas(view,Modifier.fillMaxWidth().height(310.dp),true,false)
     }
 }

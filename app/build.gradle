@@ -11,8 +11,8 @@ android {
     defaultConfig {
         minSdk 26
         targetSdk 37
-        versionCode 5
-        versionName '0.5'
+        versionCode 6
+        versionName '0.6'
         ['SUPABASE_HOST','SUPABASE_PUBLISHABLE_KEY'].each { key ->
             buildConfigField 'String', key, groovy.json.JsonOutput.toJson(providers.gradleProperty(key).getOrElse(staging.getProperty(key,'')).trim())
         }
@@ -28,6 +28,7 @@ dependencies {
 dependencies {
     implementation 'androidx.compose.material:material-icons-extended:1.7.8'
     implementation 'io.coil-kt:coil-compose:2.7.0'
+    implementation 'io.livekit:livekit-android:2.32.0'
     implementation 'org.osmdroid:osmdroid-android:6.1.20'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0'
 }

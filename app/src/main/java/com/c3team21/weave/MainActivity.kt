@@ -144,7 +144,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
             if(root) SlidingTabs(title,nav::tab)
         }) { inset ->
             val stateKey=title+page.row?.id.orEmpty()+page.branch.orEmpty()+page.shared?.id.orEmpty()
-            if(title=="Create Event" || title=="Edit Event") {
+            if(title in listOf("Create Event","Edit Event","Start a Pod","Ask a question")) {
                 // Keep a draft while inspecting a duplicate, discard it once the form is popped.
                 DisposableEffect(page) {
                     onDispose { if(nav.stack.none { it===page }) holder.removeState(stateKey) }
@@ -185,6 +185,14 @@ val colors @Composable get() = MaterialTheme.colorScheme
                 }
                 if(title=="Community") {
                     CommunityDirectory(m,Modifier.padding(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="Start a Pod") {
+                    CreatePod(page.row!!,m,Modifier.padding(inset).consumeWindowInsets(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="Pod") {
+                    Pods(page.row!!,m,page.branch,Modifier.padding(inset))
                     return@SaveableStateProvider
                 }
                 if(title=="Messages" && m.user.isNotEmpty()) {
