@@ -16,6 +16,7 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 import java.time.Instant
 import java.util.UUID
+import androidx.compose.ui.text.style.TextAlign
 
 private val podTypes=mapOf("physical" to "Meetup","digital" to "Digital","audioRoom" to "Audio Room","open" to "Open Call")
 private val lifetimes=listOf(1,3,6,12,24,48)
@@ -60,7 +61,8 @@ data class PodDraft(val title:String,val description:String,val type:String,val 
     Column(modifier.fillMaxSize().imePadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Heading("What’s the plan?")
+            Text(group.field("name"),style=MaterialTheme.typography.labelLarge,color=colors.primary)
+            Text("What’s the plan?",style=MaterialTheme.typography.titleLarge)
             OutlinedTextField(title,{if(it.codePointCount(0,it.length)<=100) title=it},Modifier.fillMaxWidth(),
                 singleLine=true,label={Text("Pod title")},placeholder={Text("Sarojini street-food crawl")})
             OutlinedTextField(description,{if(it.codePointCount(0,it.length)<=1000) description=it},Modifier.fillMaxWidth(),
@@ -89,9 +91,15 @@ data class PodDraft(val title:String,val description:String,val type:String,val 
                 IconButton({cap++},enabled=cap<50) {Icon(Icons.Rounded.Add,"Increase capacity")}
             }
         }
+        if(type=="physical" && location.codePointCount(0,location.length)>300)
+            Text("Shorten the meeting place to 300 characters.",Modifier.padding(horizontal=16.dp),color=colors.error)
         Button({m.launchPod(group,draft)},Modifier.fillMaxWidth().padding(16.dp),enabled=draft.valid && !m.busy) {Text("Launch Pod")}
     }
 }
+
+internal fun podRoster(pod:JSONObject,rows:List<JSONObject>)=
+    (listOf(pod.field("created_by"))+rows.filter {it.field("pod_id")==pod.id}
+        .map {it.field("user_id")}).filter(String::isNotBlank).distinct()
 
 internal fun JSONObject.place()=Place.of(optDouble("latitude"),optDouble("longitude"))
 internal fun JSONObject.expiry()=field("expires_at").instant() ?: Instant.EPOCH
@@ -111,7 +119,7 @@ internal fun JSONObject.expiry()=field("expires_at").instant() ?: Instant.EPOCH
     }
 }
 
-@Composable fun Pods(group:JSONObject,m:WeaveModel,room:String?=null,modifier:Modifier=Modifier) {
+@Composable fun Pods(group:JSONObject,m:WeaveModel,modifier:Modifier=Modifier,room:String?=null) {
     var mode by rememberSaveable {mutableIntStateOf(0)}
     var category by rememberSaveable {mutableStateOf("")}
     var now by remember {mutableStateOf(Instant.now())}
@@ -143,6 +151,7 @@ internal fun JSONObject.expiry()=field("expires_at").instant() ?: Instant.EPOCH
         }
         Sections(listOf("Feed","Map"),mode) {mode=it}
         val tags=all.map {it.field("category")}.filter(String::isNotBlank).distinct().sorted()
+        LaunchedEffect(tags) {if(category !in tags) category=""}
         if(tags.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=16.dp),
             horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             (listOf("")+tags).forEach {tag -> FilterChip(category==tag,{category=tag},{Text(tag.ifEmpty {"All"})}) }
@@ -161,13 +170,23 @@ internal fun JSONObject.expiry()=field("expires_at").instant() ?: Instant.EPOCH
             items(if(mode==1) pinned else rows,key={it.id}) {pod ->
                 Surface(onClick={open(pod)},shape=rounded) {
                     Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                            Text(listOfNotNull(podTypes[pod.field("pod_type")],pod.field("category").ifBlank {null}).joinToString(" · "),color=colors.primary)
-                            Text(pod.field("title"),fontSize=20.sp,fontWeight=FontWeight.Bold)
-                            val count=m.podUsers(pod).size
-                            Text(if(count>=pod.getInt("member_cap")) "Full" else "$count/${pod.getInt("member_cap")} members")
-                        }
                         Countdown(pod,now)
+                        val users=m.podUsers(pod)
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                            val label=if(pod.field("pod_type")=="audioRoom") "Live audio"
+                                else pod.field("category").ifBlank {podTypes[pod.field("pod_type")].orEmpty()}
+                            val role=when(m.user) {pod.field("created_by")->"Host";in users->"Joined";else->null}
+                            Text(listOfNotNull(label,role).joinToString(" · "),style=MaterialTheme.typography.labelLarge,color=colors.primary)
+                            Text(pod.field("title"),style=MaterialTheme.typography.titleMedium)
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Row(horizontalArrangement=Arrangement.spacedBy((-5).dp)) {
+                                    users.take(3).forEach {id->Avatar(m["people"].find {it.id==id},m.name(id),24.dp)}
+                                }
+                                Text(if(users.size>=pod.getInt("member_cap")) "Full" else "${users.size}/${pod.getInt("member_cap")}",
+                                    Modifier.padding(start=8.dp),style=MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        Icon(Icons.Rounded.ChevronRight,null,tint=colors.onSurfaceVariant)
                     }
                 }
             }
@@ -187,19 +206,24 @@ internal fun JSONObject.expiry()=field("expires_at").instant() ?: Instant.EPOCH
     var remove by remember {mutableStateOf("")}
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment=Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(podTypes[pod.field("pod_type")].orEmpty(),color=colors.primary)
-                    Heading(pod.field("title"))
-                    Text("Hosted by "+m.name(host))
-                }
+            Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,
+                verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Countdown(pod,now,true)
+                Text("until this Pod dissolves",style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
+                Text(listOfNotNull(podTypes[pod.field("pod_type")],pod.field("category").ifBlank {null}).joinToString(" · "),
+                    style=MaterialTheme.typography.labelLarge,color=colors.primary)
+                Text(pod.field("title"),style=MaterialTheme.typography.headlineSmall,textAlign=TextAlign.Center)
+                Text(if(mine) "Hosted by you" else "Hosted by "+m.name(host)+if(member) " · Joined" else "",
+                    style=MaterialTheme.typography.bodyMedium,color=colors.onSurfaceVariant)
             }
-            if(pod.field("description").isNotEmpty()) Panel {Text(pod.field("description"))}
+            if(pod.field("description").isNotEmpty()) Panel {
+                Text("The plan",style=MaterialTheme.typography.titleSmall)
+                Text(pod.field("description"),Modifier.fillMaxWidth(),style=MaterialTheme.typography.bodyLarge)
+            }
             if(pod.field("location").isNotEmpty()) Text(pod.field("location"))
             pod.place()?.let {VenuePreview(it)}
             if(pod.field("pod_type")=="audioRoom" && member) AudioRoom(pod,m,mine)
-            Heading("Members  ${users.size}/${pod.getInt("member_cap")}")
+            Text("Members  ${users.size}/${pod.getInt("member_cap")}",style=MaterialTheme.typography.titleMedium)
             users.forEach {id ->
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                     Avatar(m["people"].find {it.id==id},m.name(id),42.dp)

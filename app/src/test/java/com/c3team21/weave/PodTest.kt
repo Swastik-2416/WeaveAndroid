@@ -30,4 +30,12 @@ class PodTest {
         assertFalse(meetup.copy(hours=49).valid)
         assertFalse(meetup.copy(description="🎤".repeat(1001)).valid)
     }
+
+    @Test fun capacityCountsHostExactlyOnce() {
+        val pod=meetup.row("host","g",now)
+        fun membership(id:String,user:String)=org.json.JSONObject().put("pod_id",id).put("user_id",user)
+        assertEquals(listOf("host"),podRoster(pod,emptyList()))
+        assertEquals(listOf("host","me"),podRoster(pod,listOf(membership(pod.id,"host"),
+            membership(pod.id,"me"),membership("other","else"))))
+    }
 }

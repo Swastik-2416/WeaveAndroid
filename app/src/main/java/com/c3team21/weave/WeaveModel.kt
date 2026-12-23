@@ -589,8 +589,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
     var podRevision by mutableIntStateOf(0)
         private set
 
-    fun podUsers(pod:JSONObject)=(listOf(pod.field("created_by"))+podMembers.filter { it.field("pod_id")==pod.id }
-        .map {it.field("user_id")}).distinct()
+    fun podUsers(pod:JSONObject)=podRoster(pod,podMembers)
 
     suspend fun loadPods(group:String) {
         val owner=user

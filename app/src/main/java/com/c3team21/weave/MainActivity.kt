@@ -193,7 +193,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
                     return@SaveableStateProvider
                 }
                 if(title=="Pod") {
-                    Pods(page.row!!,m,page.branch,Modifier.padding(inset))
+                    Pods(page.row!!,m,Modifier.padding(inset),page.branch)
                     return@SaveableStateProvider
                 }
                 if(title=="Messages" && m.user.isNotEmpty()) {
