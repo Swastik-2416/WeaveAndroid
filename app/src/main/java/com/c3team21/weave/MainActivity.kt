@@ -85,11 +85,15 @@ val colors @Composable get() = MaterialTheme.colorScheme
             }; m.prompt=""; nav.open("Sign in")}) { Text("Sign in") }},
             dismissButton={TextButton({m.prompt=""}) { Text("Keep browsing") }}
         )
+        if(page.story!=null) {
+            key(page.story.id) {Reader(page.story,m)}
+            return@MaterialTheme
+        }
         Scaffold(contentColor=colors.onSurface,topBar={
             Column(Modifier.statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
                     if(!root) IconButton({backDispatcher?.onBackPressed()}) { Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Back") }
-                    Text(page.story?.book ?: when(title) {
+                    Text(when(title) {
                         "Collection" -> m.stories.firstOrNull { it.collection==page.branch }?.book ?: "Collection"
                         "Author" -> "Profile"
                         "Group" -> page.row!!.field("name")
@@ -104,12 +108,6 @@ val colors @Composable get() = MaterialTheme.colorScheme
                         if(chat!=null && m.joined(page.row!!)) IconButton({nav.open("Messages",chat)}) { Icon(Icons.Rounded.Forum,"Group chat") }
                     } else if(title=="Post" || title=="Thread") {
                         IconButton({m.loadDiscussion(page.row!!.id)},enabled=!m.busy) { Icon(Icons.Rounded.Refresh,"Refresh comments") }
-                    } else if(page.story!=null) {
-                        TextButton({m.resize(-2)}) { Text("A−") }
-                        TextButton({m.resize(2)}) { Text("A+") }
-                        IconButton({m.save(page.story)}) {
-                            Icon(if(page.story.title in m.saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,"Bookmark",tint=colors.primary)
-                        }
                     } else if(root) {
                         if(title=="InTown") TownTools(m)
                         else if(title=="Community") {
@@ -137,7 +135,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
         },bottomBar={
             if(root) SlidingTabs(title,nav::tab)
         }) { inset ->
-            val stateKey=title+(page.story?.title ?: page.row?.id.orEmpty())+page.branch.orEmpty()+page.shared?.id.orEmpty()
+            val stateKey=title+page.row?.id.orEmpty()+page.branch.orEmpty()+page.shared?.id.orEmpty()
             if(title=="Create Event" || title=="Edit Event") {
                 // Keep a draft while inspecting a duplicate, discard it once the form is popped.
                 DisposableEffect(page) {
@@ -213,14 +211,6 @@ val colors @Composable get() = MaterialTheme.colorScheme
                             val joined=m.town.publicEvents.filter { m.has("event_participations","event_id",it.id) && !it.ended(java.time.Instant.now()) }.sortedBy { it.start }.map { it.row }
                             if(joined.isEmpty()) item { Action("Explore InTown") { nav.tab("InTown") } }
                             items(joined) { Event(it,m) }
-                        }
-                        "Story" -> {
-                            val s=page.story!!
-                            item { Hero(s,false) {} }
-                            items(s.body.split("\n\n")) {
-                                Text(it.trim(),fontFamily=FontFamily.Serif,fontSize=m.fontSize.sp,lineHeight=(m.fontSize*1.6).sp)
-                            }
-                            item { Action(if(s.title in m.read) "Read ✓" else "Mark as read") { m.markRead(s) } }
                         }
                         "Search","Saved stories" -> {
                             item { OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),placeholder={Text(if(title=="Search") "Search Weave" else "Find stories or collections")},shape=CircleShape,singleLine=true) }
