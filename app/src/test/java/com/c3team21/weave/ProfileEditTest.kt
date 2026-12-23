@@ -22,6 +22,14 @@ class ProfileEditTest {
         assertEquals(0,patch.getJSONArray("interests").length())
         assertFalse(patch.has("language"))
     }
+    @Test fun culturalLabelsRoundTripWithoutChangingCustomInterests() {
+        val row=JSONObject("""{"interests":["art_music","Pottery"]}""")
+        val form=ProfileEdit.from(row)
+        assertEquals("Art & Music, Pottery",form.interests)
+        val patch=form.copy(interests=form.interests+", Food & Cuisine").changes(row)
+        assertEquals(listOf("art_music","Pottery","food_cuisine"),patch.strings("interests"))
+    }
+
     @Test fun validateLimitsAndRequiredName() {
         assertFalse(edit.copy(name="  ").valid)
         assertFalse(edit.copy(name="a".repeat(101)).valid)

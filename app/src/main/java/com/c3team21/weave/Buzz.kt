@@ -193,7 +193,8 @@ private fun String.source()=when {
 @Composable fun Avatar(person:JSONObject?,name:String,size:Dp,click:(()->Unit)?=null) {
     Box(Modifier.size(size).clip(CircleShape).background(colors.surfaceVariant)
         .then(if(click==null) Modifier else Modifier.clickable(onClick=click)),contentAlignment=Alignment.Center) {
-        Text(name.take(1).uppercase(),fontWeight=FontWeight.Bold,color=colors.primary)
+        Text(name.take(1).uppercase(),fontWeight=FontWeight.Bold,color=colors.primary,
+            style=if(size>=72.dp) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.bodyLarge)
         AsyncImage(person?.field("profile_picture")?.source(),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
     }
 }

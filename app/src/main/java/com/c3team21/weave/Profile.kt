@@ -118,7 +118,13 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
             val saved=mine && selected==1
             if(saved) item { OutlinedButton({nav.open("Saved stories")},Modifier.fillMaxWidth()) { Text("Saved stories") } }
             val posts=if(saved) m["Buzz"].filter { m.has("bookmarks","post_id",it.id) } else info.posts
-            if(posts.isEmpty()) item { Text(if(saved) "No bookmarked posts yet." else "No posts yet.") }
+            if(posts.isEmpty()) item {
+                Column(Modifier.fillMaxWidth().padding(vertical=24.dp),horizontalAlignment=Alignment.CenterHorizontally,
+                    verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text(if(saved) "No bookmarked posts yet." else "No posts yet.",color=colors.onSurfaceVariant)
+                    if(mine && !saved) Button({nav.open("New post")}) { Text("Create your first post") }
+                }
+            }
             items(posts,key={it.id}) { BuzzCard(it,m) }
         }
     }

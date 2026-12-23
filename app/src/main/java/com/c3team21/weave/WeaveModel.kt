@@ -363,9 +363,10 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
                 val rows=api.list(query)
                 if(query.startsWith("public_profiles?")) blockedProfiles=rows.filter { it.id in blocked }
                 rows.filter { row ->
-                row.id !in reportedIds && listOf("id","user_id","created_by","organizer_id","asker_id").none { row.field(it) in blocked } &&
-                    (row.optBoolean("is_group") || blocked.none { row.field("participant_ids").contains(it) })
-            } }
+                    row.id !in reportedIds && listOf("id","user_id","created_by","organizer_id","asker_id").none { row.field(it) in blocked } &&
+                        (row.optBoolean("is_group") || blocked.none { row.field("participant_ids").contains(it) })
+                }
+            }
         } }
         data = results.mapValues { it.value.await().getOrDefault(emptyList()) } + ("blockedProfiles" to blockedProfiles)
         refreshClock()

@@ -1,7 +1,7 @@
 package com.c3team21.weave
 
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -59,12 +59,12 @@ internal val settingPages=setOf("Settings","Edit profile","My communities","Past
                     Setting(Icons.Rounded.Bookmarks,"Saved stories") { nav.open("Saved stories") }
                 } }
                 item { Section("Information & support") {
-                    Setting(Icons.Rounded.Email,"Email support") { launch(Intent(Intent.ACTION_SENDTO,Uri.parse("mailto:c3team21@gmail.com"))) }
+                    Setting(Icons.Rounded.Email,"Email support") { launch(Intent(Intent.ACTION_SENDTO,"mailto:c3team21@gmail.com".toUri())) }
                     Setting(Icons.Rounded.PrivacyTip,"Privacy policy") {
-                        launch(Intent(Intent.ACTION_VIEW,Uri.parse("https://prem-kumar-dev.github.io/weave-site/privacy.html")))
+                        launch(Intent(Intent.ACTION_VIEW,"https://prem-kumar-dev.github.io/weave-site/privacy.html".toUri()))
                     }
                     Setting(Icons.Rounded.Description,"Terms of service") {
-                        launch(Intent(Intent.ACTION_VIEW,Uri.parse("https://prem-kumar-dev.github.io/weave-site/terms.html")))
+                        launch(Intent(Intent.ACTION_VIEW,"https://prem-kumar-dev.github.io/weave-site/terms.html".toUri()))
                     }
                 } }
                 item {

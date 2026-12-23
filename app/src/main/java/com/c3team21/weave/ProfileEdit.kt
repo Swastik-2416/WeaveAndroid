@@ -28,7 +28,9 @@ internal data class ProfileEdit(val name:String,val bio:String,val city:String,v
         fun from(row:JSONObject)=ProfileEdit(row.field("name"),row.field("bio"),row.field("current_city"),
             row.field("hometown"),row.field("state"),
             if(row.isNull("languages")) row.field("language") else row.strings("languages").joinToString(", "),
-            row.strings("interests").joinToString(", "))
+            row.strings("interests").joinToString(", ") { key ->
+                Culture.entries.find { it.key==key }?.label ?: key
+            })
     }
     val valid get()=name.isNotBlank() && name.lengthInCodePoints()<=100 && bio.lengthInCodePoints()<=150
 
@@ -39,7 +41,9 @@ internal data class ProfileEdit(val name:String,val bio:String,val city:String,v
             if(value.trim()!=row.field(key).trim()) patch.put(key,value.trim())
         }
         if(languages!=before.languages) patch.put("languages",JSONArray(languages.entries()))
-        if(interests!=before.interests) patch.put("interests",JSONArray(interests.entries()))
+        if(interests!=before.interests) patch.put("interests",JSONArray(interests.entries().map { label ->
+            Culture.entries.find { it.label.equals(label,true) }?.key ?: label
+        }.distinct()))
         return patch
     }
 }
@@ -92,7 +96,7 @@ internal data class ProfileEdit(val name:String,val bio:String,val city:String,v
                 Culture.entries.forEach { category ->
                     val selected=interests.any { it==category.key || it==category.label }
                     FilterChip(selected,{
-                        val values=if(selected) interests.filterNot { it==category.key || it==category.label } else interests+category.key
+                        val values=if(selected) interests.filterNot { it==category.key || it==category.label } else interests+category.label
                         edit=edit.copy(interests=values.joinToString(", "))
                     },label={Text(category.label)},enabled=!m.busy)
                 }
