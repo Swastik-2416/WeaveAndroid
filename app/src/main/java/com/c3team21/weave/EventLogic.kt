@@ -43,11 +43,6 @@ fun durationMinutes(value:String):Int {
 }
 fun String.instant()=runCatching { OffsetDateTime.parse(this).toInstant() }.getOrNull()
 fun Instant.formatTime(pattern:String)=atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern(pattern))
-fun defaultEventImage(id:String):String {
-    val key=id.replace("-","").chunked(2).sumOf { it.toIntOrNull(16) ?: 0 }%50+1
-    return "https://${BuildConfig.SUPABASE_HOST}/storage/v1/object/public/event-images/defaults/Event$key.jpg"
-}
-
 data class TownEvent(val row:JSONObject,val going:Int=0,val likes:Int=0,val endorsements:Int=0) {
     val id=row.id
     val title=row.field("name")
@@ -58,15 +53,20 @@ data class TownEvent(val row:JSONObject,val going:Int=0,val likes:Int=0,val endo
     val category=Culture.parse(row.field("category"))
     val public=row.optBoolean("is_public",true)
     val address=listOf(row.field("venue"),row.field("location")).flatMap { it.split(",") }.map { it.trim() }.filter(String::isNotBlank).distinctBy { it.lowercase() }.joinToString(", ")
-    val image=row.field("image_url").takeIf { it.startsWith("https://") } ?: defaultEventImage(id)
+    val image=row.field("image_url").takeIf { it.startsWith("https://") }
     val proof=going+likes
     fun ended(now:Instant)=start?.let { !it.plusSeconds((if(minutes>0) minutes else 180)*60L).isAfter(now) } ?: false
     fun matches(filter:TownFilter):Boolean {
+        filter.type?.let { type ->
+            val labels=row.field("category")+","+row.field("event_tags")
+            if(!labels.split(Regex("[^A-Za-z]+")).any { it.equals(type,true) || it.equals(type+"s",true) }) return false
+        }
         if(filter.category!=null && category!=filter.category) return false
         if(filter.nearby && point!=null && filter.origin!=null) return filter.origin.km(point)<=50
         val text=filter.location.trim().lowercase()
         if(text.isEmpty()) return !filter.nearby
-        return address.contains(text,true) || text.split(",").any { part ->
+        if(row.field("venue").contains(text,true) || row.field("location").contains(text,true)) return true
+        return text.any(Char::isDigit) && text.split(",").any { part ->
             val token=part.trim().split(Regex("\\s+")).filterNot { it.all(Char::isDigit) }.joinToString(" ")
             token.length>=3 && token!="india" && address.contains(token,true)
         }
@@ -78,8 +78,8 @@ data class TownEvent(val row:JSONObject,val going:Int=0,val likes:Int=0,val endo
 }
 
 enum class EventSort { Relevance,Date,Participants,Distance,Duration,Trending }
-data class TownFilter(val sort:EventSort=EventSort.Relevance,val ascending:Boolean=false,
-    val category:Culture?=null,val location:String="",val origin:Place?=null,val nearby:Boolean=false)
+data class TownFilter(val sort:EventSort=EventSort.Date,val ascending:Boolean=false,
+    val category:Culture?=null,val location:String="",val origin:Place?=null,val nearby:Boolean=false,val type:String?=null)
 
 class TownIndex(private val data:Map<String,List<JSONObject>>,val now:Instant) {
     private fun counts(table:String)=data[table].orEmpty().groupingBy { it.field("event_id") }.eachCount()
@@ -117,7 +117,11 @@ class TownIndex(private val data:Map<String,List<JSONObject>>,val now:Instant) {
                 EventSort.Participants -> direction*e.going.toDouble()
                 EventSort.Trending -> direction*e.proof.toDouble()
                 EventSort.Duration -> -direction*e.minutes.toDouble()
-                EventSort.Distance -> if(e.point==null || filter.origin==null) Double.MAX_VALUE else -direction*filter.origin.km(e.point)
+                EventSort.Distance -> {
+                    val distance=if(e.point!=null && filter.origin!=null) filter.origin.km(e.point)
+                        else e.row.optDouble("distance").takeIf { it.isFinite() }
+                    distance?.let { -direction*it } ?: Double.MAX_VALUE
+                }
             }
         }
         if(!relevant || familiar.isEmpty()) return ordered

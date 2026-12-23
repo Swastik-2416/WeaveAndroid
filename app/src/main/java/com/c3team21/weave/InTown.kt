@@ -1,7 +1,6 @@
 package com.c3team21.weave
 
-import android.content.Intent
-import android.net.Uri
+import android.location.Geocoder
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -20,18 +19,28 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
-import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.*
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 @Composable fun TownTools(m:WeaveModel) {
+    var menu by remember { mutableStateOf(false) }
     IconButton({m.navigator.open("Liked Events")}) { Icon(Icons.Rounded.Favorite,"Liked events",tint=colors.primary) }
-    IconButton({m.navigator.open("Filters")}) {
-        BadgedBox(badge={if(m.townFilter!=TownFilter()) Badge()}) { Icon(Icons.Rounded.Tune,"Filters") }
-    }
-    IconButton({m.account("create an event") { m.navigator.open("Create Event") }}) {
-        Icon(Icons.Rounded.AddBox,"Create event",tint=colors.primary)
+    Box {
+        IconButton({menu=true}) {
+            BadgedBox(badge={if(m.townFilter!=TownFilter()) Badge()}) { Icon(Icons.Rounded.MoreHoriz,"InTown options") }
+        }
+        DropdownMenu(menu,{menu=false},containerColor=colors.surface) {
+            DropdownMenuItem(text={Text("Create Event")},leadingIcon={Icon(Icons.Rounded.Add,null)},onClick={
+                menu=false
+                m.account("create an event") { m.navigator.open("Create Event") }
+            })
+            DropdownMenuItem(text={Text("Filters")},leadingIcon={Icon(Icons.Rounded.Tune,null)},onClick={
+                menu=false
+                m.navigator.open("Filters")
+            })
+        }
     }
 }
 
@@ -40,7 +49,6 @@ import org.json.JSONObject
     val filter=m.townFilter
     val list=rememberLazyListState()
     val index=m.town
-    val trending=remember(index,filter.origin) { index.trending(filter.origin) }
     val rows=remember(index,filter,liked) {
         if(liked) index.publicEvents.filter {m.has("event_likes","event_id",it.id)}
         else index.feed(filter)
@@ -51,20 +59,15 @@ import org.json.JSONObject
         if(previous!=filter.toString()) { list.scrollToItem(0); previous=filter.toString() }
     }
     Column(modifier.fillMaxSize()) {
-        if(!liked) {
-            val mode=when(filter.sort) { EventSort.Relevance -> 0; EventSort.Date -> 1; else -> -1 }
-            Sections(listOf("For You","Latest"),mode) {
-                m.townFilter=filter.copy(sort=if(it==0) EventSort.Relevance else EventSort.Date,ascending=false)
-            }
-            if(mode<0 || filter.category!=null || filter.location.isNotBlank() || filter.nearby) {
-                LazyRow(contentPadding=PaddingValues(horizontal=18.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    if(mode<0) item { RemoveChip("Sorted by ${filter.sort}") { m.townFilter=filter.copy(sort=EventSort.Relevance,ascending=false) } }
-                    filter.category?.let { item { RemoveChip(it.label) { m.townFilter=filter.copy(category=null) } } }
-                    if(filter.nearby || filter.location.isNotBlank()) item {
-                        RemoveChip(if(filter.nearby) "Within 50 km" else filter.location) {
-                            m.townFilter=filter.copy(location="",nearby=false,origin=null,
-                                sort=if(filter.sort==EventSort.Distance) EventSort.Relevance else filter.sort)
-                        }
+        if(!liked && filter!=TownFilter()) {
+            LazyRow(contentPadding=PaddingValues(horizontal=18.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                if(filter.sort!=EventSort.Date || filter.ascending) item {
+                    RemoveChip("Sorted by ${filter.sort}") {m.townFilter=filter.copy(sort=EventSort.Date,ascending=false)}
+                }
+                filter.type?.let { item { RemoveChip(it) {m.townFilter=filter.copy(type=null)} } }
+                if(filter.location.isNotBlank() || filter.origin!=null) item {
+                    RemoveChip(filter.location.ifBlank {"Current location"}) {
+                        m.townFilter=filter.copy(location="",origin=null)
                     }
                 }
             }
@@ -82,7 +85,7 @@ import org.json.JSONObject
                         else Text(if(liked) "Tap the heart on an event to save it here." else "Check back soon or create an event.")
                     }
                 }
-                items(rows,key={it.id}) { EventCard(it,m,it.id in trending && filter.sort!=EventSort.Trending) }
+                items(rows,key={it.id}) { EventCard(it,m) }
             }
         }
     }
@@ -92,30 +95,37 @@ import org.json.JSONObject
     InputChip(true,remove,label={Text(label)},trailingIcon={Icon(Icons.Rounded.Close,"Remove filter",Modifier.size(16.dp))})
 }
 
-@Composable fun CategoryChoices(chosen:Culture?,choose:(Culture?)->Unit) {
-    Column {
-        Culture.entries.forEach { category ->
-            Row(Modifier.fillMaxWidth().clickable { choose(if(category==chosen) null else category) },
-                verticalAlignment=Alignment.CenterVertically) {
-                RadioButton(chosen==category,null,Modifier.padding(12.dp))
-                Text(category.label)
-            }
-        }
-    }
-}
-
+@Suppress("DEPRECATION")
 @Composable fun EventFilters(m:WeaveModel,modifier:Modifier) {
     var draft by remember { mutableStateOf(m.townFilter) }
     var issue by remember { mutableStateOf("") }
-    val useLocation=locate({issue=it}) {draft=draft.copy(origin=it,location="",nearby=true);issue=""}
+    val context=LocalContext.current
+    val scope=rememberCoroutineScope()
+    var resolving by remember { mutableStateOf(false) }
+    val useLocation=locate({issue=it}) { point ->
+        scope.launch {
+            resolving=true
+            val city=withContext(Dispatchers.IO) {
+                runCatching { Geocoder(context).getFromLocation(point.lat,point.lon,1)?.firstOrNull()?.locality }.getOrNull()
+            }
+            draft=draft.copy(origin=point,location=city.orEmpty())
+            issue=""
+            resolving=false
+        }
+    }
     Column(modifier.fillMaxSize().imePadding().padding(horizontal=18.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Heading("Categories")
-            CategoryChoices(draft.category) { draft=draft.copy(category=it) }
+            Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                listOf("All","Music","Dance","Food","Art","Festival").forEach { label ->
+                    val value=label.takeUnless { it=="All" }
+                    FilterChip(draft.type==value,{draft=draft.copy(type=value)},label={Text(label)},shape=CircleShape)
+                }
+            }
             Heading("Location")
             OutlinedTextField(draft.location,{draft=draft.copy(location=it,origin=null,nearby=false)},Modifier.fillMaxWidth(),
-                singleLine=true,placeholder={Text(if(draft.nearby) "Within 50 km of you" else "City, state or venue")},
-                trailingIcon={IconButton(useLocation) { Icon(Icons.Rounded.MyLocation,"Use current location") }})
+                singleLine=true,placeholder={Text(if(draft.origin!=null) "Current location" else "Enter your location")},
+                enabled=!resolving,trailingIcon={IconButton(useLocation,enabled=!resolving) { Icon(Icons.Rounded.MyLocation,"Use current location") }})
             if(issue.isNotEmpty()) Text(issue,color=colors.error)
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Heading("Sort by")
@@ -125,20 +135,31 @@ import org.json.JSONObject
                     Text(if(up) "Ascending ↑" else "Descending ↓")
                 }
             }
-            EventSort.entries.chunked(2).forEach { pair ->
-                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    pair.forEach { sort ->
-                        FilterChip(draft.sort==sort,{draft=draft.copy(sort=sort,ascending=false)},label={Text(sort.name)},modifier=Modifier.weight(1f))
-                    }
+            listOf(EventSort.Date,EventSort.Participants,EventSort.Distance,EventSort.Duration).forEach { sort ->
+                Row(Modifier.fillMaxWidth().clickable {draft=draft.copy(sort=sort)}.padding(vertical=8.dp),
+                    verticalAlignment=Alignment.CenterVertically) {
+                    Text(sort.name,Modifier.weight(1f))
+                    RadioButton(draft.sort==sort,null)
                 }
             }
-            if(draft.sort==EventSort.Distance && draft.origin==null)
-                TextButton(useLocation) { Text("Use current location for distance") }
         }
         Row(Modifier.padding(vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             OutlinedButton({draft=TownFilter();issue=""},Modifier.weight(1f)) {Text("Reset")}
-            Button({m.townFilter=draft;m.navigator.back()},Modifier.weight(1f),
-                enabled=draft.sort!=EventSort.Distance || draft.origin!=null) {Text("Apply")}
+            Button({
+                val selected=draft
+                scope.launch {
+                    resolving=true
+                    val origin=selected.origin ?: if(selected.location.isBlank()) null else withContext(Dispatchers.IO) {
+                        runCatching { Geocoder(context).getFromLocationName(selected.location.trim(),1)?.firstOrNull()
+                            ?.let { Place(it.latitude,it.longitude) } }.getOrNull()
+                    }
+                    resolving=false
+                    if(m.navigator.stack.last().title=="Filters") {
+                        m.townFilter=selected.copy(origin=origin)
+                        m.navigator.back()
+                    }
+                }
+            },Modifier.weight(1f),enabled=!resolving) {Text(if(resolving) "Locating…" else "Apply")}
         }
     }
 }
@@ -146,23 +167,33 @@ import org.json.JSONObject
 @Composable fun EventPhoto(e:TownEvent,modifier:Modifier) {
     Box(modifier.clip(RectangleShape).background(colors.surfaceVariant),contentAlignment=Alignment.Center) {
         Icon(Icons.Rounded.Photo,null,tint=colors.onSurfaceVariant)
-        AsyncImage(e.image,e.title,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+        if(e.image!=null) AsyncImage(e.image,e.title,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
     }
 }
 
 @Composable fun Event(row:JSONObject,m:WeaveModel) {
-    EventCard(m.town.events.find { it.id==row.id } ?: TownEvent(row),m,false)
+    EventCard(m.town.events.find { it.id==row.id } ?: TownEvent(row),m)
 }
 
-@Composable fun EventCard(e:TownEvent,m:WeaveModel,trending:Boolean) {
-    Surface(onClick={m.navigator.open("Event",e.row)},shape=rounded,border=BorderStroke(1.dp,colors.surfaceVariant)) {
-        Column {
+@Composable fun EventCard(e:TownEvent,m:WeaveModel) {
+    val owner=m.user.isNotBlank() && e.row.field("created_by")==m.user
+    var menu by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    if(deleting) AlertDialog(onDismissRequest={deleting=false},title={Text("Delete event?")},
+        text={Text("This will permanently delete “${e.title}”.")},
+        dismissButton={TextButton({deleting=false}) {Text("Cancel")}},
+        confirmButton={TextButton({
+            deleting=false
+            m.change("events",mapOf("id" to e.id,"created_by" to m.user),true)
+        },enabled=!m.busy) {Text("Delete",color=colors.error)}})
+    Surface(shape=rounded,border=BorderStroke(1.dp,colors.surfaceVariant)) {
+        Column(Modifier.combinedClickable(onClick={m.navigator.open("Event",e.row)},
+            onLongClick=if(owner) ({menu=true}) else null)) {
             Box {
                 EventPhoto(e,Modifier.fillMaxWidth().height(180.dp))
-                if(trending) Row(Modifier.padding(12.dp).background(Color.Black.copy(.62f),CircleShape)
-                    .padding(horizontal=10.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.LocalFireDepartment,null,Modifier.size(16.dp),tint=Color.White)
-                    Text(" Trending",fontSize=12.sp,color=Color.White,fontWeight=FontWeight.Bold)
+                DropdownMenu(menu,{menu=false},containerColor=colors.surface) {
+                    DropdownMenuItem(text={Text("Edit Event")},onClick={menu=false;m.navigator.open("Edit Event",e.row)})
+                    DropdownMenuItem(text={Text("Delete Event",color=colors.error)},onClick={menu=false;deleting=true})
                 }
             }
             Row(Modifier.fillMaxWidth().padding(16.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -173,10 +204,10 @@ import org.json.JSONObject
                     val suffix=distance?.let { if(it<1) " · %.0f m".format(it*1000) else " · %.1f km".format(it) }.orEmpty()
                     Text(e.row.field("location").ifBlank { e.address }+suffix,color=colors.onSurfaceVariant,fontSize=13.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                 }
-                Column(Modifier.size(66.dp).background(colors.primary.copy(.10f),RoundedCornerShape(16.dp)),
+                Column(Modifier.size(70.dp,65.dp).background(colors.primary.copy(.10f),RoundedCornerShape(16.dp)),
                     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                     Text(e.start?.formatTime("d") ?: "–",fontWeight=FontWeight.Black,fontSize=24.sp,color=colors.primary)
-                    Text(e.start?.formatTime("MMM")?.uppercase().orEmpty(),fontSize=13.sp,fontWeight=FontWeight.Bold,color=colors.primary)
+                    Text(e.start?.formatTime("MMM").orEmpty(),fontSize=13.sp,fontWeight=FontWeight.Bold,color=colors.primary)
                 }
             }
         }

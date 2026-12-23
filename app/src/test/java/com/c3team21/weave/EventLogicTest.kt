@@ -17,7 +17,8 @@ class EventLogicTest {
     }
     @Test fun filtersPublicEventsAndKeepsHistoryInDateSort() {
         val index=TownIndex(mapOf("InTown" to listOf(row("a",2),row("p",3).put("is_public",false),row("past",-5))),now)
-        assertEquals(listOf("a"),index.feed(TownFilter()).map { it.id })
+        assertEquals(listOf("a","past"),index.feed(TownFilter()).map { it.id })
+        assertEquals(listOf("a"),index.feed(TownFilter(EventSort.Relevance)).map { it.id })
         assertEquals(listOf("past","a"),index.feed(TownFilter(EventSort.Date,true)).map { it.id })
         assertEquals(setOf("a"),index.trending(null))
     }
@@ -26,6 +27,17 @@ class EventLogicTest {
         assertTrue(e.matches(TownFilter(location="Patiala 147001, India",category=Culture.Arts)))
         assertFalse(e.matches(TownFilter(location="Delhi, India")))
         assertFalse(e.matches(TownFilter(origin=Place(0.0,0.0),nearby=true)))
+    }
+    @Test fun filtersUseRawTypesAndVenue() {
+        val event=TownEvent(row("a",1).put("event_tags","Classical Music,Food").put("venue","Old Hall"))
+        assertTrue(event.matches(TownFilter(type="Dance",location="hall")))
+        assertTrue(event.matches(TownFilter(type="Music")))
+        assertFalse(event.matches(TownFilter(type="Art")))
+        assertNull(event.image)
+    }
+    @Test fun distanceFallsBackToStoredValue() {
+        val index=TownIndex(mapOf("InTown" to listOf(row("far",2).put("distance",23),row("near",1).put("distance",3))),now)
+        assertEquals(listOf("near","far"),index.feed(TownFilter(EventSort.Distance)).map {it.id})
     }
     @Test fun dateDefaultsToWholeHourAtLeastOneHourAway() {
         val t=now.atZone(ZoneOffset.UTC)
