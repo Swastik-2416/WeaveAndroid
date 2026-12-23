@@ -65,6 +65,11 @@ import org.json.JSONObject
                             .background(colors.surface,RoundedCornerShape(topStart=30.dp,topEnd=30.dp))
                             .padding(start=18.dp,end=18.dp,top=32.dp,bottom=18.dp),
                             verticalArrangement=Arrangement.spacedBy(18.dp)) {
+                            if(!e.public) Row(verticalAlignment=Alignment.CenterVertically,
+                                horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                                Icon(Icons.Rounded.Lock,null,Modifier.size(16.dp))
+                                Text("Private community event",style=MaterialTheme.typography.labelLarge)
+                            }
                             val tags=e.row.field("event_tags").split(',').map {it.trim()}.filter {it.isNotEmpty()}
                             if(tags.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()),
                                 horizontalArrangement=Arrangement.spacedBy(8.dp)) {

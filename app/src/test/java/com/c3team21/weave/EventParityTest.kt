@@ -8,6 +8,20 @@ class EventParityTest {
     private val now = Instant.parse("2026-12-23T10:00:00Z")
     private val draft = EventDraft("id","Meetup","",null,"",now.minusSeconds(60),0,"",null,"group",false)
 
+    @Test fun pendingTypesKeepTheFirstCategoryAndSkipDuplicates() {
+        assertEquals(listOf("Jazz","Dance"),draftTypes(listOf("Jazz")," Jazz, Dance,  "))
+        assertEquals(listOf("Music"),draftTypes(emptyList()," Music "))
+    }
+
+    @Test fun visibilityStaysScopedToTheOriginalCommunity() {
+        val created = draft.payload("user",false)
+        assertEquals("group",created.getString("community_id"))
+        assertFalse(created.getBoolean("is_public"))
+        assertTrue(draft.copy(group=null).payload("user",false).getBoolean("is_public"))
+        val edit = draft.payload("user",true)
+        assertFalse(edit.has("community_id") || edit.has("is_public"))
+    }
+
     @Test fun nameOnlyAndPastDatesAreAllowed() {
         assertTrue(draft.valid(now,false))
         val row = draft.payload("user",false)

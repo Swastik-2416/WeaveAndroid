@@ -27,6 +27,9 @@ import java.util.UUID
 
 private fun String.eventTypes() = split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
+internal fun draftTypes(selected:List<String>,pending:String) =
+    (selected + pending.eventTypes()).distinct()
+
 internal fun initialEventTypes(category:String,tags:String):List<String> {
     val types=tags.eventTypes()
     return if(category.isNotBlank() && category !in types) listOf(category)+types else types
@@ -96,7 +99,7 @@ data class EventDraft(val id:String,val name:String,val description:String,val c
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {
         if(it!=null) {photo=it.toString();changed=true}
     }
-    val draft=EventDraft(id,name,description,null,types.joinToString(","),time.toInstant(),
+    val draft=EventDraft(id,name,description,null,draftTypes(types,typeInput).joinToString(","),time.toInstant(),
         hours*60+minutes,address,point,group,public,
         original?.field("venue")?.takeIf { address==original.field("location") } ?: address)
     fun save() {
@@ -116,9 +119,19 @@ data class EventDraft(val id:String,val name:String,val description:String,val c
             }
             OutlinedTextField(name,{if(it.codePointCount(0,it.length)<=100){name=it;changed=true}},Modifier.fillMaxWidth(),
                 singleLine=true,label={Text("Event name")})
-            if(group!=null && !editing) Row(verticalAlignment=Alignment.CenterVertically) {
-                Text(if(public) "Public event" else "Community members only",Modifier.weight(1f))
-                Switch(public,{public=it;changed=true})
+            if(group!=null && !editing) {
+                Heading("Visibility")
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf("Public","Private").forEachIndexed { index,label ->
+                        SegmentedButton(selected=public==(index==0),
+                            onClick={public=index==0;changed=true},
+                            shape=SegmentedButtonDefaults.itemShape(index,2)) { Text(label) }
+                    }
+                }
+                val community=page.row?.field("name").orEmpty().ifBlank { "this community" }
+                Text(if(public) "This event will appear in InTown and $community."
+                    else "This event will appear only in $community.",
+                    style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
             }
             Heading("Event Type")
             if(types.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -130,7 +143,7 @@ data class EventDraft(val id:String,val name:String,val description:String,val c
             OutlinedTextField(typeInput,{typeInput=it;changed=true},Modifier.fillMaxWidth(),singleLine=true,
                 placeholder={Text("Add event type")},trailingIcon={
                     FilledIconButton({
-                        types=ArrayList(types+typeInput.eventTypes())
+                        types=ArrayList(draftTypes(types,typeInput))
                         typeInput=""
                     },enabled=typeInput.eventTypes().isNotEmpty()) { Icon(Icons.Rounded.Add,"Add event type") }
                 })
