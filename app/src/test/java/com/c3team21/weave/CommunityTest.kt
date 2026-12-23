@@ -42,4 +42,14 @@ class CommunityTest {
         assertEquals(listOf("Respect","Privacy"),row.strings("rules"))
         assertFalse(row.has("state"))
     }
+
+    @Test fun adminEditsPreserveIdentityAndClearRegion() {
+        val form=GroupForm("id","Studio","About","Art","",true,"Respect",null)
+        val patch=form.editFields()
+        assertFalse(patch.has("created_by"))
+        assertFalse(patch.has("id"))
+        assertTrue(patch.has("state") && patch.isNull("state"))
+        assertFalse(form.copy(tags="a".repeat(101)).valid)
+        assertFalse(form.copy(rules=List(51) {"Rule"}.joinToString("\n")).valid)
+    }
 }

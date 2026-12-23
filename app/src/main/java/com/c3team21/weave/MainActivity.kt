@@ -53,7 +53,9 @@ val colors @Composable get() = MaterialTheme.colorScheme
 @Composable fun Weave(m:WeaveModel=viewModel()) {
     val nav=m.navigator
     val backDispatcher=androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-    val page=nav.stack.last()
+    val route=nav.stack.last()
+    val page=if(route.title in listOf("Group","About","Participants","Manage Members","Edit Community"))
+        route.copy(row=m["Community"].find {it.id==route.row?.id} ?: route.row) else route
     val root=nav.stack.size==1
     val title=page.title
     val dark=isSystemInDarkTheme()
@@ -144,10 +146,10 @@ val colors @Composable get() = MaterialTheme.colorScheme
             if(root) SlidingTabs(title,nav::tab)
         }) { inset ->
             val stateKey=title+page.row?.id.orEmpty()+page.branch.orEmpty()+page.shared?.id.orEmpty()
-            if(title in listOf("Create Event","Edit Event","Start a Pod","Ask a question")) {
+            if(title in listOf("Create Event","Edit Event","Start a Pod","Ask a question","New Community","Edit Community")) {
                 // Keep a draft while inspecting a duplicate, discard it once the form is popped.
                 DisposableEffect(page) {
-                    onDispose { if(nav.stack.none { it===page }) holder.removeState(stateKey) }
+                    onDispose { if(nav.stack.none { it===route }) holder.removeState(stateKey) }
                 }
             }
             holder.SaveableStateProvider(stateKey) {
@@ -179,8 +181,12 @@ val colors @Composable get() = MaterialTheme.colorScheme
                     PostComposer(m,page,Modifier.padding(inset).consumeWindowInsets(inset))
                     return@SaveableStateProvider
                 }
-                if(title=="New Community") {
-                    CommunityForm(m,Modifier.padding(inset).consumeWindowInsets(inset))
+                if(title=="Manage Members") {
+                    ManageMembers(page.row!!,m,Modifier.padding(inset))
+                    return@SaveableStateProvider
+                }
+                if(title=="New Community" || title=="Edit Community") {
+                    CommunityForm(m,Modifier.padding(inset).consumeWindowInsets(inset),page.row)
                     return@SaveableStateProvider
                 }
                 if(title=="Community") {

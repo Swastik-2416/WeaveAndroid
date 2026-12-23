@@ -24,24 +24,28 @@ data class GroupForm(val id:String,val name:String,val about:String,val tags:Str
                      val public:Boolean,val rules:String,val cover:String?) {
     private val lines get()=rules.lines().map(String::trim).filter(String::isNotBlank)
     val valid get()=name.isNotBlank() && about.isNotBlank() && name.length<=100 &&
-        about.length<=2000 && lines.all { it.length<=1000 }
+        about.length<=2000 && lines.size<=50 && lines.all { it.length<=1000 } &&
+        categories.size<=50 && categories.all { it.codePointCount(0,it.length)<=100 }
+    private val categories get()=tags.split(',').map(String::trim).filter(String::isNotEmpty).distinctBy { it.lowercase() }
+    fun editFields()=JSONObject().put("name",name.trim()).put("about",about.trim())
+        .put("categories",JSONArray(categories)).put("rules",JSONArray(lines))
+        .put("is_public",public).put("type",if(public) "Public" else "Private")
+        .put("state",region.trim().ifEmpty { JSONObject.NULL })
     fun payload(user:String):JSONObject {
-        val categories=tags.split(',').map(String::trim).filter(String::isNotEmpty).distinctBy { it.lowercase() }
-        return JSONObject().put("id",id).put("created_by",user).put("name",name.trim()).put("about",about.trim())
-            .put("categories",JSONArray(categories)).put("rules",JSONArray(lines))
-            .put("is_public",public).put("type",if(public) "Public" else "Private")
-            .put("state",region.trim().ifEmpty { null })
+        return editFields().put("id",id).put("created_by",user).apply {
+            if(region.isBlank()) remove("state")
+        }
     }
 }
 
-@Composable fun CommunityForm(m:WeaveModel,modifier:Modifier) {
-    val id=rememberSaveable { UUID.randomUUID().toString() }
-    var name by rememberSaveable { mutableStateOf("") }
-    var about by rememberSaveable { mutableStateOf("") }
-    var tags by rememberSaveable { mutableStateOf("") }
-    var region by rememberSaveable { mutableStateOf("") }
-    var public by rememberSaveable { mutableStateOf(true) }
-    var rules by rememberSaveable { mutableStateOf("Respect\nRelevance\nNo Spam\nPrivacy & Safety") }
+@Composable fun CommunityForm(m:WeaveModel,modifier:Modifier,original:JSONObject?=null) {
+    val id=rememberSaveable { original?.id ?: UUID.randomUUID().toString() }
+    var name by rememberSaveable { mutableStateOf(original?.field("name").orEmpty()) }
+    var about by rememberSaveable { mutableStateOf(original?.field("about").orEmpty()) }
+    var tags by rememberSaveable { mutableStateOf(original?.strings("categories")?.joinToString(", ").orEmpty()) }
+    var region by rememberSaveable { mutableStateOf(original?.field("state").orEmpty()) }
+    var public by rememberSaveable { mutableStateOf(original?.optBoolean("is_public") ?: true) }
+    var rules by rememberSaveable { mutableStateOf(original?.strings("rules")?.ifEmpty { original.strings("rules_and_guidelines") }?.joinToString("\n") ?: "Respect\nRelevance\nNo Spam\nPrivacy & Safety") }
     var cover by rememberSaveable { mutableStateOf<String?>(null) }
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if(it!=null) cover=it.toString() }
     val form=GroupForm(id,name,about,tags,region,public,rules,cover)
@@ -51,7 +55,9 @@ data class GroupForm(val id:String,val name:String,val about:String,val tags:Str
             Box(Modifier.fillMaxWidth().height(180.dp).clip(rounded).background(colors.surfaceVariant)
                 .clickable {picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))},
                 contentAlignment=Alignment.Center) {
-                if(cover==null) Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                if(cover==null && !original?.field("cover_image_url").isNullOrBlank()) {
+                    AsyncImage(original?.field("cover_image_url"),"Replace photo",Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+                } else if(cover==null) Column(horizontalAlignment=Alignment.CenterHorizontally) {
                     Icon(Icons.Rounded.AddPhotoAlternate,null,tint=colors.primary)
                     Text("Add cover photo")
                 } else {
@@ -72,8 +78,11 @@ data class GroupForm(val id:String,val name:String,val about:String,val tags:Str
             }
             OutlinedTextField(rules,{rules=it},Modifier.fillMaxWidth(),label={Text("Rules, one per line")})
         }
-        Button({m.createGroup(form) {
-            if(m.navigator.stack.last().title=="New Community") m.navigator.back()
-        }},Modifier.fillMaxWidth().padding(16.dp),enabled=form.valid && !m.busy) { Text("Create community") }
+        if(!form.valid && name.isNotBlank() && about.isNotBlank())
+            Text("Use up to 50 categories or rules. Each category can have 100 characters and each rule 1,000.",Modifier.padding(12.dp),color=colors.error)
+        Button({
+            if(original!=null) m.editGroup(original,form)
+            else m.createGroup(form) {if(m.navigator.stack.last().title=="New Community") m.navigator.back()}
+        },Modifier.fillMaxWidth().padding(16.dp),enabled=form.valid && !m.busy) { Text(if(original==null) "Create community" else "Save changes") }
     }
 }

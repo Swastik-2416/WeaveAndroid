@@ -336,6 +336,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             "eventLikes" to "event_likes?select=event_id",
             "seals" to "event_endorsements?select=event_id",
         ) + if(user.isEmpty()) emptyMap() else mapOf(
+            "following" to "Follow?select=following_id&follower_id=eq.$user",
             "votes" to "answer_upvotes?select=answer_id&user_id=eq.$user",
             "viewer" to "users?id=eq.$user&select=interests,state,language",
             "likes" to "likes?user_id=eq.$user",
@@ -419,6 +420,33 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         }
     }
     var showFollowing by mutableStateOf(false)
+    fun editGroup(group:JSONObject,form:GroupForm)=execute {
+        check(admin(group) && group.id==form.id && form.valid)
+        val patch=form.editFields()
+        val path="community-images/$user/${java.util.UUID.randomUUID()}.jpg"
+        if(form.cover!=null) {
+            api.request("storage/v1/object/$path","POST",jpeg=preparePhoto(getApplication(),form.cover))
+            patch.put("cover_image_url","https://${BuildConfig.SUPABASE_HOST}/storage/v1/object/public/$path")
+        }
+        try {
+            api.request("rest/v1/communities?id=eq.${group.id}","PATCH",patch)
+        } catch(e:IllegalStateException) {
+            if(form.cover!=null) runCatching {api.request("storage/v1/object/$path","DELETE")}
+            throw e
+        }
+        if(navigator.stack.last().title=="Edit Community") navigator.back()
+        refresh()
+    }
+
+    fun deleteCommunityChat(group:JSONObject)=execute {
+        check(admin(group))
+        val name=android.net.Uri.encode(group.field("name")+" Chat")
+        val query="conversations?is_group=eq.true&group_name=eq.$name"
+        val row=api.list("$query&order=id&limit=1").firstOrNull() ?: error("No group chat exists yet.")
+        api.request("rest/v1/conversations?id=eq.${row.id}","DELETE")
+        refresh()
+    }
+
     fun createGroup(form:GroupForm,done:()->Unit)=execute {
         check(user.isNotEmpty() && form.valid)
         val group=form.payload(user)

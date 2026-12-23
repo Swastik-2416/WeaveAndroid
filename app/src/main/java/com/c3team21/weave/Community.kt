@@ -26,6 +26,8 @@ fun JSONObject.strings(key:String):List<String> {
     return List(array.length()) { array.getString(it) }
 }
 fun WeaveModel.joined(group:JSONObject)=has("community_memberships","community_id",group.id)
+fun WeaveModel.admin(group:JSONObject)=user.isNotBlank() && (group.field("created_by")==user ||
+    this["community_memberships"].any {it.field("community_id")==group.id && it.field("role")=="admin"})
 fun WeaveModel.members(group:JSONObject)=this["members"].filter { it.field("community_id")==group.id }
 fun WeaveModel.categories(group:JSONObject):List<String> {
     val ids=this["links"].filter { it.field("community_id")==group.id }.map { it.field("tag_id") }
@@ -135,7 +137,13 @@ internal fun relevance(group:JSONObject,user:JSONObject?,count:Int):Double {
     fun membership(remove:Boolean) {
         val values=mutableMapOf("community_id" to group.id,"user_id" to m.user)
         if(!remove) values["role"]="member"
-        m.change("community_memberships",values,remove)
+        m.change("community_memberships",values,remove) {
+            if(!remove) m.showFollowing=true
+            if(m.navigator.stack.last().title=="About") {
+                m.navigator.back()
+                if(remove && m.navigator.stack.last().title=="Group") m.navigator.back()
+            }
+        }
     }
     Column(modifier.fillMaxSize()) {
         LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
@@ -146,6 +154,7 @@ internal fun relevance(group:JSONObject,user:JSONObject?,count:Int):Double {
             val rules=group.strings("rules").ifEmpty { group.strings("rules_and_guidelines") }
             if(rules.isNotEmpty()) item { Heading("Rules and guidelines") }
             itemsIndexed(rules) { i,rule -> Row { Text("${i+1}.  ",color=colors.primary,fontWeight=FontWeight.Bold); Text(rule) } }
+            if(m.admin(group)) item {CommunityAdmin(group,m)}
             item {
                 Heading("Participants")
                 Row(Modifier.fillMaxWidth().clickable {m.navigator.open("Participants",group)}.padding(vertical=12.dp),
@@ -187,4 +196,59 @@ fun LazyListScope.participants(group:JSONObject,m:WeaveModel) {
             Text(member.field("role").replaceFirstChar { it.uppercase() },color=colors.primary)
         }
     }
+}
+
+@Composable private fun CommunityAdmin(group:JSONObject,m:WeaveModel) {
+    var delete by remember {mutableStateOf("")}
+    Panel {
+        Heading("Admin settings")
+        TextButton({m.navigator.open("Manage Members",group)}) {Text("Add or manage members")}
+        TextButton({m.navigator.open("Edit Community",group)}) {Text("Edit community")}
+        TextButton({delete="group chat"}) {Text("Delete group chat",color=colors.error)}
+        if(group.field("created_by")==m.user) TextButton({delete="community"}) {Text("Delete community",color=colors.error)}
+    }
+    if(delete.isNotBlank()) AlertDialog(onDismissRequest={delete=""},title={Text("Delete this $delete?")},
+        text={Text("This permanently deletes the $delete for everyone.")},
+        dismissButton={TextButton({delete=""}) {Text("Cancel")}},
+        confirmButton={TextButton({
+            if(delete=="group chat") m.deleteCommunityChat(group)
+            else m.change("communities",mapOf("id" to group.id,"created_by" to m.user),true) {
+                if(m.navigator.stack.last().row?.id==group.id) m.navigator.tab("Community")
+            }
+            delete=""
+        },enabled=!m.busy) {Text("Delete",color=colors.error)}})
+}
+
+@Composable fun ManageMembers(group:JSONObject,m:WeaveModel,modifier:Modifier) {
+    if(!m.admin(group)) {Text("Admin access required",modifier);return}
+    var add by rememberSaveable {mutableStateOf(false)}
+    var query by rememberSaveable {mutableStateOf("")}
+    var selected by remember {mutableStateOf("")}
+    val members=m.members(group).associateBy {it.field("user_id")}
+    val ids=if(add) m["following"].map {it.field("following_id")}.filterNot {it in members} else members.keys.toList()
+    val filtered=ids.filter {m.name(it).contains(query.trim(),true)}
+    Column(modifier.fillMaxSize().imePadding()) {
+        Sections(listOf("Members","Add members"),if(add) 1 else 0) {add=it==1;query=""}
+        OutlinedTextField(query,{query=it},Modifier.fillMaxWidth().padding(horizontal=16.dp),label={Text("Find a person")},singleLine=true)
+        LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            if(filtered.isEmpty()) item {Text(if(add && query.isEmpty()) "No more people you follow to add." else "No matches")}
+            items(filtered,key={it}) {id ->
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Avatar(m["people"].find {it.id==id},m.name(id),40.dp)
+                    Text(m.name(id),Modifier.weight(1f))
+                    if(id==group.field("created_by") || members[id]?.field("role")=="admin") Text("Admin")
+                    else TextButton({selected=id},enabled=!m.busy) {Text(if(add) "Add" else "Remove")}
+                }
+            }
+        }
+    }
+    if(selected.isNotBlank()) AlertDialog(onDismissRequest={selected=""},
+        title={Text((if(add) "Add " else "Remove ")+m.name(selected)+"?")},
+        dismissButton={TextButton({selected=""}) {Text("Cancel")}},
+        confirmButton={TextButton({
+            val values=mutableMapOf("community_id" to group.id,"user_id" to selected)
+            if(add) values["role"]="member"
+            m.change("community_memberships",values,!add)
+            selected=""
+        },enabled=!m.busy) {Text("Confirm")}})
 }
