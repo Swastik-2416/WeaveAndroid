@@ -17,6 +17,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 
+internal val culturalInterests=listOf("Classical Music","Folk Dance","Painting & Art","Poetry & Literature",
+                                "Theater & Drama","Sculpture","Textile & Weaving","Culinary Arts")
+
 private data class Region(val title:String,val description:String,val arts:List<String>)
 private val regions=listOf(
     Region("North India","Home to classical Hindustani music, Kathak dance, Mughal architecture, and the vibrant colours of Holi and Diwali.",
@@ -105,8 +108,7 @@ internal val settingPages=setOf("Cultural preferences","Region","About Weave","O
                     var interests by remember(key) { mutableStateOf(prefs.getStringSet(key,emptySet()).orEmpty().toSet()) }
                     Section("Your cultural interests") {
                         FlowRow(Modifier.padding(16.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            listOf("Classical Music","Folk Dance","Painting & Art","Poetry & Literature",
-                                "Theater & Drama","Sculpture","Textile & Weaving","Culinary Arts").forEach { name ->
+                            culturalInterests.forEach { name ->
                                 FilterChip(name in interests,{
                                     interests=if(name in interests) interests-name else interests+name
                                     prefs.edit().putStringSet(key,interests).apply()

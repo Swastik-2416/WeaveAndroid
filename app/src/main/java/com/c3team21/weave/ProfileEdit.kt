@@ -1,6 +1,11 @@
 package com.c3team21.weave
 
 import android.net.Uri
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.*
 import androidx.activity.compose.*
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -60,6 +65,19 @@ internal data class ProfileEdit(val name:String,val bio:String,val city:String,v
     var photo by rememberSaveable(m.user) { mutableStateOf<String?>(null) }
     var discard by remember { mutableStateOf(false) }
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if(it!=null) photo=it.toString() }
+    val context=LocalContext.current
+    val scope=rememberCoroutineScope()
+    val locateCity=locate({m.error=it}) { point ->
+        val previous=edit.city
+        scope.launch {
+            val city=withContext(Dispatchers.IO) {
+                @Suppress("DEPRECATION")
+                runCatching { android.location.Geocoder(context).getFromLocation(point.lat,point.lon,1)?.firstOrNull()?.locality }.getOrNull()
+            }
+            if(city.isNullOrBlank()) m.error="Couldn’t find your city. Enter it manually."
+            else if(!m.busy && edit.city==previous) edit=edit.copy(city=city)
+        }
+    }
     val changed=photo!=null || edit.changes(original).length()>0
     BackHandler {
         if(!m.busy) { if(changed) discard=true else m.navigator.back() }
@@ -85,24 +103,15 @@ internal data class ProfileEdit(val name:String,val bio:String,val city:String,v
                 label={Text("Bio")},minLines=3,isError=edit.bio.lengthInCodePoints()>150,
                 supportingText={Text("${edit.bio.lengthInCodePoints()}/150")})
             Text("Location",style=MaterialTheme.typography.titleMedium)
-            OutlinedTextField(edit.city,{edit=edit.copy(city=it)},Modifier.fillMaxWidth(),enabled=!m.busy,label={Text("Current city")},singleLine=true)
+            OutlinedTextField(edit.city,{edit=edit.copy(city=it)},Modifier.fillMaxWidth(),enabled=!m.busy,label={Text("Current city")},singleLine=true,
+                trailingIcon={IconButton(locateCity,enabled=!m.busy) { Icon(Icons.Rounded.MyLocation,"Use current location") }})
             OutlinedTextField(edit.hometown,{edit=edit.copy(hometown=it)},Modifier.fillMaxWidth(),enabled=!m.busy,label={Text("Hometown")},singleLine=true)
             OutlinedTextField(edit.state,{edit=edit.copy(state=it)},Modifier.fillMaxWidth(),enabled=!m.busy,label={Text("Native state")},singleLine=true)
-            Text("Languages & interests",style=MaterialTheme.typography.titleMedium)
-            OutlinedTextField(edit.languages,{edit=edit.copy(languages=it)},Modifier.fillMaxWidth(),enabled=!m.busy,
-                label={Text("Spoken languages")},supportingText={Text("Separate languages with commas")})
-            OutlinedTextField(edit.interests,{edit=edit.copy(interests=it)},Modifier.fillMaxWidth(),enabled=!m.busy,
-                label={Text("Interests")},supportingText={Text("Separate interests with commas")})
-            val interests=edit.interests.entries()
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Culture.entries.forEach { category ->
-                    val selected=interests.any { it==category.key || it==category.label }
-                    FilterChip(selected,{
-                        val values=if(selected) interests.filterNot { it==category.key || it==category.label } else interests+category.label
-                        edit=edit.copy(interests=values.joinToString(", "))
-                    },label={Text(category.label)},enabled=!m.busy)
-                }
-            }
+            ProfileChoices("Spoken languages",edit.languages,
+                listOf("Bengali","Hindi","English","Marathi","Telugu","Tamil","Gujarati","Kannada","Malayalam","Odia","Punjabi","Assamese"),
+                !m.busy) {edit=edit.copy(languages=it)}
+            ProfileChoices("Interests",edit.interests,Culture.entries.map { it.label }+
+                listOf("Music","Literature","Food","Festivals")+culturalInterests,!m.busy) {edit=edit.copy(interests=it)}
         }
         Button({m.saveProfile(page,original,edit,photo)},Modifier.fillMaxWidth().padding(16.dp),
             enabled=changed && edit.valid && !m.busy) { Text("Save changes") }
@@ -110,4 +119,44 @@ internal data class ProfileEdit(val name:String,val bio:String,val city:String,v
     if(discard) AlertDialog(onDismissRequest={discard=false},title={Text("Discard profile changes?")},
         confirmButton={TextButton({m.navigator.back()}) { Text("Discard") }},
         dismissButton={TextButton({discard=false}) { Text("Keep editing") }})
+}
+
+@Composable private fun ProfileChoices(label:String,value:String,options:List<String>,enabled:Boolean,update:(String)->Unit) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val choices=value.entries()
+    Text(label,style=MaterialTheme.typography.titleMedium)
+    FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        choices.forEach { choice ->
+            InputChip(selected=true,onClick={update((choices-choice).joinToString(", "))},enabled=enabled,
+                label={Text(choice)},trailingIcon={Icon(Icons.Rounded.Close,"Remove $choice",Modifier.size(16.dp))})
+        }
+        AssistChip(onClick={choosing=true},enabled=enabled,leadingIcon={Icon(Icons.Rounded.Add,null)},
+            label={Text("Add or edit")})
+    }
+    if(choosing) {
+        var selected by rememberSaveable { mutableStateOf(value) }
+        var custom by rememberSaveable { mutableStateOf("") }
+        val included=selected.entries()
+        AlertDialog(onDismissRequest={choosing=false},title={Text(label)},text={
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(custom,{custom=it},Modifier.fillMaxWidth(),singleLine=true,label={Text("Add custom")},
+                    trailingIcon={IconButton({
+                        selected=(included+custom.entries()).distinctBy {it.lowercase()}.joinToString(", ")
+                        custom=""
+                    },enabled=custom.isNotBlank()) { Icon(Icons.Rounded.Add,"Add") }})
+                (options+choices+included).distinctBy { it.lowercase() }.forEach { option ->
+                    val checked=included.any { it.equals(option,true) }
+                    Row(Modifier.fillMaxWidth().toggleable(value=checked,role=androidx.compose.ui.semantics.Role.Checkbox) {
+                        selected=(if(checked) included.filterNot { it.equals(option,true) } else included+option).joinToString(", ")
+                    }.heightIn(min=48.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Checkbox(checked,null)
+                        Text(option,Modifier.padding(start=12.dp))
+                    }
+                }
+            }
+        },confirmButton={TextButton({
+            update((included+custom.entries()).distinctBy {it.lowercase()}.joinToString(", "))
+            choosing=false
+        }) {Text("Done")}},dismissButton={TextButton({choosing=false}) {Text("Cancel")}})
+    }
 }
