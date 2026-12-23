@@ -53,10 +53,10 @@ internal fun passwordRules(current:String,next:String,repeat:String)=listOf(
     }
     Column(modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement=Arrangement.spacedBy(16.dp)) {
-        Text("You can change your username twice every 30 days.",style=MaterialTheme.typography.bodyLarge)
+        Text(ui("You can change your username twice every 30 days."),style=MaterialTheme.typography.bodyLarge)
         if(remaining!=null) Text("$remaining / 2 changes left",color=colors.primary)
         OutlinedTextField(value,{value=it.trim().lowercase()},Modifier.fillMaxWidth(),singleLine=true,
-            enabled=!m.busy && remaining!=0,label={Text("Username")},prefix={Text("@")},
+            enabled=!m.busy && remaining!=0,label={Text(ui("Username"))},prefix={Text("@")},
             keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Ascii,autoCorrectEnabled=false),
             isError=!validHandle(value) || available==false,
             supportingText={Text(when {
@@ -70,13 +70,13 @@ internal fun passwordRules(current:String,next:String,repeat:String)=listOf(
             color=colors.onSurfaceVariant)
         if(failed) TextButton({retry++}) {Text("Retry")}
         Button({m.changeUsername(page,value)},Modifier.fillMaxWidth(),
-            enabled=!m.busy && checkable && available==true && (remaining ?: 0)>0) { Text("Save username") }
+            enabled=!m.busy && checkable && available==true && (remaining ?: 0)>0) { Text(ui("Save username")) }
     }
 }
 
 @Composable private fun PasswordField(label:String,value:String,enabled:Boolean,update:(String)->Unit) {
     var reveal by remember { mutableStateOf(false) }
-    OutlinedTextField(value,update,Modifier.fillMaxWidth(),enabled=enabled,singleLine=true,label={Text(label)},
+    OutlinedTextField(value,update,Modifier.fillMaxWidth(),enabled=enabled,singleLine=true,label={Text(ui(label))},
         visualTransformation=if(reveal) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password,autoCorrectEnabled=false),
         trailingIcon={IconButton({reveal=!reveal}) {
@@ -95,10 +95,10 @@ internal fun passwordRules(current:String,next:String,repeat:String)=listOf(
     Column(modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         if(deleting) {
-            Text("This action is permanent",style=MaterialTheme.typography.titleLarge,color=colors.error)
+            Text(ui("This action is permanent"),style=MaterialTheme.typography.titleLarge,color=colors.error)
             Text("Your profile, uploads, posts, comments, activity, events, hosted Pods, follows and blocks will be deleted.")
             Text("Direct chats disappear for both people. Group chats lose only your messages. Communities you created pass to another admin or are deleted with their content.")
-            Text("What stays",style=MaterialTheme.typography.titleMedium)
+            Text(ui("What stays"),style=MaterialTheme.typography.titleMedium)
             Text("Weave keeps your account ID and request dates to track deletion, and keeps reports you filed without your name. Processing can take up to 24 hours.")
         }
         PasswordField("Current password",current,!m.busy) {current=it}
@@ -110,7 +110,7 @@ internal fun passwordRules(current:String,next:String,repeat:String)=listOf(
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                     Icon(if(rules[index]) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                         if(rules[index]) "Met" else "Required",Modifier.size(20.dp),tint=if(rules[index]) colors.primary else colors.onSurfaceVariant)
-                    Text(label,style=MaterialTheme.typography.bodyMedium)
+                    Text(ui(label),style=MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -119,11 +119,11 @@ internal fun passwordRules(current:String,next:String,repeat:String)=listOf(
             else m.changePassword(page,current,next,repeat)
         },Modifier.fillMaxWidth(),enabled=!m.busy && current.isNotBlank() && (deleting || rules.all {it}),
             colors=if(deleting) ButtonDefaults.buttonColors(containerColor=colors.error,contentColor=colors.onError) else ButtonDefaults.buttonColors()) {
-            Text(if(deleting) "Verify and continue" else "Update password")
+            Text(ui(if(deleting) "Verify and continue" else "Update password"))
         }
     }
-    if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text("Permanently delete your account?")},
+    if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text(ui("Permanently delete your account?"))},
         text={Text("You won’t be able to recover this account or its content.")},
-        confirmButton={TextButton({confirm=false;m.deleteAccount(page)}) {Text("Delete account",color=colors.error)}},
-        dismissButton={TextButton({confirm=false}) {Text("Cancel")}})
+        confirmButton={TextButton({confirm=false;m.deleteAccount(page)}) {Text(ui("Delete account"),color=colors.error)}},
+        dismissButton={TextButton({confirm=false}) {Text(ui("Cancel"))}})
 }

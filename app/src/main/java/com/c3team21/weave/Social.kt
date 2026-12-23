@@ -23,11 +23,11 @@ import org.json.JSONObject
     Panel {
         Heading("Sign in to Weave")
         Text("Use your existing account to join the conversation.",color=colors.onSurfaceVariant)
-        OutlinedTextField(email,{email=it},Modifier.fillMaxWidth(),label={Text("Email")},singleLine=true)
-        OutlinedTextField(password,{password=it},Modifier.fillMaxWidth(),label={Text("Password")},
+        OutlinedTextField(email,{email=it},Modifier.fillMaxWidth(),label={Text(ui("Email"))},singleLine=true)
+        OutlinedTextField(password,{password=it},Modifier.fillMaxWidth(),label={Text(ui("Password"))},
             singleLine=true,visualTransformation=PasswordVisualTransformation())
         Button({m.login(email,password)},Modifier.fillMaxWidth(),enabled=!m.busy && email.isNotBlank() && password.isNotBlank()) {
-            Text("Sign in")
+            Text(ui("Sign in"))
         }
     }
 }

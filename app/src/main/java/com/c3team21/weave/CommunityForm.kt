@@ -59,14 +59,14 @@ data class GroupForm(val id:String,val name:String,val about:String,val tags:Str
                     AsyncImage(original.field("cover_image_url"),"Replace photo",Modifier.matchParentSize(),contentScale=ContentScale.Crop)
                 } else if(cover==null) Column(horizontalAlignment=Alignment.CenterHorizontally) {
                     Icon(Icons.Rounded.AddPhotoAlternate,null,tint=colors.primary)
-                    Text("Add cover photo")
+                    Text(ui("Add cover photo"))
                 } else {
                     AsyncImage(Uri.parse(cover),"Change cover photo",Modifier.matchParentSize(),contentScale=ContentScale.Crop)
                     FilledIconButton({cover=null},Modifier.align(Alignment.TopEnd)) { Icon(Icons.Rounded.Close,"Remove photo") }
                 }
             }
-            OutlinedTextField(name,{if(it.length<=100) name=it},Modifier.fillMaxWidth(),singleLine=true,label={Text("Community name")})
-            OutlinedTextField(about,{if(it.length<=2000) about=it},Modifier.fillMaxWidth(),minLines=3,label={Text("Description")})
+            OutlinedTextField(name,{if(it.length<=100) name=it},Modifier.fillMaxWidth(),singleLine=true,label={Text(ui("Community name"))})
+            OutlinedTextField(about,{if(it.length<=2000) about=it},Modifier.fillMaxWidth(),minLines=3,label={Text(ui("Description"))})
             OutlinedTextField(tags,{tags=it},Modifier.fillMaxWidth(),label={Text("Categories, separated by commas")})
             OutlinedTextField(region,{region=it},Modifier.fillMaxWidth(),singleLine=true,label={Text("State or region (optional)")})
             Row(verticalAlignment=Alignment.CenterVertically) {

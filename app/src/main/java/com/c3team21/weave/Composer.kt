@@ -85,7 +85,7 @@ internal suspend fun preparePhoto(app:Application,value:String)=withContext(Disp
             else Spacer(Modifier.weight(1f))
             Button({m.publish(text,images,group,shared?.id,key) {
                 if(m.navigator.stack.last()===page) m.navigator.back()
-            }},enabled=!m.busy && ready) { Text("Post") }
+            }},enabled=!m.busy && ready) { Text(ui("Post")) }
         }
         page.row?.let { Text("Posting in "+it.field("name"),color=colors.primary) }
         TextField(text,{if(it.codePointCount(0,it.length)<=5000) text=it},

@@ -111,7 +111,7 @@ val serif=FontFamily.Serif
                 item { Banner(hero.first(),hero.size,true) {nav.book(hero.first())} }
                 val resume=m.stories.filter {m.progress(it) in 0.00001f..<0.98f}.sortedByDescending {m.lastRead(it)}
                 if(resume.isNotEmpty()) item {
-                    Text("Continue",fontFamily=serif,fontWeight=FontWeight.Bold,fontSize=21.sp)
+                    Text(ui("Continue"),fontFamily=serif,fontWeight=FontWeight.Bold,fontSize=21.sp)
                     LazyRow(horizontalArrangement=space,contentPadding=PaddingValues(vertical=8.dp)) {
                         items(resume) {story ->
                             Column(Modifier.width(162.dp).clickable {nav.read(story)}) {

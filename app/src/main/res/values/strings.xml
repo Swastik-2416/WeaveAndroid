@@ -1,0 +1,194 @@
+<resources>
+    <string name="ui_a_cradle_of_literature_cinema_and_spiritual_thought_bengal_gav" formatted="false">A cradle of literature, cinema, and spiritual thought. Bengal gave rise to Tagore\'s poetry and Durga Puja.</string>
+    <string name="ui_about" formatted="false">About</string>
+    <string name="ui_about_weave" formatted="false">About Weave</string>
+    <string name="ui_account_profile" formatted="false">Account &amp; profile</string>
+    <string name="ui_activity_history" formatted="false">Activity &amp; history</string>
+    <string name="ui_add" formatted="false">Add</string>
+    <string name="ui_add_a_detail_optional" formatted="false">Add a detail (optional)</string>
+    <string name="ui_add_cover_photo" formatted="false">Add cover photo</string>
+    <string name="ui_add_custom" formatted="false">Add custom</string>
+    <string name="ui_add_or_edit" formatted="false">Add or edit</string>
+    <string name="ui_additional_details" formatted="false">Additional details</string>
+    <string name="ui_all_collections" formatted="false">All Collections</string>
+    <string name="ui_app_details" formatted="false">App details</string>
+    <string name="ui_assamese" formatted="false">Assamese</string>
+    <string name="ui_at_least_8_characters" formatted="false">At least 8 characters</string>
+    <string name="ui_back" formatted="false">Back</string>
+    <string name="ui_be_the_first_to_start_one_it_lasts_up_to_48h" formatted="false">Be the first to start one — it lasts up to 48h.</string>
+    <string name="ui_bengali" formatted="false">Bengali</string>
+    <string name="ui_bio" formatted="false">Bio</string>
+    <string name="ui_block" formatted="false">Block</string>
+    <string name="ui_blocked_users" formatted="false">Blocked users</string>
+    <string name="ui_bookmark" formatted="false">Bookmark</string>
+    <string name="ui_build" formatted="false">Build</string>
+    <string name="ui_buzz" formatted="false">Buzz</string>
+    <string name="ui_cancel" formatted="false">Cancel</string>
+    <string name="ui_category" formatted="false">Category</string>
+    <string name="ui_celebrating_indian_culture" formatted="false">Celebrating Indian Culture</string>
+    <string name="ui_change_password" formatted="false">Change password</string>
+    <string name="ui_change_photo" formatted="false">Change photo</string>
+    <string name="ui_chats" formatted="false">Chats</string>
+    <string name="ui_close" formatted="false">Close</string>
+    <string name="ui_community" formatted="false">Community</string>
+    <string name="ui_community_guidelines" formatted="false">Community guidelines</string>
+    <string name="ui_community_name" formatted="false">Community name</string>
+    <string name="ui_confirm" formatted="false">Confirm</string>
+    <string name="ui_confirm_new_password" formatted="false">Confirm new password</string>
+    <string name="ui_contact_us" formatted="false">Contact us</string>
+    <string name="ui_continue" formatted="false">Continue</string>
+    <string name="ui_create_event" formatted="false">Create Event</string>
+    <string name="ui_create_community" formatted="false">Create community</string>
+    <string name="ui_create_post" formatted="false">Create post</string>
+    <string name="ui_created" formatted="false">Created</string>
+    <string name="ui_cultural_preferences" formatted="false">Cultural preferences</string>
+    <string name="ui_current_city" formatted="false">Current city</string>
+    <string name="ui_current_password" formatted="false">Current password</string>
+    <string name="ui_delete" formatted="false">Delete</string>
+    <string name="ui_delete_account" formatted="false">Delete account</string>
+    <string name="ui_delete_community" formatted="false">Delete community</string>
+    <string name="ui_delete_event" formatted="false">Delete event?</string>
+    <string name="ui_delete_group_chat" formatted="false">Delete group chat</string>
+    <string name="ui_description" formatted="false">Description</string>
+    <string name="ui_details" formatted="false">Details</string>
+    <string name="ui_discard" formatted="false">Discard</string>
+    <string name="ui_discard_changes" formatted="false">Discard changes?</string>
+    <string name="ui_discard_profile_changes" formatted="false">Discard profile changes?</string>
+    <string name="ui_done" formatted="false">Done</string>
+    <string name="ui_drafts" formatted="false">Drafts</string>
+    <string name="ui_east_india" formatted="false">East India</string>
+    <string name="ui_edit_community" formatted="false">Edit Community</string>
+    <string name="ui_edit_event" formatted="false">Edit Event</string>
+    <string name="ui_edit_profile" formatted="false">Edit profile</string>
+    <string name="ui_email" formatted="false">Email</string>
+    <string name="ui_email_support" formatted="false">Email support</string>
+    <string name="ui_event_name" formatted="false">Event name</string>
+    <string name="ui_filters" formatted="false">Filters</string>
+    <string name="ui_follow" formatted="false">Follow</string>
+    <string name="ui_followers" formatted="false">Followers</string>
+    <string name="ui_following" formatted="false">Following</string>
+    <string name="ui_frequently_asked_questions" formatted="false">Frequently asked questions</string>
+    <string name="ui_gujarati" formatted="false">Gujarati</string>
+    <string name="ui_help_support" formatted="false">Help &amp; support</string>
+    <string name="ui_hide_password" formatted="false">Hide password</string>
+    <string name="ui_hindi" formatted="false">Hindi</string>
+    <string name="ui_home" formatted="false">Home</string>
+    <string name="ui_home_to_classical_hindustani_music_kathak_dance_mughal_archite" formatted="false">Home to classical Hindustani music, Kathak dance, Mughal architecture, and the vibrant colours of Holi and Diwali.</string>
+    <string name="ui_hometown" formatted="false">Hometown</string>
+    <string name="ui_host" formatted="false">Host</string>
+    <string name="ui_how_do_i_change_my_language" formatted="false">How do I change my language?</string>
+    <string name="ui_how_do_i_connect_with_others" formatted="false">How do I connect with others?</string>
+    <string name="ui_how_do_i_create_a_post" formatted="false">How do I create a post?</string>
+    <string name="ui_how_do_i_delete_my_account" formatted="false">How do I delete my account?</string>
+    <string name="ui_intown" formatted="false">InTown</string>
+    <string name="ui_information_support" formatted="false">Information &amp; support</string>
+    <string name="ui_interests" formatted="false">Interests</string>
+    <string name="ui_join_group" formatted="false">Join Group</string>
+    <string name="ui_joined" formatted="false">Joined</string>
+    <string name="ui_kannada" formatted="false">Kannada</string>
+    <string name="ui_keep_browsing" formatted="false">Keep browsing</string>
+    <string name="ui_keep_editing" formatted="false">Keep editing</string>
+    <string name="ui_known_for_its_colourful_folk_art_garba_and_dandiya_dances_and_" formatted="false">Known for its colourful folk art, Garba and Dandiya dances, and rich desert culture.</string>
+    <string name="ui_language" formatted="false">Language</string>
+    <string name="ui_launch_pod" formatted="false">Launch Pod</string>
+    <string name="ui_leave" formatted="false">Leave</string>
+    <string name="ui_legal" formatted="false">Legal</string>
+    <string name="ui_liked_events" formatted="false">Liked Events</string>
+    <string name="ui_location" formatted="false">Location</string>
+    <string name="ui_manage_members" formatted="false">Manage Members</string>
+    <string name="ui_marathi" formatted="false">Marathi</string>
+    <string name="ui_mark_as_resolution" formatted="false">Mark as resolution</string>
+    <string name="ui_message" formatted="false">Message</string>
+    <string name="ui_messages" formatted="false">Messages</string>
+    <string name="ui_met" formatted="false">Met</string>
+    <string name="ui_more_options" formatted="false">More options</string>
+    <string name="ui_name" formatted="false">Name</string>
+    <string name="ui_native_state" formatted="false">Native state</string>
+    <string name="ui_new_community" formatted="false">New Community</string>
+    <string name="ui_new_password" formatted="false">New password</string>
+    <string name="ui_no_accounts_followed_yet" formatted="false">No accounts followed yet.</string>
+    <string name="ui_no_answers_yet" formatted="false">No answers yet</string>
+    <string name="ui_no_past_events_created" formatted="false">No past events created.</string>
+    <string name="ui_no_past_events_joined" formatted="false">No past events joined.</string>
+    <string name="ui_no_posts_yet" formatted="false">No posts yet.</string>
+    <string name="ui_north_india" formatted="false">North India</string>
+    <string name="ui_not_now" formatted="false">Not now</string>
+    <string name="ui_notable_art_forms" formatted="false">Notable art forms</string>
+    <string name="ui_one_number" formatted="false">One number</string>
+    <string name="ui_one_special_character" formatted="false">One special character</string>
+    <string name="ui_one_uppercase_letter" formatted="false">One uppercase letter</string>
+    <string name="ui_open_source_licenses" formatted="false">Open source licenses</string>
+    <string name="ui_pdf_document" formatted="false">PDF document</string>
+    <string name="ui_participants" formatted="false">Participants</string>
+    <string name="ui_password" formatted="false">Password</string>
+    <string name="ui_passwords_match" formatted="false">Passwords match</string>
+    <string name="ui_past_events" formatted="false">Past events</string>
+    <string name="ui_people_you_may_know" formatted="false">People you may know</string>
+    <string name="ui_permanently_delete_your_account" formatted="false">Permanently delete your account?</string>
+    <string name="ui_post" formatted="false">Post</string>
+    <string name="ui_post_as_answer" formatted="false">Post as answer</string>
+    <string name="ui_posts" formatted="false">Posts</string>
+    <string name="ui_privacy_policies" formatted="false">Privacy &amp; policies</string>
+    <string name="ui_privacy_policy" formatted="false">Privacy policy</string>
+    <string name="ui_profile" formatted="false">Profile</string>
+    <string name="ui_query" formatted="false">Query</string>
+    <string name="ui_question" formatted="false">Question</string>
+    <string name="ui_read_more" formatted="false">Read more</string>
+    <string name="ui_remove" formatted="false">Remove</string>
+    <string name="ui_reply" formatted="false">Reply</string>
+    <string name="ui_report" formatted="false">Report</string>
+    <string name="ui_report_event" formatted="false">Report event</string>
+    <string name="ui_report_message" formatted="false">Report message</string>
+    <string name="ui_reset" formatted="false">Reset</string>
+    <string name="ui_rich_in_carnatic_music_bharatanatyam_ancient_temple_architectu" formatted="false">Rich in Carnatic music, Bharatanatyam, ancient temple architecture, and classical literature.</string>
+    <string name="ui_save_changes" formatted="false">Save changes</string>
+    <string name="ui_save_username" formatted="false">Save username</string>
+    <string name="ui_saved" formatted="false">Saved</string>
+    <string name="ui_search" formatted="false">Search</string>
+    <string name="ui_search_by_name_or_username" formatted="false">Search by name or username</string>
+    <string name="ui_see_group" formatted="false">See Group</string>
+    <string name="ui_select_your_preferred_language_for_the_app_interface" formatted="false">Select your preferred language for the app interface.</string>
+    <string name="ui_send_feedback" formatted="false">Send feedback</string>
+    <string name="ui_settings" formatted="false">Settings</string>
+    <string name="ui_share" formatted="false">Share</string>
+    <string name="ui_share_event" formatted="false">Share event</string>
+    <string name="ui_share_profile" formatted="false">Share profile</string>
+    <string name="ui_show_password" formatted="false">Show password</string>
+    <string name="ui_sign_in" formatted="false">Sign in</string>
+    <string name="ui_sign_in_to_weave" formatted="false">Sign in to Weave</string>
+    <string name="ui_sign_out" formatted="false">Sign out</string>
+    <string name="ui_similar_events" formatted="false">Similar Events</string>
+    <string name="ui_south_india" formatted="false">South India</string>
+    <string name="ui_spoken_languages" formatted="false">Spoken languages</string>
+    <string name="ui_start_a_pod" formatted="false">Start a Pod</string>
+    <string name="ui_story_of_the_day" formatted="false">Story of the Day</string>
+    <string name="ui_submit_report" formatted="false">Submit report</string>
+    <string name="ui_tamil" formatted="false">Tamil</string>
+    <string name="ui_telugu" formatted="false">Telugu</string>
+    <string name="ui_terms_of_service" formatted="false">Terms of service</string>
+    <string name="ui_the_folk_library" formatted="false">The Folk Library</string>
+    <string name="ui_the_plan" formatted="false">The plan</string>
+    <string name="ui_this_action_is_permanent" formatted="false">This action is permanent</string>
+    <string name="ui_thread" formatted="false">Thread</string>
+    <string name="ui_turn_the_page_to_begin" formatted="false">Turn the page to begin  ›</string>
+    <string name="ui_unblock" formatted="false">Unblock</string>
+    <string name="ui_upcoming_events" formatted="false">Upcoming Events</string>
+    <string name="ui_update_password" formatted="false">Update password</string>
+    <string name="ui_use_current_location" formatted="false">Use current location</string>
+    <string name="ui_username" formatted="false">Username</string>
+    <string name="ui_username_is_available" formatted="false">Username is available</string>
+    <string name="ui_username_is_taken" formatted="false">Username is taken</string>
+    <string name="ui_verify_and_continue" formatted="false">Verify and continue</string>
+    <string name="ui_version" formatted="false">Version</string>
+    <string name="ui_west_india" formatted="false">West India</string>
+    <string name="ui_what_stays" formatted="false">What stays</string>
+    <string name="ui_where_are_you_meeting" formatted="false">Where are you meeting?</string>
+    <string name="ui_whispers_of_a_culture_carried_across_generations" formatted="false">Whispers of a culture, carried across generations.</string>
+    <string name="ui_you_can_change_your_username_twice_every_30_days" formatted="false">You can change your username twice every 30 days.</string>
+    <string name="ui_your_cultural_interests" formatted="false">Your cultural interests</string>
+    <string name="ui_my_communities">My communities</string>
+    <string name="ui_saved_stories">Saved stories</string>
+    <string name="ui_unfollow">Unfollow</string>
+    <string name="ui_create_your_first_post">Create your first post</string>
+    <string name="ui_no_bookmarked_posts_yet">No bookmarked posts yet.</string>
+</resources>

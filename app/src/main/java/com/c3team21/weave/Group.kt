@@ -118,8 +118,8 @@ internal fun communityEvents(events:List<TownEvent>,group:String,joined:Boolean)
     Column(modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Heading(group.field("name"))
-        OutlinedTextField(title,{if(it.length<=200) title=it},Modifier.fillMaxWidth(),label={Text("Question")})
-        OutlinedTextField(body,{if(it.length<=5000) body=it},Modifier.fillMaxWidth(),minLines=5,label={Text("Details")})
+        OutlinedTextField(title,{if(it.length<=200) title=it},Modifier.fillMaxWidth(),label={Text(ui("Question"))})
+        OutlinedTextField(body,{if(it.length<=5000) body=it},Modifier.fillMaxWidth(),minLines=5,label={Text(ui("Details"))})
         OutlinedTextField(tags,{tags=it},Modifier.fillMaxWidth(),label={Text("Tags, separated by commas")})
         Button({m.ask(group,title,body,tags.split(',').map { it.trim().removePrefix("#") }.filter { it.isNotEmpty() }.distinct()) {
             if(m.navigator.stack.last().title=="Ask a question") m.navigator.back()
@@ -151,7 +151,7 @@ internal fun communityEvents(events:List<TownEvent>,group:String,joined:Boolean)
                     TextButton({best=!best}) { Text(if(best) "Best" else "Newest"); Icon(Icons.AutoMirrored.Rounded.Sort,"Sort answers") }
                 }
             }
-            if(answers.isEmpty() && !m.busy) item { Text("No answers yet",Modifier.padding(18.dp)) }
+            if(answers.isEmpty() && !m.busy) item { Text(ui("No answers yet"),Modifier.padding(18.dp)) }
             items(rows,key={it.first.id}) { (answer,depth) ->
                 val id=answer.field("user_id")
                 val accepted=answer.id==q.field("resolved_answer_id")
@@ -165,10 +165,10 @@ internal fun communityEvents(events:List<TownEvent>,group:String,joined:Boolean)
                             Icon(Icons.Rounded.ArrowUpward,"Upvote",tint=if(voted) colors.primary else colors.onSurfaceVariant)
                             Text(answer.optInt("upvote_count").toString())
                         }
-                        if(open) TextButton({m.account("reply") { parent=answer.id; focus.requestFocus() }}) {Text("Reply")}
+                        if(open) TextButton({m.account("reply") { parent=answer.id; focus.requestFocus() }}) {Text(ui("Reply"))}
                     }
                     if(open && answer.field("message_type")=="answer" && (admin || (m.user==q.field("asker_id") && id!=m.user)))
-                        TextButton({m.resolve(q,answer)},enabled=!m.busy) { Text("Mark as resolution") }
+                        TextButton({m.resolve(q,answer)},enabled=!m.busy) { Text(ui("Mark as resolution")) }
                 }
             }
         }
@@ -179,7 +179,7 @@ internal fun communityEvents(events:List<TownEvent>,group:String,joined:Boolean)
                     if(parent!=null) {
                         Text("Replying to "+m.name(answers.find { it.id==parent }?.field("user_id").orEmpty()),Modifier.weight(1f))
                         IconButton({parent=null}) { Icon(Icons.Rounded.Close,"Cancel reply") }
-                    } else { Checkbox(formal,{formal=it}); Text("Post as answer") }
+                    } else { Checkbox(formal,{formal=it}); Text(ui("Post as answer")) }
                 }
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     OutlinedTextField(text,{if(it.length<=5000) text=it},Modifier.weight(1f).focusRequester(focus),

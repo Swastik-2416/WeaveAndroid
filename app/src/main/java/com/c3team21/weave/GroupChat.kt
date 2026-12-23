@@ -115,7 +115,7 @@ internal fun chatMessage(chat:JSONObject,user:String,text:String):JSONObject {
                 colors=TextFieldDefaults.colors(focusedIndicatorColor=androidx.compose.ui.graphics.Color.Transparent,
                     unfocusedIndicatorColor=androidx.compose.ui.graphics.Color.Transparent,
                     focusedContainerColor=colors.surfaceVariant,unfocusedContainerColor=colors.surfaceVariant),
-                placeholder={Text("Message")},maxLines=5,readOnly=m.busy)
+                placeholder={Text(ui("Message"))},maxLines=5,readOnly=m.busy)
             FilledIconButton({m.sendChat(chat,draft,photo,type) {draft="";clearAttachment();revision++}},
                 enabled=!recording && !m.busy && (draft.isNotBlank() || photo!=null)) {Icon(Icons.AutoMirrored.Rounded.Send,"Send")}
         }
@@ -168,17 +168,17 @@ internal fun sameRun(row:JSONObject,other:JSONObject?,zone:ZoneId=ZoneId.systemD
             })
             if(mine) DropdownMenuItem(text={Text("Delete message")},onClick={menu=false;confirm=true})
             else {
-                DropdownMenuItem(text={Text("Report message")},onClick={menu=false;m.report("message",row.id,"other")})
+                DropdownMenuItem(text={Text(ui("Report message"))},onClick={menu=false;m.report("message",row.id,"other")})
                 DropdownMenuItem(text={Text("Block sender")},onClick={menu=false;confirm=true})
             }
         }
     }
     if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text(if(mine) "Delete this message?" else "Block this sender?")},
-        dismissButton={TextButton({confirm=false}) {Text("Cancel")}},confirmButton={TextButton({
+        dismissButton={TextButton({confirm=false}) {Text(ui("Cancel"))}},confirmButton={TextButton({
             confirm=false
             if(mine) m.change("messages",mapOf("id" to row.id,"sender_id" to m.user),true,refresh)
             else m.change("blocked_users",mapOf("blocker_id" to m.user,"blocked_id" to row.field("sender_id")))
-        },enabled=!m.busy) {Text("Confirm")}})
+        },enabled=!m.busy) {Text(ui("Confirm"))}})
 }
 
 

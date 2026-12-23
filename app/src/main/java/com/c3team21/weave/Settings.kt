@@ -45,16 +45,16 @@ private val libraries=mapOf(
     "osmdroid" to "https://github.com/osmdroid/osmdroid/blob/master/LICENSE"
 )
 
-internal val settingPages=setOf("Cultural preferences","Region","About Weave","Open source licenses","Help & support","Privacy & policies","Settings","Username","Change password","Delete account","Edit profile","My communities","Past events","Blocked users")
+internal val settingPages=setOf("Language","Cultural preferences","Region","About Weave","Open source licenses","Help & support","Privacy & policies","Settings","Username","Change password","Delete account","Edit profile","My communities","Past events","Blocked users")
 
 @Composable private fun Setting(icon:ImageVector,label:String,action:()->Unit) {
-    ListItem(headlineContent={Text(label)},leadingContent={Icon(icon,null,tint=colors.onSurfaceVariant)},
+    ListItem(headlineContent={Text(ui(label))},leadingContent={Icon(icon,null,tint=colors.onSurfaceVariant)},
         trailingContent={Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight,null)},
         modifier=Modifier.clickable(onClick=action))
 }
 
 @Composable private fun Section(title:String,content:@Composable ColumnScope.()->Unit) {
-    Text(title,Modifier.padding(start=12.dp,bottom=8.dp),style=MaterialTheme.typography.titleSmall,color=colors.primary)
+    Text(ui(title),Modifier.padding(start=12.dp,bottom=8.dp),style=MaterialTheme.typography.titleSmall,color=colors.primary)
     Surface(shape=MaterialTheme.shapes.large) { Column(content=content) }
 }
 
@@ -82,6 +82,7 @@ internal val settingPages=setOf("Cultural preferences","Region","About Weave","O
                         launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),null))
                     }
                     Setting(Icons.Rounded.Palette,"Cultural preferences") { nav.open("Cultural preferences") }
+                    Setting(Icons.Rounded.Translate,"Language") { nav.open("Language") }
                     Setting(Icons.Rounded.Key,"Change password") { nav.open("Change password") }
                     Setting(Icons.Rounded.Block,"Blocked users") { nav.open("Blocked users") }
                 } }
@@ -96,11 +97,12 @@ internal val settingPages=setOf("Cultural preferences","Region","About Weave","O
                     Setting(Icons.Rounded.Info,"About Weave") { nav.open("About Weave") }
                 } }
                 item {
-                    OutlinedButton({confirm="logout"},Modifier.fillMaxWidth(),enabled=!m.busy) { Text("Sign out",color=colors.error) }
-                    TextButton({nav.open("Delete account")},Modifier.fillMaxWidth()) {Text("Delete account",color=colors.error)}
+                    OutlinedButton({confirm="logout"},Modifier.fillMaxWidth(),enabled=!m.busy) { Text(ui("Sign out"),color=colors.error) }
+                    TextButton({nav.open("Delete account")},Modifier.fillMaxWidth()) {Text(ui("Delete account"),color=colors.error)}
                     Text("Weave "+BuildConfig.VERSION_NAME,Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
                 }
             }
+            "Language" -> item { LanguageOptions(m) }
             "Cultural preferences" -> {
                 val prefs=context.getSharedPreferences("library",0)
                 val key="culture:${m.user}"
@@ -112,7 +114,7 @@ internal val settingPages=setOf("Cultural preferences","Region","About Weave","O
                                 FilterChip(name in interests,{
                                     interests=if(name in interests) interests-name else interests+name
                                     prefs.edit().putStringSet(key,interests).apply()
-                                },label={Text(name)})
+                                },label={Text(ui(name))})
                             }
                         }
                     }
@@ -125,7 +127,7 @@ internal val settingPages=setOf("Cultural preferences","Region","About Weave","O
             }
             "Region" -> {
                 val region=regions.first { it.title==page.branch }
-                item { Text(region.description,style=MaterialTheme.typography.bodyLarge) }
+                item { Text(ui(region.description),style=MaterialTheme.typography.bodyLarge) }
                 item { Section("Notable art forms") {
                     region.arts.forEach { ListItem(headlineContent={Text(it)}) }
                 } }
@@ -134,7 +136,7 @@ internal val settingPages=setOf("Cultural preferences","Region","About Weave","O
                 item { Section("Frequently asked questions") {
                     questions.forEach { (question,answer) ->
                         var open by rememberSaveable { mutableStateOf(false) }
-                        ListItem(headlineContent={Text(question)},supportingContent=if(open) {{Text(answer)}} else null,
+                        ListItem(headlineContent={Text(ui(question))},supportingContent=if(open) {{Text(answer)}} else null,
                             trailingContent={Icon(if(open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,null)},
                             modifier=Modifier.clickable {open=!open})
                     }
@@ -160,11 +162,11 @@ internal val settingPages=setOf("Cultural preferences","Region","About Weave","O
                 item { Column(Modifier.fillMaxWidth(),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
                     androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.weave),null,Modifier.size(100.dp))
                     Text("Weave",style=MaterialTheme.typography.headlineMedium)
-                    Text("Celebrating Indian Culture",color=colors.onSurfaceVariant)
+                    Text(ui("Celebrating Indian Culture"),color=colors.onSurfaceVariant)
                 } }
                 item { Section("App details") {
-                    ListItem(headlineContent={Text("Version")},trailingContent={Text(BuildConfig.VERSION_NAME)})
-                    ListItem(headlineContent={Text("Build")},trailingContent={Text(BuildConfig.VERSION_CODE.toString())})
+                    ListItem(headlineContent={Text(ui("Version"))},trailingContent={Text(BuildConfig.VERSION_NAME)})
+                    ListItem(headlineContent={Text(ui("Build"))},trailingContent={Text(BuildConfig.VERSION_CODE.toString())})
                     ListItem(headlineContent={Text("Development & design")},trailingContent={Text("Team 21")})
                     Setting(Icons.Rounded.Code,"Open source licenses") { nav.open("Open source licenses") }
                 } }
@@ -177,14 +179,14 @@ internal val settingPages=setOf("Cultural preferences","Region","About Weave","O
             "My communities" -> {
                 item { Sections(listOf("Created","Joined"),tab) {tab=it} }
                 val groups=m["Community"].filter { if(tab==0) it.field("created_by")==m.user else m.joined(it) }
-                if(groups.isEmpty()) item { Text(if(tab==0) "Communities you create will appear here." else "You haven’t joined any communities yet.") }
+                if(groups.isEmpty()) item { Text(ui(if(tab==0) "Communities you create will appear here." else "You haven’t joined any communities yet.")) }
                 items(groups,key={it.id}) { CommunityCard(it,m,m.joined(it)) }
             }
             "Past events" -> {
                 item { Sections(listOf("Joined","Created"),tab) { tab=it } }
                 val joined=m["event_participations"].map { it.field("event_id") }.toSet()
                 val events=pastEvents(m.town.events,m.user,joined,tab==1,Instant.now())
-                if(events.isEmpty()) item { Text(if(tab==0) "No past events joined." else "No past events created.") }
+                if(events.isEmpty()) item { Text(ui(if(tab==0) "No past events joined." else "No past events created.")) }
                 items(events,key={it.id}) { Event(it.row,m) }
             }
             "Blocked users" -> {
@@ -193,19 +195,19 @@ internal val settingPages=setOf("Cultural preferences","Region","About Weave","O
                     val person=m["blockedProfiles"].find { it.id==id }
                     ListItem(headlineContent={Text(person?.field("name").orEmpty().ifBlank { "Blocked member" })},
                         supportingContent={Text(person?.field("username")?.takeIf(String::isNotBlank) ?: id.take(8))},
-                        trailingContent={TextButton({confirm=id},enabled=!m.busy) { Text("Unblock") }})
+                        trailingContent={TextButton({confirm=id},enabled=!m.busy) { Text(ui("Unblock")) }})
                 }
             }
         }
     }
     if(confirm.isNotEmpty()) {
         val logout=confirm=="logout"
-        AlertDialog(onDismissRequest={confirm=""},title={Text(if(logout) "Sign out of Weave?" else "Unblock this member?")},
-            text={Text(if(logout) "Your drafts will stay on this device." else "You’ll see their content again.")},
+        AlertDialog(onDismissRequest={confirm=""},title={Text(ui(if(logout) "Sign out of Weave?" else "Unblock this member?"))},
+            text={Text(ui(if(logout) "Your drafts will stay on this device." else "You’ll see their content again."))},
             confirmButton={TextButton({
                 if(logout) m.logout() else m.change("blocked_users",mapOf("blocker_id" to m.user,"blocked_id" to confirm),true)
                 confirm=""
-            },enabled=!m.busy) { Text(if(logout) "Sign out" else "Unblock") }},
-            dismissButton={TextButton({confirm=""}) { Text("Cancel") }})
+            },enabled=!m.busy) { Text(ui(if(logout) "Sign out" else "Unblock")) }},
+            dismissButton={TextButton({confirm=""}) { Text(ui("Cancel")) }})
     }
 }

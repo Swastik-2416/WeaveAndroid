@@ -32,11 +32,11 @@ import org.json.JSONObject
             BadgedBox(badge={if(m.townFilter!=TownFilter()) Badge()}) { Icon(Icons.Rounded.MoreHoriz,"InTown options") }
         }
         DropdownMenu(menu,{menu=false},containerColor=colors.surface) {
-            DropdownMenuItem(text={Text("Create Event")},leadingIcon={Icon(Icons.Rounded.Add,null)},onClick={
+            DropdownMenuItem(text={Text(ui("Create Event"))},leadingIcon={Icon(Icons.Rounded.Add,null)},onClick={
                 menu=false
                 m.account("create an event") { m.navigator.open("Create Event") }
             })
-            DropdownMenuItem(text={Text("Filters")},leadingIcon={Icon(Icons.Rounded.Tune,null)},onClick={
+            DropdownMenuItem(text={Text(ui("Filters"))},leadingIcon={Icon(Icons.Rounded.Tune,null)},onClick={
                 menu=false
                 m.navigator.open("Filters")
             })
@@ -144,7 +144,7 @@ import org.json.JSONObject
             }
         }
         Row(Modifier.padding(vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            OutlinedButton({draft=TownFilter();issue=""},Modifier.weight(1f)) {Text("Reset")}
+            OutlinedButton({draft=TownFilter();issue=""},Modifier.weight(1f)) {Text(ui("Reset"))}
             Button({
                 val selected=draft
                 scope.launch {
@@ -179,20 +179,20 @@ import org.json.JSONObject
     val owner=m.user.isNotBlank() && e.row.field("created_by")==m.user
     var menu by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
-    if(deleting) AlertDialog(onDismissRequest={deleting=false},title={Text("Delete event?")},
+    if(deleting) AlertDialog(onDismissRequest={deleting=false},title={Text(ui("Delete event?"))},
         text={Text("This will permanently delete “${e.title}”.")},
-        dismissButton={TextButton({deleting=false}) {Text("Cancel")}},
+        dismissButton={TextButton({deleting=false}) {Text(ui("Cancel"))}},
         confirmButton={TextButton({
             deleting=false
             m.change("events",mapOf("id" to e.id,"created_by" to m.user),true)
-        },enabled=!m.busy) {Text("Delete",color=colors.error)}})
+        },enabled=!m.busy) {Text(ui("Delete"),color=colors.error)}})
     Surface(shape=rounded,border=BorderStroke(1.dp,colors.surfaceVariant)) {
         Column(Modifier.combinedClickable(onClick={m.navigator.open("Event",e.row)},
             onLongClick=if(owner) ({menu=true}) else null)) {
             Box {
                 EventPhoto(e,Modifier.fillMaxWidth().height(180.dp))
                 DropdownMenu(menu,{menu=false},containerColor=colors.surface) {
-                    DropdownMenuItem(text={Text("Edit Event")},onClick={menu=false;m.navigator.open("Edit Event",e.row)})
+                    DropdownMenuItem(text={Text(ui("Edit Event"))},onClick={menu=false;m.navigator.open("Edit Event",e.row)})
                     DropdownMenuItem(text={Text("Delete Event",color=colors.error)},onClick={menu=false;deleting=true})
                 }
             }

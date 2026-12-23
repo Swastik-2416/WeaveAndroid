@@ -118,7 +118,7 @@ data class EventDraft(val id:String,val name:String,val description:String,val c
                     .padding(horizontal=14.dp,vertical=8.dp),color=Color.White)
             }
             OutlinedTextField(name,{if(it.codePointCount(0,it.length)<=100){name=it;changed=true}},Modifier.fillMaxWidth(),
-                singleLine=true,label={Text("Event name")})
+                singleLine=true,label={Text(ui("Event name"))})
             if(group!=null && !editing) {
                 Heading("Visibility")
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -168,13 +168,13 @@ data class EventDraft(val id:String,val name:String,val description:String,val c
                 DurationStepper("Minutes",minutes,59) {minutes=it;changed=true}
             }
             OutlinedTextField(address,{address=it;lat=null;lon=null;changed=true},Modifier.fillMaxWidth(),
-                label={Text("Location")},trailingIcon={
+                label={Text(ui("Location"))},trailingIcon={
                     IconButton({dialog="map"}) { Icon(Icons.Rounded.LocationOn,"Pick location on map",
                         tint=if(point==null) colors.onSurfaceVariant else colors.primary) }
                 })
             if(point!=null) Text("Pin: %.4f, %.4f".format(point.lat,point.lon),style=MaterialTheme.typography.bodySmall)
             OutlinedTextField(description,{if(it.codePointCount(0,it.length)<=2000){description=it;changed=true}},
-                Modifier.fillMaxWidth(),minLines=4,label={Text("Description")})
+                Modifier.fillMaxWidth(),minLines=4,label={Text(ui("Description"))})
         }
         draft.limitError(editing)?.let { Text(it,Modifier.padding(horizontal=16.dp),color=colors.error) }
         Button({
@@ -184,9 +184,9 @@ data class EventDraft(val id:String,val name:String,val description:String,val c
         }
     }
     when(dialog) {
-        "discard" -> AlertDialog(onDismissRequest={dialog=""},title={Text("Discard changes?")},
-            dismissButton={TextButton({dialog=""}) {Text("Keep editing")}},
-            confirmButton={TextButton({m.navigator.back()}) {Text("Discard")}})
+        "discard" -> AlertDialog(onDismissRequest={dialog=""},title={Text(ui("Discard changes?"))},
+            dismissButton={TextButton({dialog=""}) {Text(ui("Keep editing"))}},
+            confirmButton={TextButton({m.navigator.back()}) {Text(ui("Discard"))}})
         "map" -> VenuePicker(point,address,{dialog=""}) { p,label ->
             lat=p.lat;lon=p.lon;address=label;changed=true;dialog=""
         }
@@ -198,7 +198,7 @@ data class EventDraft(val id:String,val name:String,val description:String,val c
                         Text(candidate.title+" · "+candidate.start?.formatTime("d MMM yyyy").orEmpty())
                     }
                 }
-            }},dismissButton={TextButton({dialog=""}) {Text("Back")}},
+            }},dismissButton={TextButton({dialog=""}) {Text(ui("Back"))}},
             confirmButton={TextButton({save()}) {Text("Create anyway")}})
     }
 }

@@ -42,8 +42,8 @@ internal fun draftTargets(groups:List<JSONObject>,events:List<TownEvent>,keys:Se
     Box {
         IconButton({menu=true}) { Icon(Icons.Rounded.MoreHoriz,"More options") }
         DropdownMenu(menu,{menu=false}) {
-            DropdownMenuItem(text={Text("Block")},onClick={menu=false;m.account("block this account") {block=true}})
-            DropdownMenuItem(text={Text("Report")},onClick={menu=false;m.account("report this account") {report=true}})
+            DropdownMenuItem(text={Text(ui("Block"))},onClick={menu=false;m.account("block this account") {block=true}})
+            DropdownMenuItem(text={Text(ui("Report"))},onClick={menu=false;m.account("report this account") {report=true}})
         }
     }
     if(block) AlertDialog(onDismissRequest={block=false},title={Text("Block ${m.name(id)}?")},
@@ -51,8 +51,8 @@ internal fun draftTargets(groups:List<JSONObject>,events:List<TownEvent>,keys:Se
         confirmButton={TextButton({
             block=false
             m.change("blocked_users",mapOf("blocker_id" to m.user,"blocked_id" to id))
-        },enabled=!m.busy) { Text("Block",color=colors.error) }},
-        dismissButton={TextButton({block=false}) {Text("Cancel")}})
+        },enabled=!m.busy) { Text(ui("Block"),color=colors.error) }},
+        dismissButton={TextButton({block=false}) {Text(ui("Cancel"))}})
     if(report) ReportDialog("user",id,m) { report=false }
 }
 
@@ -75,7 +75,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
     val following=m.has("following","following_id",id)
     OutlinedButton({m.account("follow this member") {
         m.change("Follow",mapOf("follower_id" to m.user,"following_id" to id),following)
-    }},enabled=!m.busy) { Text(if(following) "Unfollow" else "Follow") }
+    }},enabled=!m.busy) { Text(ui(if(following) "Unfollow" else "Follow")) }
 }
 
 @Composable fun Profile(page:Page,m:WeaveModel,modifier:Modifier) {
@@ -113,7 +113,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
         if(blocked) {
             item {
                 Text("You blocked this account.")
-                TextButton({m.change("blocked_users",mapOf("blocker_id" to m.user,"blocked_id" to id),true)},enabled=!m.busy) { Text("Unblock") }
+                TextButton({m.change("blocked_users",mapOf("blocker_id" to m.user,"blocked_id" to id),true)},enabled=!m.busy) { Text(ui("Unblock")) }
             }
             return@LazyColumn
         }
@@ -124,11 +124,11 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
                 Text(m.name(id),style=MaterialTheme.typography.headlineSmall)
                 person?.field("username")?.takeIf { it.isNotBlank() }?.let { Text("@"+it.removePrefix("@"),color=colors.onSurfaceVariant) }
                 person?.field("bio")?.takeIf { it.isNotBlank() }?.let { Text(it,style=MaterialTheme.typography.bodyMedium) }
-                if(mine) OutlinedButton({nav.open("Edit profile")}) { Text("Edit profile") }
+                if(mine) OutlinedButton({nav.open("Edit profile")}) { Text(ui("Edit profile")) }
                 else Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                     MemberMenu(id,m)
                     FollowButton(id,m)
-                    Button({m.account("message this member") { m.contactHost(id) }},enabled=!m.busy) { Text("Message") }
+                    Button({m.account("message this member") { m.contactHost(id) }},enabled=!m.busy) { Text(ui("Message")) }
                 }
                 if(info!=null) Row(Modifier.fillMaxWidth()) {
                     listOf("Followers" to info.followers.size,"Following" to info.following.size,"Posts" to info.posts.size)
@@ -137,7 +137,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
                                 if(label=="Posts") selected=0 else if(person!=null) nav.open(label,person)
                             }.padding(vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                                 Text(count.toString(),style=MaterialTheme.typography.titleLarge)
-                                Text(label,style=MaterialTheme.typography.labelLarge,color=colors.onSurfaceVariant)
+                                Text(ui(label),style=MaterialTheme.typography.labelLarge,color=colors.onSurfaceVariant)
                             }
                         }
                 }
@@ -151,7 +151,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
         if(connections) {
             if(!suggested) item { Sections(listOf("Followers","Following"),selected) { selected=it } }
             item { OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),singleLine=true,
-                leadingIcon={Icon(Icons.Rounded.Search,null)},label={Text("Search by name or username")}) }
+                leadingIcon={Icon(Icons.Rounded.Search,null)},label={Text(ui("Search by name or username"))}) }
             val ids=if(suggested) suggestions else if(selected==0) info.followers else info.following
             val query=search.trim().removePrefix("@")
             val people=m["people"].associateBy { it.id }
@@ -159,7 +159,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
                 val who=people[other]
                 who!=null && (who.field("name").contains(query,true) || who.field("username").contains(query,true))
             }
-            if(mine && !suggested) item { TextButton({nav.open("People you may know",person)}) { Text("People you may know") } }
+            if(mine && !suggested) item { TextButton({nav.open("People you may know",person)}) { Text(ui("People you may know")) } }
             if(matches.isEmpty() && !failed && !loading) item {
                 Text(when {
                     search.isNotBlank() -> "No matches"
@@ -188,13 +188,13 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
             }
         } else {
             val saved=mine && selected==1
-            if(saved) item { OutlinedButton({nav.open("Saved stories")},Modifier.fillMaxWidth()) { Text("Saved stories") } }
+            if(saved) item { OutlinedButton({nav.open("Saved stories")},Modifier.fillMaxWidth()) { Text(ui("Saved stories")) } }
             val posts=if(saved) savedPosts else info.posts
             if(posts.isEmpty() && !loading && !failed) item {
                 Column(Modifier.fillMaxWidth().padding(vertical=24.dp),horizontalAlignment=Alignment.CenterHorizontally,
                     verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Text(if(saved) "No bookmarked posts yet." else "No posts yet.",color=colors.onSurfaceVariant)
-                    if(mine && !saved) Button({nav.open("New post")}) { Text("Create your first post") }
+                    Text(ui(if(saved) "No bookmarked posts yet." else "No posts yet."),color=colors.onSurfaceVariant)
+                    if(mine && !saved) Button({nav.open("New post")}) { Text(ui("Create your first post")) }
                 }
             }
             items(posts,key={it.id}) { BuzzCard(it,m) }

@@ -1,0 +1,194 @@
+<resources>
+    <string name="ui_a_cradle_of_literature_cinema_and_spiritual_thought_bengal_gav" formatted="false">సాహిత్యం, సినిమా మరియు ఆధ్యాత్మిక చింతనకు ఊయల. ఠాగూర్ కవిత్వం మరియు దుర్గా పూజ బెంగాల్ నుండి వచ్చాయి.</string>
+    <string name="ui_about" formatted="false">గురించి</string>
+    <string name="ui_about_weave" formatted="false">గురించి</string>
+    <string name="ui_account_profile" formatted="false">ఖాతా &amp; ప్రొఫైల్</string>
+    <string name="ui_activity_history" formatted="false">కార్యకలాపం &amp; చరిత్ర</string>
+    <string name="ui_add" formatted="false">జోడించు</string>
+    <string name="ui_add_a_detail_optional" formatted="false">వివరాన్ని జోడించండి (ఐచ్ఛికం)</string>
+    <string name="ui_add_cover_photo" formatted="false">కవర్ ఫోటో జోడించు</string>
+    <string name="ui_add_custom" formatted="false">జోడించు</string>
+    <string name="ui_add_or_edit" formatted="false">సవరించు</string>
+    <string name="ui_additional_details" formatted="false">అదనపు వివరాలు</string>
+    <string name="ui_all_collections" formatted="false">అన్ని సేకరణలు</string>
+    <string name="ui_app_details" formatted="false">యాప్ వివరాలు</string>
+    <string name="ui_assamese" formatted="false">అస్సామీ</string>
+    <string name="ui_at_least_8_characters" formatted="false">కనీసం 8 అక్షరాలు</string>
+    <string name="ui_back" formatted="false">వెనుకకు</string>
+    <string name="ui_be_the_first_to_start_one_it_lasts_up_to_48h" formatted="false">ఒకటి ప్రారంభించిన మొదటి వ్యక్తి మీరే అవ్వండి — ఇది 48 గంటల వరకు ఉంటుంది.</string>
+    <string name="ui_bengali" formatted="false">బెంగాలీ</string>
+    <string name="ui_bio" formatted="false">బయో</string>
+    <string name="ui_block" formatted="false">బ్లాక్ చేయి</string>
+    <string name="ui_blocked_users" formatted="false">బ్లాక్ చేసిన వినియోగదారులు</string>
+    <string name="ui_bookmark" formatted="false">బుక్‌మార్క్</string>
+    <string name="ui_build" formatted="false">బిల్డ్</string>
+    <string name="ui_buzz" formatted="false">బజ్</string>
+    <string name="ui_cancel" formatted="false">రద్దు చేయి</string>
+    <string name="ui_category" formatted="false">వర్గం</string>
+    <string name="ui_celebrating_indian_culture" formatted="false">భారతీయ సంస్కృతిని జరుపుకుంటున్నాం</string>
+    <string name="ui_change_password" formatted="false">పాస్‌వర్డ్ మార్చు</string>
+    <string name="ui_change_photo" formatted="false">ప్రొఫైల్ ఫోటోను మార్చండి</string>
+    <string name="ui_chats" formatted="false">చాట్‌లు</string>
+    <string name="ui_close" formatted="false">మూసివేయి</string>
+    <string name="ui_community" formatted="false">కమ్యూనిటీ</string>
+    <string name="ui_community_guidelines" formatted="false">కమ్యూనిటీ మార్గదర్శకాలు</string>
+    <string name="ui_community_name" formatted="false">కమ్యూనిటీ పేరు</string>
+    <string name="ui_confirm" formatted="false">నిర్ధారించు</string>
+    <string name="ui_confirm_new_password" formatted="false">కొత్త పాస్‌వర్డ్‌ను నిర్ధారించండి</string>
+    <string name="ui_contact_us" formatted="false">మమ్మల్ని సంప్రదించండి</string>
+    <string name="ui_continue" formatted="false">కొనసాగించు</string>
+    <string name="ui_create_event" formatted="false">ఈవెంట్‌ను సృష్టించు</string>
+    <string name="ui_create_community" formatted="false">కమ్యూనిటీని సృష్టించండి</string>
+    <string name="ui_create_post" formatted="false">పోస్ట్‌ను సృష్టించు</string>
+    <string name="ui_created" formatted="false">సృష్టించినవి</string>
+    <string name="ui_cultural_preferences" formatted="false">సాంస్కృతిక ప్రాధాన్యతలు</string>
+    <string name="ui_current_city" formatted="false">ప్రస్తుత నగరం</string>
+    <string name="ui_current_password" formatted="false">ప్రస్తుత పాస్‌వర్డ్</string>
+    <string name="ui_delete" formatted="false">తొలగించు</string>
+    <string name="ui_delete_account" formatted="false">ఖాతాను తొలగించు</string>
+    <string name="ui_delete_community" formatted="false">కమ్యూనిటీని తొలగించు</string>
+    <string name="ui_delete_event" formatted="false">ఈవెంట్‌ను తొలగించాలా?</string>
+    <string name="ui_delete_group_chat" formatted="false">గ్రూప్ చాట్‌ను తొలగించండి</string>
+    <string name="ui_description" formatted="false">వివరణ</string>
+    <string name="ui_details" formatted="false">వివరాలు</string>
+    <string name="ui_discard" formatted="false">విస్మరించు</string>
+    <string name="ui_discard_changes" formatted="false">మార్పులను విస్మరించాలా?</string>
+    <string name="ui_discard_profile_changes" formatted="false">మీకు సేవ్ చేయని మార్పులు ఉన్నాయి. మీరు వాటిని విస్మరించాలనుకుంటున్నారా?</string>
+    <string name="ui_done" formatted="false">పూర్తయింది</string>
+    <string name="ui_drafts" formatted="false">డ్రాఫ్ట్</string>
+    <string name="ui_east_india" formatted="false">తూర్పు భారతదేశం</string>
+    <string name="ui_edit_community" formatted="false">కమ్యూనిటీని సవరించు</string>
+    <string name="ui_edit_event" formatted="false">ఈవెంట్‌ను సవరించు</string>
+    <string name="ui_edit_profile" formatted="false">ప్రొఫైల్‌ను సవరించు</string>
+    <string name="ui_email" formatted="false">ఇమెయిల్</string>
+    <string name="ui_email_support" formatted="false">ఇమెయిల్ మద్దతు</string>
+    <string name="ui_event_name" formatted="false">ఈవెంట్ పేరు</string>
+    <string name="ui_filters" formatted="false">ఫిల్టర్‌లు</string>
+    <string name="ui_follow" formatted="false">ఫాలో అవ్వండి</string>
+    <string name="ui_followers" formatted="false">ఫాలోవర్‌లు</string>
+    <string name="ui_following" formatted="false">ఫాలోయింగ్</string>
+    <string name="ui_frequently_asked_questions" formatted="false">తరచుగా అడిగే ప్రశ్నలు</string>
+    <string name="ui_gujarati" formatted="false">గుజరాతీ</string>
+    <string name="ui_help_support" formatted="false">సహాయం &amp; మద్దతు</string>
+    <string name="ui_hide_password" formatted="false">పాస్‌వర్డ్ దాచండి</string>
+    <string name="ui_hindi" formatted="false">హిందీ</string>
+    <string name="ui_home" formatted="false">హోమ్</string>
+    <string name="ui_home_to_classical_hindustani_music_kathak_dance_mughal_archite" formatted="false">శాస్త్రీయ హిందుస్తానీ సంగీతం, కథక్ నృత్యం, మొఘల్ వాస్తుశిల్పం, హోలీ మరియు దీపావళి రంగుల నిలయం.</string>
+    <string name="ui_hometown" formatted="false">స్వస్థలం</string>
+    <string name="ui_host" formatted="false">హోస్ట్</string>
+    <string name="ui_how_do_i_change_my_language" formatted="false">నా భాషను ఎలా మార్చాలి?</string>
+    <string name="ui_how_do_i_connect_with_others" formatted="false">ఇతరులతో ఎలా కనెక్ట్ అవ్వాలి?</string>
+    <string name="ui_how_do_i_create_a_post" formatted="false">పోస్ట్‌ను ఎలా సృష్టించాలి?</string>
+    <string name="ui_how_do_i_delete_my_account" formatted="false">నా ఖాతాను ఎలా తొలగించాలి?</string>
+    <string name="ui_intown" formatted="false">ఇన్‌టౌన్</string>
+    <string name="ui_information_support" formatted="false">సమాచారం &amp; చట్టపరమైనవి</string>
+    <string name="ui_interests" formatted="false">ఆసక్తులు</string>
+    <string name="ui_join_group" formatted="false">గ్రూప్‌లో చేరండి</string>
+    <string name="ui_joined" formatted="false">చేరారు</string>
+    <string name="ui_kannada" formatted="false">కన్నడ</string>
+    <string name="ui_keep_browsing" formatted="false">చూడటం కొనసాగించండి</string>
+    <string name="ui_keep_editing" formatted="false">సవరించడం కొనసాగించు</string>
+    <string name="ui_known_for_its_colourful_folk_art_garba_and_dandiya_dances_and_" formatted="false">రంగురంగుల జానపద కళ, గర్బా మరియు దాండియా నృత్యాలు, సుసంపన్న ఎడారి సంస్కృతికి ప్రసిద్ధి.</string>
+    <string name="ui_language" formatted="false">భాష</string>
+    <string name="ui_launch_pod" formatted="false">Podని ప్రారంభించు</string>
+    <string name="ui_leave" formatted="false">వదిలివేయి</string>
+    <string name="ui_legal" formatted="false">చట్టపరమైనవి</string>
+    <string name="ui_liked_events" formatted="false">లైక్ చేసిన ఈవెంట్‌లు</string>
+    <string name="ui_location" formatted="false">లొకేషన్</string>
+    <string name="ui_manage_members" formatted="false">సభ్యులను నిర్వహించు</string>
+    <string name="ui_marathi" formatted="false">మరాఠీ</string>
+    <string name="ui_mark_as_resolution" formatted="false">పరిష్కారంగా గుర్తించు</string>
+    <string name="ui_message" formatted="false">మెసేజ్</string>
+    <string name="ui_messages" formatted="false">మెసేజ్‌లు</string>
+    <string name="ui_met" formatted="false">నెరవేరింది</string>
+    <string name="ui_more_options" formatted="false">మరిన్ని ఎంపికలు</string>
+    <string name="ui_name" formatted="false">పేరు</string>
+    <string name="ui_native_state" formatted="false">స్వరాష్ట్రం</string>
+    <string name="ui_new_community" formatted="false">కొత్త కమ్యూనిటీ</string>
+    <string name="ui_new_password" formatted="false">కొత్త పాస్‌వర్డ్</string>
+    <string name="ui_no_accounts_followed_yet" formatted="false">ఫాలోయింగ్ లేదు</string>
+    <string name="ui_no_answers_yet" formatted="false">ఇంకా సమాధానాలు లేవు</string>
+    <string name="ui_no_past_events_created" formatted="false">మీరు సృష్టించిన గత ఈవెంట్‌లు లేవు</string>
+    <string name="ui_no_past_events_joined" formatted="false">మీరు చేరిన గత ఈవెంట్‌లు లేవు</string>
+    <string name="ui_no_posts_yet" formatted="false">ఇంకా పోస్ట్‌లు లేవు</string>
+    <string name="ui_north_india" formatted="false">ఉత్తర భారతదేశం</string>
+    <string name="ui_not_now" formatted="false">ఇప్పుడు వద్దు</string>
+    <string name="ui_notable_art_forms" formatted="false">ప్రముఖ కళా రూపాలు</string>
+    <string name="ui_one_number" formatted="false">కనీసం ఒక సంఖ్య (0-9)</string>
+    <string name="ui_one_special_character" formatted="false">కనీసం ఒక ప్రత్యేక అక్షరం (!@#$)</string>
+    <string name="ui_one_uppercase_letter" formatted="false">కనీసం ఒక పెద్ద అక్షరం (A-Z)</string>
+    <string name="ui_open_source_licenses" formatted="false">ఓపెన్ సోర్స్ లైసెన్స్‌లు</string>
+    <string name="ui_pdf_document" formatted="false">PDF డాక్యుమెంట్</string>
+    <string name="ui_participants" formatted="false">పాల్గొనేవారు</string>
+    <string name="ui_password" formatted="false">పాస్‌వర్డ్</string>
+    <string name="ui_passwords_match" formatted="false">కొత్త పాస్‌వర్డ్‌లు సరిపోలాయి</string>
+    <string name="ui_past_events" formatted="false">గత ఈవెంట్‌లు</string>
+    <string name="ui_people_you_may_know" formatted="false">మీకు తెలిసి ఉండే వ్యక్తులు</string>
+    <string name="ui_permanently_delete_your_account" formatted="false">మీ ఖాతాను తొలగించాలా?</string>
+    <string name="ui_post" formatted="false">పోస్ట్ చేయి</string>
+    <string name="ui_post_as_answer" formatted="false">సమాధానంగా పోస్ట్ చేయి</string>
+    <string name="ui_posts" formatted="false">పోస్ట్‌లు</string>
+    <string name="ui_privacy_policies" formatted="false">గోప్యత &amp; విధానాలు</string>
+    <string name="ui_privacy_policy" formatted="false">గోప్యతా విధానం</string>
+    <string name="ui_profile" formatted="false">ప్రొఫైల్</string>
+    <string name="ui_query" formatted="false">ప్రశ్న</string>
+    <string name="ui_question" formatted="false">ప్రశ్న</string>
+    <string name="ui_read_more" formatted="false">మరింత చదవండి</string>
+    <string name="ui_remove" formatted="false">తీసివేయి</string>
+    <string name="ui_reply" formatted="false">రిప్లై</string>
+    <string name="ui_report" formatted="false">నివేదించు</string>
+    <string name="ui_report_event" formatted="false">ఈవెంట్‌ను నివేదించు</string>
+    <string name="ui_report_message" formatted="false">సందేశాన్ని నివేదించండి</string>
+    <string name="ui_reset" formatted="false">రీసెట్ చేయి</string>
+    <string name="ui_rich_in_carnatic_music_bharatanatyam_ancient_temple_architectu" formatted="false">కర్ణాటక సంగీతం, భరతనాట్యం, ప్రాచీన ఆలయ వాస్తుశిల్పం మరియు సాంప్రదాయ సాహిత్యంతో సుసంపన్నం.</string>
+    <string name="ui_save_changes" formatted="false">సేవ్ చేయి</string>
+    <string name="ui_save_username" formatted="false">సేవ్ చేయి</string>
+    <string name="ui_saved" formatted="false">బుక్‌మార్క్‌లు</string>
+    <string name="ui_search" formatted="false">శోధించు</string>
+    <string name="ui_search_by_name_or_username" formatted="false">శోధించు</string>
+    <string name="ui_see_group" formatted="false">గ్రూప్ చూడండి</string>
+    <string name="ui_select_your_preferred_language_for_the_app_interface" formatted="false">యాప్ ఇంటర్‌ఫేస్ కోసం మీకు ఇష్టమైన భాషను ఎంచుకోండి.</string>
+    <string name="ui_send_feedback" formatted="false">ఫీడ్‌బ్యాక్ పంపండి</string>
+    <string name="ui_settings" formatted="false">సెట్టింగ్‌లు</string>
+    <string name="ui_share" formatted="false">షేర్ చేయి</string>
+    <string name="ui_share_event" formatted="false">ఈవెంట్‌ను షేర్ చేయి</string>
+    <string name="ui_share_profile" formatted="false">ప్రొఫైల్‌ను షేర్ చేయి</string>
+    <string name="ui_show_password" formatted="false">పాస్‌వర్డ్ చూపించండి</string>
+    <string name="ui_sign_in" formatted="false">సైన్ ఇన్</string>
+    <string name="ui_sign_in_to_weave" formatted="false">సైన్ ఇన్</string>
+    <string name="ui_sign_out" formatted="false">లాగ్ అవుట్ చేయి</string>
+    <string name="ui_similar_events" formatted="false">ఇలాంటి ఈవెంట్‌లు</string>
+    <string name="ui_south_india" formatted="false">దక్షిణ భారతదేశం</string>
+    <string name="ui_spoken_languages" formatted="false">భాషలు</string>
+    <string name="ui_start_a_pod" formatted="false">ఒక Podని ప్రారంభించండి</string>
+    <string name="ui_story_of_the_day" formatted="false">నేటి కథ</string>
+    <string name="ui_submit_report" formatted="false">నివేదికను సమర్పించండి</string>
+    <string name="ui_tamil" formatted="false">తమిళం</string>
+    <string name="ui_telugu" formatted="false">తెలుగు</string>
+    <string name="ui_terms_of_service" formatted="false">సేవా నిబంధనలు</string>
+    <string name="ui_the_folk_library" formatted="false">జానపద లైబ్రరీ</string>
+    <string name="ui_the_plan" formatted="false">ప్రణాళిక</string>
+    <string name="ui_this_action_is_permanent" formatted="false">ఇది మీ Weave ఖాతాను మరియు మీరు సృష్టించిన ప్రతిదాన్నీ శాశ్వతంగా తొలగిస్తుంది. దీన్ని రద్దు చేయలేరు.</string>
+    <string name="ui_thread" formatted="false">థ్రెడ్</string>
+    <string name="ui_turn_the_page_to_begin" formatted="false">ప్రారంభించడానికి పేజీని తిప్పండి  ›</string>
+    <string name="ui_unblock" formatted="false">అన్‌బ్లాక్ చేయి</string>
+    <string name="ui_upcoming_events" formatted="false">రాబోయే ఈవెంట్‌లు</string>
+    <string name="ui_update_password" formatted="false">పాస్‌వర్డ్ అప్‌డేట్ చేయి</string>
+    <string name="ui_use_current_location" formatted="false">ప్రస్తుత లొకేషన్‌ను ఉపయోగించండి</string>
+    <string name="ui_username" formatted="false">వినియోగదారు పేరు</string>
+    <string name="ui_username_is_available" formatted="false">వినియోగదారు పేరు అందుబాటులో ఉంది</string>
+    <string name="ui_username_is_taken" formatted="false">ఈ వినియోగదారు పేరు అందుబాటులో లేదు. దయచేసి మరొకటి ప్రయత్నించండి.</string>
+    <string name="ui_verify_and_continue" formatted="false">కొనసాగించు</string>
+    <string name="ui_version" formatted="false">వెర్షన్</string>
+    <string name="ui_west_india" formatted="false">పశ్చిమ భారతదేశం</string>
+    <string name="ui_what_stays" formatted="false">మేము ఏమి ఉంచుకుంటాము</string>
+    <string name="ui_where_are_you_meeting" formatted="false">మీరు ఎక్కడ కలుస్తున్నారు?</string>
+    <string name="ui_whispers_of_a_culture_carried_across_generations" formatted="false">తరతరాలుగా మోసుకుపోయిన సంస్కృతి యొక్క గుసగుసలు.</string>
+    <string name="ui_you_can_change_your_username_twice_every_30_days" formatted="false">మీరు ప్రతి 30 రోజుల్లో మీ వినియోగదారు పేరును 2 సార్ల వరకు మార్చవచ్చు. జాగ్రత్తగా ఎంచుకోండి!</string>
+    <string name="ui_your_cultural_interests" formatted="false">మీ సాంస్కృతిక ఆసక్తులు</string>
+    <string name="ui_my_communities">నా సంఘాలు</string>
+    <string name="ui_saved_stories">సేవ్ చేసిన కథలు</string>
+    <string name="ui_unfollow">అనుసరించడం ఆపండి</string>
+    <string name="ui_create_your_first_post">మొదటి పోస్ట్ రాయండి</string>
+    <string name="ui_no_bookmarked_posts_yet">ఇంకా పోస్ట్‌లు సేవ్ చేయలేదు.</string>
+</resources>

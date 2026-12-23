@@ -78,7 +78,7 @@ internal fun attachChatMedia(message:JSONObject,type:String):String {
                     },modifier=Modifier.fillMaxWidth().height(if(audio) 110.dp else 340.dp),
                         onRelease={it.stopPlayback()},update={})
                     else AsyncImage(url,"Photo",Modifier.fillMaxWidth().heightIn(max=480.dp))
-                    TextButton({preview=null}) {Text("Close")}
+                    TextButton({preview=null}) {Text(ui("Close"))}
                 }
             }
         }
@@ -140,7 +140,7 @@ internal fun attachChatMedia(message:JSONObject,type:String):String {
         else IconButton({menu=true},enabled=enabled) {Icon(Icons.Rounded.AddCircleOutline,"Attach")}
         DropdownMenu(menu,{menu=false}) {
             DropdownMenuItem(text={Text("Photo or video")},onClick={menu=false;picker.launch(arrayOf("image/*","video/mp4","video/quicktime"))})
-            DropdownMenuItem(text={Text("PDF document")},onClick={menu=false;picker.launch(arrayOf("application/pdf"))})
+            DropdownMenuItem(text={Text(ui("PDF document"))},onClick={menu=false;picker.launch(arrayOf("application/pdf"))})
             DropdownMenuItem(text={Text("Record voice note")},onClick={menu=false;permission.launch(Manifest.permission.RECORD_AUDIO)})
         }
     }

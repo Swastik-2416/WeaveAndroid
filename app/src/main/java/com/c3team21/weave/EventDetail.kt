@@ -50,11 +50,11 @@ import org.json.JSONObject
                         Column(Modifier.align(Alignment.TopEnd).padding(10.dp)) {
                             FilledTonalIconButton({menu=true}) { Icon(Icons.Rounded.MoreHoriz,"Event options") }
                             DropdownMenu(menu,{menu=false},containerColor=colors.surface) {
-                                DropdownMenuItem(text={Text("Share event")},onClick={menu=false;m.account("share this event"){overlay="share"}})
+                                DropdownMenuItem(text={Text(ui("Share event"))},onClick={menu=false;m.account("share this event"){overlay="share"}})
                                 if(owner) {
                                     DropdownMenuItem(text={Text("Edit event")},onClick={menu=false;m.navigator.open("Edit Event",e.row)})
                                     DropdownMenuItem(text={Text("Delete event",color=colors.error)},onClick={menu=false;overlay="delete"})
-                                } else DropdownMenuItem(text={Text("Report event")},onClick={menu=false;m.account("report this event"){overlay="report"}})
+                                } else DropdownMenuItem(text={Text(ui("Report event"))},onClick={menu=false;m.account("report this event"){overlay="report"}})
                             }
                         }
                     }
@@ -143,7 +143,7 @@ import org.json.JSONObject
                 }
                 val similar=m.town.publicEvents.filter(e::related).sortedByDescending { m.town.score(it,m.townFilter.origin) }.take(6)
                 if(similar.isNotEmpty()) item {
-                    Text("Similar Events",Modifier.fillMaxWidth().background(colors.background).padding(horizontal=18.dp),fontWeight=FontWeight.Bold,fontSize=21.sp)
+                    Text(ui("Similar Events"),Modifier.fillMaxWidth().background(colors.background).padding(horizontal=18.dp),fontWeight=FontWeight.Bold,fontSize=21.sp)
                     LazyRow(Modifier.background(colors.background),contentPadding=PaddingValues(16.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                         items(similar,key={it.id}) { other ->
                             Surface(onClick={m.navigator.open("Event",other.row)},shape=rounded) {
@@ -173,13 +173,13 @@ import org.json.JSONObject
             AsyncImage(e.image,"Close photo",Modifier.fillMaxSize().background(Color.Black).clickable {overlay=""})
         }
         "delete" -> AlertDialog(onDismissRequest={overlay=""},title={Text("Delete this event?")},
-            dismissButton={TextButton({overlay=""}) { Text("Cancel") }},
+            dismissButton={TextButton({overlay=""}) { Text(ui("Cancel")) }},
             confirmButton={TextButton({
                 m.change("events",mapOf("id" to e.id,"created_by" to m.user),true) {
                     if(m.navigator.stack.last().row?.id==e.id) m.navigator.back()
                 }
                 overlay=""
-            }) {Text("Confirm")}})
+            }) {Text(ui("Confirm"))}})
         "share" -> {
             val groups=m["Community"].filter {m.joined(it) && (e.public || it.id==e.row.field("community_id"))}
                 .sortedByDescending { g -> g.strings("categories").any { Culture.parse(it)==e.category } }
@@ -188,7 +188,7 @@ import org.json.JSONObject
                 text={Column(Modifier.verticalScroll(rememberScrollState())) {
                     if(e.public) Action("Share to Buzz") {share(null)}
                     groups.forEach { group -> TextButton({share(group)}) {Text("Share with "+group.field("name"))} }
-                }},confirmButton={TextButton({overlay=""}) { Text("Not now") }})
+                }},confirmButton={TextButton({overlay=""}) { Text(ui("Not now")) }})
         }
         "report" -> EventReport(e,m) {overlay=""}
     }
@@ -199,14 +199,14 @@ import org.json.JSONObject
         "harassment" to "Harassment","safety_concern" to "Safety concern","other" to "Other")
     var reason by remember { mutableStateOf("") }
     var details by remember { mutableStateOf("") }
-    AlertDialog(onDismissRequest=dismiss,title={Text("Report event")},containerColor=colors.surface,
+    AlertDialog(onDismissRequest=dismiss,title={Text(ui("Report event"))},containerColor=colors.surface,
         text={Column(Modifier.verticalScroll(rememberScrollState())) {
             reasons.forEach { (key,label) -> Row(Modifier.fillMaxWidth().clickable { reason=key },verticalAlignment=Alignment.CenterVertically) {
                 RadioButton(reason==key,{reason=key});Text(label)
             } }
-            OutlinedTextField(details,{if(it.length<=1000) details=it},label={Text("Additional details")})
-        }},dismissButton={TextButton(dismiss){Text("Cancel")}},confirmButton={TextButton({
+            OutlinedTextField(details,{if(it.length<=1000) details=it},label={Text(ui("Additional details"))})
+        }},dismissButton={TextButton(dismiss){Text(ui("Cancel"))}},confirmButton={TextButton({
             m.change("event_reports",mapOf("event_id" to event.id,"reporter_id" to m.user,"reason" to reason,"details" to details))
             dismiss()
-        },enabled=reason.isNotEmpty() && !m.busy){Text("Submit report")}})
+        },enabled=reason.isNotEmpty() && !m.busy){Text(ui("Submit report"))}})
 }

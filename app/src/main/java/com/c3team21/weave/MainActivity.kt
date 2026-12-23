@@ -31,7 +31,10 @@ class MainActivity: ComponentActivity() {
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { Weave() }
+        setContent {
+            val model:WeaveModel=viewModel()
+            LanguageResources(model.language) { Weave(model) }
+        }
     }
 }
 
@@ -87,8 +90,8 @@ val colors @Composable get() = MaterialTheme.colorScheme
                 "create an event" -> "Create Event"
                 "create a community" -> "New Community"
                 else -> null
-            }; m.prompt=""; nav.open("Sign in")}) { Text("Sign in") }},
-            dismissButton={TextButton({m.prompt=""}) { Text("Keep browsing") }}
+            }; m.prompt=""; nav.open("Sign in")}) { Text(ui("Sign in")) }},
+            dismissButton={TextButton({m.prompt=""}) { Text(ui("Keep browsing")) }}
         )
         if(page.story!=null) {
             key(page.story.id) {Reader(page.story,m)}
@@ -101,10 +104,10 @@ val colors @Composable get() = MaterialTheme.colorScheme
                     if(!root) IconButton({backDispatcher?.onBackPressed()}) { Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Back") }
                     Text(when(title) {
                         "Collection" -> m.stories.firstOrNull { it.collection==page.branch }?.book ?: "Collection"
-                        "Region" -> page.branch.orEmpty()
-                        "Author" -> "Profile"
+                        "Region" -> ui(page.branch.orEmpty())
+                        "Author" -> ui("Profile")
                         "Group" -> page.row!!.field("name")
-                        else -> title
+                        else -> ui(title)
                     },Modifier.weight(1f).padding(start=6.dp).clickable(enabled=title=="Group") { nav.open("About",page.row) },
                         fontSize=if(root) 34.sp else 21.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis)
                     if(m.user.isNotEmpty() && (title=="Profile" || title=="Author" && page.row?.id==m.user)) {
@@ -294,16 +297,16 @@ val colors @Composable get() = MaterialTheme.colorScheme
     }
 }
 
-@Composable fun Heading(label:String) = Text(label,fontWeight=FontWeight.Bold,fontSize=22.sp)
+@Composable fun Heading(label:String) = Text(ui(label),fontWeight=FontWeight.Bold,fontSize=22.sp)
 @Composable fun Action(label:String, click:()->Unit) {
-    FilledTonalButton(click,Modifier.fillMaxWidth(),colors=ButtonDefaults.filledTonalButtonColors(containerColor=colors.surfaceVariant,contentColor=colors.primary)) { Text(label) }
+    FilledTonalButton(click,Modifier.fillMaxWidth(),colors=ButtonDefaults.filledTonalButtonColors(containerColor=colors.surfaceVariant,contentColor=colors.primary)) { Text(ui(label)) }
 }
 @Composable fun Hero(story:Story,featured:Boolean=true,click:()->Unit) {
     Box(Modifier.fillMaxWidth().height(260.dp).clip(rounded).background(Color(0xff2d1b69)).clickable(enabled=featured,onClick=click)) {
         if(story.image==null) Landscape(Modifier.matchParentSize()) else AsyncImage(story.image,null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent,Color.Black.copy(alpha=.82f)))))
         Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
-            if(featured) Text("Story of the Day",color=Color(0xffffda88),fontWeight=FontWeight.Bold,fontSize=14.sp)
+            if(featured) Text(ui("Story of the Day"),color=Color(0xffffda88),fontWeight=FontWeight.Bold,fontSize=14.sp)
             Text(story.title,fontSize=26.sp,fontWeight=FontWeight.Black,color=Color.White)
             Text(story.subtitle,color=Color.White,fontSize=15.sp,maxLines=2)
         }
@@ -320,8 +323,8 @@ val colors @Composable get() = MaterialTheme.colorScheme
         Column(Modifier.fillMaxWidth(.65f).padding(start=20.dp).align(Alignment.CenterStart),verticalArrangement=Arrangement.spacedBy(9.dp)) {
             val ink=if(dark) Color.White else Color(0xff452510)
             Text("●  THE LIVING ARCHIVE",color=ink,fontSize=11.sp,letterSpacing=1.sp,fontWeight=FontWeight.Bold)
-            Text("The Folk Library",fontSize=28.sp,lineHeight=30.sp,fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold,color=ink)
-            Text("Whispers of a culture, carried across generations.",fontSize=14.sp,lineHeight=18.sp,color=ink)
+            Text(ui("The Folk Library"),fontSize=28.sp,lineHeight=30.sp,fontFamily=FontFamily.Serif,fontWeight=FontWeight.Bold,color=ink)
+            Text(ui("Whispers of a culture, carried across generations."),fontSize=14.sp,lineHeight=18.sp,color=ink)
             Icon(Icons.AutoMirrored.Rounded.ArrowForward,null,tint=ink)
         }
     }

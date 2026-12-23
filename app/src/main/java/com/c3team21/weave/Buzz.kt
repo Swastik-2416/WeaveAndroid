@@ -209,7 +209,7 @@ private fun String.source()=when {
     Box {
         IconButton({expanded=true}) { Icon(Icons.Rounded.MoreHoriz,"More options",tint=colors.onSurfaceVariant) }
         DropdownMenu(expanded,{expanded=false},containerColor=colors.surface) {
-            if(content.isNotBlank()) DropdownMenuItem(text={Text("Share")},onClick={
+            if(content.isNotBlank()) DropdownMenuItem(text={Text(ui("Share"))},onClick={
                 expanded=false
                 context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                     this.type="text/plain"
@@ -225,7 +225,7 @@ private fun String.source()=when {
     }
     if(deleting) AlertDialog(onDismissRequest={deleting=false},containerColor=colors.surface,
         title={Text("Delete this $type?")},text={Text("This cannot be undone.")},
-        dismissButton={TextButton({deleting=false}) {Text("Cancel")}},
+        dismissButton={TextButton({deleting=false}) {Text(ui("Cancel"))}},
         confirmButton={TextButton({
             deleting=false
             m.change(type+"s",mapOf("id" to row.id,"user_id" to m.user),true) {
@@ -234,7 +234,7 @@ private fun String.source()=when {
                     m.discussions[id]=m.discussions[id].orEmpty().filterNot { it.id==row.id }
                 } else if(m.navigator.stack.last().row?.id==row.id) m.navigator.back()
             }
-        },enabled=!m.busy) {Text("Delete",color=colors.error)}})
+        },enabled=!m.busy) {Text(ui("Delete"),color=colors.error)}})
     if(reporting) ReportDialog(type,row.id,m) { reporting=false }
 }
 
@@ -247,5 +247,5 @@ private fun String.source()=when {
                     TextButton({dismiss();m.report(type,id,key)},enabled=!m.busy) { Text(label) }
                 }
             }
-        },confirmButton={TextButton({dismiss()}) {Text("Cancel")}})
+        },confirmButton={TextButton({dismiss()}) {Text(ui("Cancel"))}})
 }

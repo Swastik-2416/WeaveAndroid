@@ -1,0 +1,194 @@
+<resources>
+    <string name="ui_a_cradle_of_literature_cinema_and_spiritual_thought_bengal_gav" formatted="false">সাহিত্য, চলচ্চিত্ৰ আৰু আধ্যাত্মিক চিন্তাৰ দোলনা। বংগৰ পৰাই ৰবীন্দ্ৰনাথৰ কবিতা আৰু দুৰ্গা পূজাৰ উদ্ভৱ।</string>
+    <string name="ui_about" formatted="false">বিষয়ে</string>
+    <string name="ui_about_weave" formatted="false">বিষয়ে</string>
+    <string name="ui_account_profile" formatted="false">একাউণ্ট আৰু প্ৰফাইল</string>
+    <string name="ui_activity_history" formatted="false">কাৰ্যকলাপ আৰু ইতিহাস</string>
+    <string name="ui_add" formatted="false">যোগ কৰক</string>
+    <string name="ui_add_a_detail_optional" formatted="false">এটা সবিশেষ যোগ কৰক (ঐচ্ছিক)</string>
+    <string name="ui_add_cover_photo" formatted="false">কভাৰ ফটো যোগ কৰক</string>
+    <string name="ui_add_custom" formatted="false">যোগ কৰক</string>
+    <string name="ui_add_or_edit" formatted="false">সম্পাদনা কৰক</string>
+    <string name="ui_additional_details" formatted="false">অতিৰিক্ত সবিশেষ</string>
+    <string name="ui_all_collections" formatted="false">সকলো সংগ্ৰহ</string>
+    <string name="ui_app_details" formatted="false">এপৰ সবিশেষ</string>
+    <string name="ui_assamese" formatted="false">অসমীয়া</string>
+    <string name="ui_at_least_8_characters" formatted="false">অন্ততঃ ৮টা আখৰ</string>
+    <string name="ui_back" formatted="false">উভতি যাওক</string>
+    <string name="ui_be_the_first_to_start_one_it_lasts_up_to_48h" formatted="false">এটা আৰম্ভ কৰা প্ৰথমজন হওক — ই ৪৮ ঘণ্টালৈকে থাকে।</string>
+    <string name="ui_bengali" formatted="false">বাংলা</string>
+    <string name="ui_bio" formatted="false">বায়ো</string>
+    <string name="ui_block" formatted="false">অৱৰোধ কৰক</string>
+    <string name="ui_blocked_users" formatted="false">অৱৰোধ কৰা ব্যৱহাৰকাৰী</string>
+    <string name="ui_bookmark" formatted="false">বুকমাৰ্ক</string>
+    <string name="ui_build" formatted="false">বিল্ড</string>
+    <string name="ui_buzz" formatted="false">বাজ়</string>
+    <string name="ui_cancel" formatted="false">বাতিল কৰক</string>
+    <string name="ui_category" formatted="false">শ্ৰেণী</string>
+    <string name="ui_celebrating_indian_culture" formatted="false">ভাৰতীয় সংস্কৃতিৰ উদযাপন</string>
+    <string name="ui_change_password" formatted="false">পাছৱৰ্ড সলনি কৰক</string>
+    <string name="ui_change_photo" formatted="false">প্ৰফাইল ফটো সলনি কৰক</string>
+    <string name="ui_chats" formatted="false">চেট</string>
+    <string name="ui_close" formatted="false">বন্ধ কৰক</string>
+    <string name="ui_community" formatted="false">সম্প্ৰদায়</string>
+    <string name="ui_community_guidelines" formatted="false">সম্প্ৰদায় নিৰ্দেশনা</string>
+    <string name="ui_community_name" formatted="false">সম্প্ৰদায়ৰ নাম</string>
+    <string name="ui_confirm" formatted="false">নিশ্চিত কৰক</string>
+    <string name="ui_confirm_new_password" formatted="false">নতুন পাছৱৰ্ড নিশ্চিত কৰক</string>
+    <string name="ui_contact_us" formatted="false">আমাৰ সৈতে যোগাযোগ কৰক</string>
+    <string name="ui_continue" formatted="false">অব্যাহত ৰাখক</string>
+    <string name="ui_create_event" formatted="false">ইভেণ্ট সৃষ্টি কৰক</string>
+    <string name="ui_create_community" formatted="false">সম্প্ৰদায় সৃষ্টি কৰক</string>
+    <string name="ui_create_post" formatted="false">পোষ্ট সৃষ্টি কৰক</string>
+    <string name="ui_created" formatted="false">সৃষ্টি কৰা</string>
+    <string name="ui_cultural_preferences" formatted="false">সাংস্কৃতিক পছন্দ</string>
+    <string name="ui_current_city" formatted="false">বৰ্তমানৰ চহৰ</string>
+    <string name="ui_current_password" formatted="false">বৰ্তমানৰ পাছৱৰ্ড</string>
+    <string name="ui_delete" formatted="false">মচি পেলাওক</string>
+    <string name="ui_delete_account" formatted="false">একাউণ্ট মচি পেলাওক</string>
+    <string name="ui_delete_community" formatted="false">সম্প্ৰদায় মচি পেলাওক</string>
+    <string name="ui_delete_event" formatted="false">ইভেণ্ট মচি পেলাব নেকি?</string>
+    <string name="ui_delete_group_chat" formatted="false">গোট চেট মচক</string>
+    <string name="ui_description" formatted="false">বিৱৰণ</string>
+    <string name="ui_details" formatted="false">বিৱৰণ</string>
+    <string name="ui_discard" formatted="false">বাতিল কৰক</string>
+    <string name="ui_discard_changes" formatted="false">সলনিসমূহ বাতিল কৰিব নেকি?</string>
+    <string name="ui_discard_profile_changes" formatted="false">আপোনাৰ অসংৰক্ষিত সলনি আছে। আপুনি সঁচাকৈয়ে সেইবোৰ বাতিল কৰিব বিচাৰেনে?</string>
+    <string name="ui_done" formatted="false">সম্পূৰ্ণ</string>
+    <string name="ui_drafts" formatted="false">ড্ৰাফ্ট</string>
+    <string name="ui_east_india" formatted="false">পূৱ ভাৰত</string>
+    <string name="ui_edit_community" formatted="false">সম্প্ৰদায় সম্পাদনা কৰক</string>
+    <string name="ui_edit_event" formatted="false">ইভেণ্ট সম্পাদনা কৰক</string>
+    <string name="ui_edit_profile" formatted="false">প্ৰ\'ফাইল সম্পাদনা কৰক</string>
+    <string name="ui_email" formatted="false">ইমেইল</string>
+    <string name="ui_email_support" formatted="false">ইমেইল সহায়তা</string>
+    <string name="ui_event_name" formatted="false">ইভেণ্টৰ নাম</string>
+    <string name="ui_filters" formatted="false">ফিল্টাৰসমূহ</string>
+    <string name="ui_follow" formatted="false">ফলো কৰক</string>
+    <string name="ui_followers" formatted="false">ফলোৱাৰ</string>
+    <string name="ui_following" formatted="false">ফলোৱিং</string>
+    <string name="ui_frequently_asked_questions" formatted="false">সঘনাই সোধা প্ৰশ্ন</string>
+    <string name="ui_gujarati" formatted="false">গুজৰাটী</string>
+    <string name="ui_help_support" formatted="false">সহায় আৰু সমৰ্থন</string>
+    <string name="ui_hide_password" formatted="false">পাছৱৰ্ড লুকুৱাওক</string>
+    <string name="ui_hindi" formatted="false">হিন্দী</string>
+    <string name="ui_home" formatted="false">গৃহ</string>
+    <string name="ui_home_to_classical_hindustani_music_kathak_dance_mughal_archite" formatted="false">শাস্ত্ৰীয় হিন্দুস্তানী সংগীত, কথক নৃত্য, মোগল স্থাপত্য আৰু হোলী-দীপাৱলীৰ উজ্জ্বল ৰঙৰ ঘৰ।</string>
+    <string name="ui_hometown" formatted="false">নিজৰ চহৰ</string>
+    <string name="ui_host" formatted="false">গৃহকৰ্তা</string>
+    <string name="ui_how_do_i_change_my_language" formatted="false">মই কেনেকৈ মোৰ ভাষা সলনি কৰিম?</string>
+    <string name="ui_how_do_i_connect_with_others" formatted="false">মই কেনেকৈ আনৰ সৈতে সংযোগ কৰিম?</string>
+    <string name="ui_how_do_i_create_a_post" formatted="false">মই কেনেকৈ পোষ্ট এটা সৃষ্টি কৰিম?</string>
+    <string name="ui_how_do_i_delete_my_account" formatted="false">মই কেনেকৈ মোৰ একাউণ্ট মচি পেলাম?</string>
+    <string name="ui_intown" formatted="false">ইনটাউন</string>
+    <string name="ui_information_support" formatted="false">তথ্য আৰু আইনী</string>
+    <string name="ui_interests" formatted="false">আগ্ৰহসমূহ</string>
+    <string name="ui_join_group" formatted="false">গোটত যোগ দিয়ক</string>
+    <string name="ui_joined" formatted="false">যোগদান কৰা হ\'ল</string>
+    <string name="ui_kannada" formatted="false">কানাড়া</string>
+    <string name="ui_keep_browsing" formatted="false">চাই থাকক</string>
+    <string name="ui_keep_editing" formatted="false">সম্পাদনা অব্যাহত ৰাখক</string>
+    <string name="ui_known_for_its_colourful_folk_art_garba_and_dandiya_dances_and_" formatted="false">ৰঙীন লোককলা, গৰবা আৰু ডাণ্ডিয়া নৃত্য আৰু সমৃদ্ধ মৰুভূমিৰ সংস্কৃতিৰ বাবে প্ৰসিদ্ধ।</string>
+    <string name="ui_language" formatted="false">ভাষা</string>
+    <string name="ui_launch_pod" formatted="false">পড আৰম্ভ কৰক</string>
+    <string name="ui_leave" formatted="false">এৰি দিয়ক</string>
+    <string name="ui_legal" formatted="false">আইনী</string>
+    <string name="ui_liked_events" formatted="false">লাইক কৰা ইভেণ্ট</string>
+    <string name="ui_location" formatted="false">অৱস্থান</string>
+    <string name="ui_manage_members" formatted="false">সদস্যসকলক পৰিচালনা কৰক</string>
+    <string name="ui_marathi" formatted="false">মাৰাঠী</string>
+    <string name="ui_mark_as_resolution" formatted="false">সমাধান হিচাপে চিহ্নিত কৰক</string>
+    <string name="ui_message" formatted="false">বাৰ্তা</string>
+    <string name="ui_messages" formatted="false">বাৰ্তাসমূহ</string>
+    <string name="ui_met" formatted="false">পূৰণ হ\'ল</string>
+    <string name="ui_more_options" formatted="false">অধিক বিকল্প</string>
+    <string name="ui_name" formatted="false">নাম</string>
+    <string name="ui_native_state" formatted="false">নিজৰ ৰাজ্য</string>
+    <string name="ui_new_community" formatted="false">নতুন সম্প্ৰদায়</string>
+    <string name="ui_new_password" formatted="false">নতুন পাছৱৰ্ড</string>
+    <string name="ui_no_accounts_followed_yet" formatted="false">কোনো ফলোৱিং নাই</string>
+    <string name="ui_no_answers_yet" formatted="false">এতিয়ালৈকে কোনো উত্তৰ নাই</string>
+    <string name="ui_no_past_events_created" formatted="false">আপুনি সৃষ্টি কৰা কোনো পূৰ্বৰ অনুষ্ঠান নাই</string>
+    <string name="ui_no_past_events_joined" formatted="false">আপুনি যোগ দিয়া কোনো পূৰ্বৰ অনুষ্ঠান নাই</string>
+    <string name="ui_no_posts_yet" formatted="false">এতিয়ালৈকে কোনো পোষ্ট নাই</string>
+    <string name="ui_north_india" formatted="false">উত্তৰ ভাৰত</string>
+    <string name="ui_not_now" formatted="false">এতিয়া নহয়</string>
+    <string name="ui_notable_art_forms" formatted="false">উল্লেখযোগ্য কলাৰূপ</string>
+    <string name="ui_one_number" formatted="false">অন্ততঃ এটা সংখ্যা (0-9)</string>
+    <string name="ui_one_special_character" formatted="false">অন্ততঃ এটা বিশেষ আখৰ (!@#$)</string>
+    <string name="ui_one_uppercase_letter" formatted="false">অন্ততঃ এটা ডাঙৰ আখৰ (A-Z)</string>
+    <string name="ui_open_source_licenses" formatted="false">মুক্ত উৎস লাইচেন্স</string>
+    <string name="ui_pdf_document" formatted="false">PDF ডকুমেণ্ট</string>
+    <string name="ui_participants" formatted="false">অংশগ্ৰহণকাৰী</string>
+    <string name="ui_password" formatted="false">পাছৱৰ্ড</string>
+    <string name="ui_passwords_match" formatted="false">নতুন পাছৱৰ্ড মিলিছে</string>
+    <string name="ui_past_events" formatted="false">অতীতৰ ইভেণ্ট</string>
+    <string name="ui_people_you_may_know" formatted="false">আপুনি জনা হ\'ব পৰা লোক</string>
+    <string name="ui_permanently_delete_your_account" formatted="false">আপোনাৰ একাউণ্ট মচিবনে?</string>
+    <string name="ui_post" formatted="false">পোষ্ট কৰক</string>
+    <string name="ui_post_as_answer" formatted="false">উত্তৰ হিচাপে পোষ্ট কৰক</string>
+    <string name="ui_posts" formatted="false">পোষ্ট</string>
+    <string name="ui_privacy_policies" formatted="false">গোপনীয়তা আৰু নীতি</string>
+    <string name="ui_privacy_policy" formatted="false">গোপনীয়তা নীতি</string>
+    <string name="ui_profile" formatted="false">প্ৰ\'ফাইল</string>
+    <string name="ui_query" formatted="false">প্ৰশ্ন</string>
+    <string name="ui_question" formatted="false">প্ৰশ্ন</string>
+    <string name="ui_read_more" formatted="false">অধিক পঢ়ক</string>
+    <string name="ui_remove" formatted="false">আঁতৰাওক</string>
+    <string name="ui_reply" formatted="false">উত্তৰ দিয়ক</string>
+    <string name="ui_report" formatted="false">প্ৰতিবেদন কৰক</string>
+    <string name="ui_report_event" formatted="false">ইভেণ্ট প্ৰতিবেদন কৰক</string>
+    <string name="ui_report_message" formatted="false">বাৰ্তা ৰিপ\'ৰ্ট কৰক</string>
+    <string name="ui_reset" formatted="false">ৰিছেট কৰক</string>
+    <string name="ui_rich_in_carnatic_music_bharatanatyam_ancient_temple_architectu" formatted="false">কৰ্ণাটকী সংগীত, ভৰতনাট্যম, প্ৰাচীন মন্দিৰ স্থাপত্য আৰু ধ্ৰুপদী সাহিত্যৰে সমৃদ্ধ।</string>
+    <string name="ui_save_changes" formatted="false">সংৰক্ষণ কৰক</string>
+    <string name="ui_save_username" formatted="false">সংৰক্ষণ কৰক</string>
+    <string name="ui_saved" formatted="false">বুকমাৰ্কসমূহ</string>
+    <string name="ui_search" formatted="false">সন্ধান কৰক</string>
+    <string name="ui_search_by_name_or_username" formatted="false">সন্ধান কৰক</string>
+    <string name="ui_see_group" formatted="false">গোট চাওক</string>
+    <string name="ui_select_your_preferred_language_for_the_app_interface" formatted="false">এপৰ ইণ্টাৰফেছৰ বাবে আপোনাৰ পছন্দৰ ভাষা বাছনি কৰক।</string>
+    <string name="ui_send_feedback" formatted="false">প্ৰতিক্ৰিয়া পঠিয়াওক</string>
+    <string name="ui_settings" formatted="false">ছেটিংছ</string>
+    <string name="ui_share" formatted="false">শ্বেয়াৰ কৰক</string>
+    <string name="ui_share_event" formatted="false">ইভেণ্ট শ্বেয়াৰ কৰক</string>
+    <string name="ui_share_profile" formatted="false">প্ৰ\'ফাইল শ্বেয়াৰ কৰক</string>
+    <string name="ui_show_password" formatted="false">পাছৱৰ্ড দেখুৱাওক</string>
+    <string name="ui_sign_in" formatted="false">ছাইন ইন কৰক</string>
+    <string name="ui_sign_in_to_weave" formatted="false">ছাইন ইন কৰক</string>
+    <string name="ui_sign_out" formatted="false">লগ আউট কৰক</string>
+    <string name="ui_similar_events" formatted="false">একে ধৰণৰ অনুষ্ঠান</string>
+    <string name="ui_south_india" formatted="false">দক্ষিণ ভাৰত</string>
+    <string name="ui_spoken_languages" formatted="false">ভাষাসমূহ</string>
+    <string name="ui_start_a_pod" formatted="false">এটা পড আৰম্ভ কৰক</string>
+    <string name="ui_story_of_the_day" formatted="false">দিনৰ কাহিনী</string>
+    <string name="ui_submit_report" formatted="false">প্ৰতিবেদন দাখিল কৰক</string>
+    <string name="ui_tamil" formatted="false">তামিল</string>
+    <string name="ui_telugu" formatted="false">তেলুগু</string>
+    <string name="ui_terms_of_service" formatted="false">সেৱাৰ চৰ্তাৱলী</string>
+    <string name="ui_the_folk_library" formatted="false">লোকসাহিত্য পুস্তকালয়</string>
+    <string name="ui_the_plan" formatted="false">পৰিকল্পনা</string>
+    <string name="ui_this_action_is_permanent" formatted="false">ই আপোনাৰ Weave একাউণ্ট আৰু আপুনি সৃষ্টি কৰা সকলো স্থায়ীভাৱে মচি পেলায়। ইয়াক ঘূৰাই আনিব নোৱাৰি।</string>
+    <string name="ui_thread" formatted="false">থ্ৰেড</string>
+    <string name="ui_turn_the_page_to_begin" formatted="false">আৰম্ভ কৰিবলৈ পৃষ্ঠা পালটাওক  ›</string>
+    <string name="ui_unblock" formatted="false">অৱৰোধ আঁতৰাওক</string>
+    <string name="ui_upcoming_events" formatted="false">আগন্তুক ইভেণ্ট</string>
+    <string name="ui_update_password" formatted="false">পাছৱৰ্ড আপডেট কৰক</string>
+    <string name="ui_use_current_location" formatted="false">বৰ্তমান অৱস্থান ব্যৱহাৰ কৰক</string>
+    <string name="ui_username" formatted="false">ব্যৱহাৰকাৰীৰ নাম</string>
+    <string name="ui_username_is_available" formatted="false">ব্যৱহাৰকাৰীৰ নাম উপলব্ধ</string>
+    <string name="ui_username_is_taken" formatted="false">এই ব্যৱহাৰকাৰীৰ নাম উপলব্ধ নহয়। অনুগ্ৰহ কৰি আন এটা চেষ্টা কৰক।</string>
+    <string name="ui_verify_and_continue" formatted="false">অব্যাহত ৰাখক</string>
+    <string name="ui_version" formatted="false">সংস্কৰণ</string>
+    <string name="ui_west_india" formatted="false">পশ্চিম ভাৰত</string>
+    <string name="ui_what_stays" formatted="false">আমি কি ৰাখোঁ</string>
+    <string name="ui_where_are_you_meeting" formatted="false">আপোনালোক ক\'ত লগ হৈছে?</string>
+    <string name="ui_whispers_of_a_culture_carried_across_generations" formatted="false">এটা সংস্কৃতিৰ ফুচফুচনি, প্ৰজন্মৰ পাছত প্ৰজন্মলৈ কঢ়িয়াই অনা।</string>
+    <string name="ui_you_can_change_your_username_twice_every_30_days" formatted="false">আপুনি প্ৰতি 30 দিনত আপোনাৰ ব্যৱহাৰকাৰীৰ নাম 2 বাৰলৈকে সলনি কৰিব পাৰে। ভালদৰে বাছক!</string>
+    <string name="ui_your_cultural_interests" formatted="false">আপোনাৰ সাংস্কৃতিক আগ্ৰহ</string>
+    <string name="ui_my_communities">মোৰ সম্প্ৰদায়সমূহ</string>
+    <string name="ui_saved_stories">সংৰক্ষিত কাহিনী</string>
+    <string name="ui_unfollow">অনুসৰণ বন্ধ কৰক</string>
+    <string name="ui_create_your_first_post">আপোনাৰ প্ৰথম পোষ্ট লিখক</string>
+    <string name="ui_no_bookmarked_posts_yet">এতিয়ালৈকে কোনো পোষ্ট সংৰক্ষণ কৰা নাই।</string>
+</resources>

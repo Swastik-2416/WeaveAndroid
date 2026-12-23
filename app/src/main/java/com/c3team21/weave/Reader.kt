@@ -164,7 +164,7 @@ private fun Modifier.curl(turn:Float,tilt:Float)=drawWithContent {
                                 textAlign=TextAlign.Center,fontWeight=FontWeight.Bold)
                             Text(story.subtitle,Modifier.padding(vertical=12.dp),color=ink,fontFamily=serif,fontStyle=FontStyle.Italic,
                                 fontSize=16.sp,textAlign=TextAlign.Center)
-                            TextButton({finish(1)}) {Text("Turn the page to begin  ›",fontFamily=serif,color=Color(0xff795321))}
+                            TextButton({finish(1)}) {Text(ui("Turn the page to begin  ›"),fontFamily=serif,color=Color(0xff795321))}
                         }
                     } else {
                         val lines=layout.pages[index-1]

@@ -216,10 +216,10 @@ internal class DiscussionTree(rows:List<JSONObject>) {
                         Icon(Icons.Rounded.ThumbUp,"Like comment",Modifier.size(16.dp),tint=if(liked) colors.primary else colors.onSurfaceVariant)
                         Text(" "+(row.optInt("like_count")+if(liked) 1 else 0),color=colors.onSurfaceVariant)
                     }
-                    TextButton(reply) { Text("Reply") }
+                    TextButton(reply) { Text(ui("Reply")) }
                 }
                 if(depth==3 && branch.replies>0) TextButton(open) {
-                    Text("Read more")
+                    Text(ui("Read more"))
                     Icon(Icons.Rounded.ChevronRight,null)
                 }
             }

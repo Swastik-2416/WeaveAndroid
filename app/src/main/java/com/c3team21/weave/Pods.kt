@@ -66,9 +66,9 @@ data class PodDraft(val title:String,val description:String,val type:String,val 
             OutlinedTextField(title,{if(it.codePointCount(0,it.length)<=100) title=it},Modifier.fillMaxWidth(),
                 singleLine=true,label={Text("Pod title")},placeholder={Text("Sarojini street-food crawl")})
             OutlinedTextField(description,{if(it.codePointCount(0,it.length)<=1000) description=it},Modifier.fillMaxWidth(),
-                label={Text("Add a detail (optional)")},maxLines=3)
+                label={Text(ui("Add a detail (optional)"))},maxLines=3)
             OutlinedTextField(category,{if(it.codePointCount(0,it.length)<=100) category=it},Modifier.fillMaxWidth(),
-                label={Text("Category")},singleLine=true,placeholder={Text("Street Food, Music…")})
+                label={Text(ui("Category"))},singleLine=true,placeholder={Text("Street Food, Music…")})
             Heading("Type")
             podTypes.entries.chunked(2).forEach {pair ->
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -76,7 +76,7 @@ data class PodDraft(val title:String,val description:String,val type:String,val 
                 }
             }
             if(type=="physical") OutlinedTextField(location,{location=it;lat=Double.NaN;lon=Double.NaN},Modifier.fillMaxWidth(),
-                label={Text("Where are you meeting?")},isError=location.codePointCount(0,location.length)>300,
+                label={Text(ui("Where are you meeting?"))},isError=location.codePointCount(0,location.length)>300,
                 trailingIcon={IconButton({map=true}) {Icon(Icons.Rounded.Place,"Pick location")}})
             if(type=="audioRoom") Text("Members can listen and request to speak. Your microphone starts off.")
             Heading("Lifespan")
@@ -93,7 +93,7 @@ data class PodDraft(val title:String,val description:String,val type:String,val 
         }
         if(type=="physical" && location.codePointCount(0,location.length)>300)
             Text("Shorten the meeting place to 300 characters.",Modifier.padding(horizontal=16.dp),color=colors.error)
-        Button({m.launchPod(group,draft)},Modifier.fillMaxWidth().padding(16.dp),enabled=draft.valid && !m.busy) {Text("Launch Pod")}
+        Button({m.launchPod(group,draft)},Modifier.fillMaxWidth().padding(16.dp),enabled=draft.valid && !m.busy) {Text(ui("Launch Pod"))}
     }
 }
 
@@ -165,7 +165,7 @@ internal fun JSONObject.expiry()=field("expires_at").instant() ?: Instant.EPOCH
             if(loaded && mode==1 && pinned.isEmpty()) item {Heading("No pinned meetups yet")}
             if(loaded && mode==0 && rows.isEmpty()) item {
                 Heading("No live Pods here yet")
-                Text("Be the first to start one — it lasts up to 48h.",color=colors.onSurfaceVariant)
+                Text(ui("Be the first to start one — it lasts up to 48h."),color=colors.onSurfaceVariant)
             }
             items(if(mode==1) pinned else rows,key={it.id}) {pod ->
                 Surface(onClick={open(pod)},shape=rounded) {
@@ -217,7 +217,7 @@ internal fun JSONObject.expiry()=field("expires_at").instant() ?: Instant.EPOCH
                     style=MaterialTheme.typography.bodyMedium,color=colors.onSurfaceVariant)
             }
             if(pod.field("description").isNotEmpty()) Panel {
-                Text("The plan",style=MaterialTheme.typography.titleSmall)
+                Text(ui("The plan"),style=MaterialTheme.typography.titleSmall)
                 Text(pod.field("description"),Modifier.fillMaxWidth(),style=MaterialTheme.typography.bodyLarge)
             }
             if(pod.field("location").isNotEmpty()) Text(pod.field("location"))
@@ -228,8 +228,8 @@ internal fun JSONObject.expiry()=field("expires_at").instant() ?: Instant.EPOCH
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                     Avatar(m["people"].find {it.id==id},m.name(id),42.dp)
                     Text(m.name(id),Modifier.weight(1f))
-                    if(id==host) Text("Host",color=colors.primary)
-                    else if(mine) TextButton({remove=id}) {Text("Remove",color=colors.error)}
+                    if(id==host) Text(ui("Host"),color=colors.primary)
+                    else if(mine) TextButton({remove=id}) {Text(ui("Remove"),color=colors.error)}
                 }
             }
         }
@@ -243,8 +243,8 @@ internal fun JSONObject.expiry()=field("expires_at").instant() ?: Instant.EPOCH
         }
     }
     if(remove.isNotBlank()) AlertDialog(onDismissRequest={remove=""},title={Text(if(remove==host) "End this Pod for everyone?" else "Remove ${m.name(remove)}?")},
-        dismissButton={TextButton({remove=""}) {Text("Cancel")}},confirmButton={TextButton({
+        dismissButton={TextButton({remove=""}) {Text(ui("Cancel"))}},confirmButton={TextButton({
             if(remove==host) m.podAction(pod,"end") else m.podAction(pod,"remove",remove)
             remove=""
-        },enabled=!m.busy) {Text("Confirm",color=colors.error)}})
+        },enabled=!m.busy) {Text(ui("Confirm"),color=colors.error)}})
 }

@@ -62,7 +62,7 @@ internal fun tabPosition(fraction:Float,count:Int,rtl:Boolean):Float =
                         .selectable(selected==index,role=Role.Tab,onClick={if(index!=selected) select(name)}),
                         horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                         Icon(icons[index],null,Modifier.size(if(index==active && drag!=null) 28.dp else 24.dp),tint=ink)
-                        Text(name,color=ink,fontWeight=FontWeight.SemiBold,maxLines=1,
+                        Text(ui(name),color=ink,fontWeight=FontWeight.SemiBold,maxLines=1,
                             fontSize=if(index==2 && slot<76.dp) 10.sp else 11.sp,letterSpacing=0.sp)
                     }
                 }

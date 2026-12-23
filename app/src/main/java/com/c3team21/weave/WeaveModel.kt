@@ -158,6 +158,13 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         refresh()
     }
     private val prefs = app.getSharedPreferences("library",0)
+    var language by mutableStateOf(prefs.getString("interfaceLanguage","en") ?: "en")
+        private set
+    fun selectLanguage(code:String) {
+        require(code in languages)
+        language=code
+        prefs.edit().putString("interfaceLanguage",code).apply()
+    }
     var saved by mutableStateOf(prefs.getStringSet("saved",emptySet()).orEmpty().toSet())
     var read by mutableStateOf(prefs.getStringSet("read",emptySet()).orEmpty().toSet())
     var fontSize by mutableIntStateOf(prefs.getInt("size",19))

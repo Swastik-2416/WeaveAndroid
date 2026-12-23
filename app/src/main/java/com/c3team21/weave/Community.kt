@@ -50,7 +50,7 @@ internal fun relevance(group:JSONObject,user:JSONObject?,count:Int):Double {
                 colors=SegmentedButtonDefaults.colors(activeContainerColor=colors.primary,activeContentColor=colors.onPrimary,
                     inactiveContainerColor=colors.surface,inactiveContentColor=colors.onSurfaceVariant),
                 icon={},contentPadding=PaddingValues(horizontal=2.dp)) {
-                Text(label,maxLines=1,fontSize=if(labels.size>2) 13.sp else 15.sp)
+                Text(ui(label),maxLines=1,fontSize=if(labels.size>2) 13.sp else 15.sp)
             }
         }
     }
@@ -175,16 +175,16 @@ internal fun relevance(group:JSONObject,user:JSONObject?,count:Int):Double {
         Row(Modifier.fillMaxWidth().padding(14.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             if(!joined && group.optBoolean("is_public")) Button({
                 m.account("join this community") { membership(false) }
-            },Modifier.weight(1f),enabled=!m.busy) { Text("Join Group") }
+            },Modifier.weight(1f),enabled=!m.busy) { Text(ui("Join Group")) }
             OutlinedButton({
                 if(m.navigator.stack.getOrNull(m.navigator.stack.lastIndex-1)?.title=="Group") m.navigator.back()
                 else m.navigator.open("Group",group)
-            },Modifier.weight(1f)) { Text("See Group") }
+            },Modifier.weight(1f)) { Text(ui("See Group")) }
         }
     }
     if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text("Leave this group?")},
-        dismissButton={TextButton({confirm=false}) { Text("Cancel") }},
-        confirmButton={TextButton({confirm=false;membership(true)}) {Text("Leave")}})
+        dismissButton={TextButton({confirm=false}) { Text(ui("Cancel")) }},
+        confirmButton={TextButton({confirm=false;membership(true)}) {Text(ui("Leave"))}})
 }
 
 fun LazyListScope.participants(group:JSONObject,m:WeaveModel) {
@@ -204,19 +204,19 @@ fun LazyListScope.participants(group:JSONObject,m:WeaveModel) {
         Heading("Admin settings")
         TextButton({m.navigator.open("Manage Members",group)}) {Text("Add or manage members")}
         TextButton({m.navigator.open("Edit Community",group)}) {Text("Edit community")}
-        TextButton({delete="group chat"}) {Text("Delete group chat",color=colors.error)}
-        if(group.field("created_by")==m.user) TextButton({delete="community"}) {Text("Delete community",color=colors.error)}
+        TextButton({delete="group chat"}) {Text(ui("Delete group chat"),color=colors.error)}
+        if(group.field("created_by")==m.user) TextButton({delete="community"}) {Text(ui("Delete community"),color=colors.error)}
     }
     if(delete.isNotBlank()) AlertDialog(onDismissRequest={delete=""},title={Text("Delete this $delete?")},
         text={Text("This permanently deletes the $delete for everyone.")},
-        dismissButton={TextButton({delete=""}) {Text("Cancel")}},
+        dismissButton={TextButton({delete=""}) {Text(ui("Cancel"))}},
         confirmButton={TextButton({
             if(delete=="group chat") m.deleteCommunityChat(group)
             else m.change("communities",mapOf("id" to group.id,"created_by" to m.user),true) {
                 if(m.navigator.stack.last().row?.id==group.id) m.navigator.tab("Community")
             }
             delete=""
-        },enabled=!m.busy) {Text("Delete",color=colors.error)}})
+        },enabled=!m.busy) {Text(ui("Delete"),color=colors.error)}})
 }
 
 @Composable fun ManageMembers(group:JSONObject,m:WeaveModel,modifier:Modifier) {
@@ -244,11 +244,11 @@ fun LazyListScope.participants(group:JSONObject,m:WeaveModel) {
     }
     if(selected.isNotBlank()) AlertDialog(onDismissRequest={selected=""},
         title={Text((if(add) "Add " else "Remove ")+m.name(selected)+"?")},
-        dismissButton={TextButton({selected=""}) {Text("Cancel")}},
+        dismissButton={TextButton({selected=""}) {Text(ui("Cancel"))}},
         confirmButton={TextButton({
             val values=mutableMapOf("community_id" to group.id,"user_id" to selected)
             if(add) values["role"]="member"
             m.change("community_memberships",values,!add)
             selected=""
-        },enabled=!m.busy) {Text("Confirm")}})
+        },enabled=!m.busy) {Text(ui("Confirm"))}})
 }

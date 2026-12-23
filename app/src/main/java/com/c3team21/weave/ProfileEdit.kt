@@ -89,7 +89,7 @@ internal data class ProfileEdit(val name:String,val bio:String,val city:String,v
                 if(photo==null) Avatar(original,edit.name,88.dp)
                 else AsyncImage(Uri.parse(photo),"New profile photo",Modifier.size(88.dp).clip(CircleShape),contentScale=ContentScale.Crop)
                 TextButton({picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))},enabled=!m.busy) {
-                    Text("Change photo")
+                    Text(ui("Change photo"))
                 }
                 if(photo!=null) TextButton({photo=null},enabled=!m.busy) { Text("Undo photo change") }
                 TextButton({m.navigator.open("Username")},enabled=!m.busy) {
@@ -97,16 +97,16 @@ internal data class ProfileEdit(val name:String,val bio:String,val city:String,v
                 }
             }
             OutlinedTextField(edit.name,{edit=edit.copy(name=it)},Modifier.fillMaxWidth(),enabled=!m.busy,
-                label={Text("Name")},singleLine=true,isError=edit.name.isBlank() || edit.name.lengthInCodePoints()>100,
+                label={Text(ui("Name"))},singleLine=true,isError=edit.name.isBlank() || edit.name.lengthInCodePoints()>100,
                 supportingText={Text(if(edit.name.isBlank()) "Enter a name" else "${edit.name.lengthInCodePoints()}/100")})
             OutlinedTextField(edit.bio,{edit=edit.copy(bio=it)},Modifier.fillMaxWidth(),enabled=!m.busy,
-                label={Text("Bio")},minLines=3,isError=edit.bio.lengthInCodePoints()>150,
+                label={Text(ui("Bio"))},minLines=3,isError=edit.bio.lengthInCodePoints()>150,
                 supportingText={Text("${edit.bio.lengthInCodePoints()}/150")})
-            Text("Location",style=MaterialTheme.typography.titleMedium)
-            OutlinedTextField(edit.city,{edit=edit.copy(city=it)},Modifier.fillMaxWidth(),enabled=!m.busy,label={Text("Current city")},singleLine=true,
+            Text(ui("Location"),style=MaterialTheme.typography.titleMedium)
+            OutlinedTextField(edit.city,{edit=edit.copy(city=it)},Modifier.fillMaxWidth(),enabled=!m.busy,label={Text(ui("Current city"))},singleLine=true,
                 trailingIcon={IconButton(locateCity,enabled=!m.busy) { Icon(Icons.Rounded.MyLocation,"Use current location") }})
-            OutlinedTextField(edit.hometown,{edit=edit.copy(hometown=it)},Modifier.fillMaxWidth(),enabled=!m.busy,label={Text("Hometown")},singleLine=true)
-            OutlinedTextField(edit.state,{edit=edit.copy(state=it)},Modifier.fillMaxWidth(),enabled=!m.busy,label={Text("Native state")},singleLine=true)
+            OutlinedTextField(edit.hometown,{edit=edit.copy(hometown=it)},Modifier.fillMaxWidth(),enabled=!m.busy,label={Text(ui("Hometown"))},singleLine=true)
+            OutlinedTextField(edit.state,{edit=edit.copy(state=it)},Modifier.fillMaxWidth(),enabled=!m.busy,label={Text(ui("Native state"))},singleLine=true)
             ProfileChoices("Spoken languages",edit.languages,
                 listOf("Bengali","Hindi","English","Marathi","Telugu","Tamil","Gujarati","Kannada","Malayalam","Odia","Punjabi","Assamese"),
                 !m.busy) {edit=edit.copy(languages=it)}
@@ -114,32 +114,32 @@ internal data class ProfileEdit(val name:String,val bio:String,val city:String,v
                 listOf("Music","Literature","Food","Festivals")+culturalInterests,!m.busy) {edit=edit.copy(interests=it)}
         }
         Button({m.saveProfile(page,original,edit,photo)},Modifier.fillMaxWidth().padding(16.dp),
-            enabled=changed && edit.valid && !m.busy) { Text("Save changes") }
+            enabled=changed && edit.valid && !m.busy) { Text(ui("Save changes")) }
     }
-    if(discard) AlertDialog(onDismissRequest={discard=false},title={Text("Discard profile changes?")},
-        confirmButton={TextButton({m.navigator.back()}) { Text("Discard") }},
-        dismissButton={TextButton({discard=false}) { Text("Keep editing") }})
+    if(discard) AlertDialog(onDismissRequest={discard=false},title={Text(ui("Discard profile changes?"))},
+        confirmButton={TextButton({m.navigator.back()}) { Text(ui("Discard")) }},
+        dismissButton={TextButton({discard=false}) { Text(ui("Keep editing")) }})
 }
 
 @Composable private fun ProfileChoices(label:String,value:String,options:List<String>,enabled:Boolean,update:(String)->Unit) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     val choices=value.entries()
-    Text(label,style=MaterialTheme.typography.titleMedium)
+    Text(ui(label),style=MaterialTheme.typography.titleMedium)
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         choices.forEach { choice ->
             InputChip(selected=true,onClick={update((choices-choice).joinToString(", "))},enabled=enabled,
                 label={Text(choice)},trailingIcon={Icon(Icons.Rounded.Close,"Remove $choice",Modifier.size(16.dp))})
         }
         AssistChip(onClick={choosing=true},enabled=enabled,leadingIcon={Icon(Icons.Rounded.Add,null)},
-            label={Text("Add or edit")})
+            label={Text(ui("Add or edit"))})
     }
     if(choosing) {
         var selected by rememberSaveable { mutableStateOf(value) }
         var custom by rememberSaveable { mutableStateOf("") }
         val included=selected.entries()
-        AlertDialog(onDismissRequest={choosing=false},title={Text(label)},text={
+        AlertDialog(onDismissRequest={choosing=false},title={Text(ui(label))},text={
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(custom,{custom=it},Modifier.fillMaxWidth(),singleLine=true,label={Text("Add custom")},
+                OutlinedTextField(custom,{custom=it},Modifier.fillMaxWidth(),singleLine=true,label={Text(ui("Add custom"))},
                     trailingIcon={IconButton({
                         selected=(included+custom.entries()).distinctBy {it.lowercase()}.joinToString(", ")
                         custom=""
@@ -157,6 +157,6 @@ internal data class ProfileEdit(val name:String,val bio:String,val city:String,v
         },confirmButton={TextButton({
             update((included+custom.entries()).distinctBy {it.lowercase()}.joinToString(", "))
             choosing=false
-        }) {Text("Done")}},dismissButton={TextButton({choosing=false}) {Text("Cancel")}})
+        }) {Text(ui("Done"))}},dismissButton={TextButton({choosing=false}) {Text(ui("Cancel"))}})
     }
 }
