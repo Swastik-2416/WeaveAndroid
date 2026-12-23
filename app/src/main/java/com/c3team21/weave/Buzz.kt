@@ -118,7 +118,7 @@ private fun String.source()=when {
             Box(Modifier.fillMaxWidth().height(if(detail) 320.dp else 360.dp).clickable {
                 if(video) {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(urls[i]))) }
-                        .onFailure { android.widget.Toast.makeText(context,"No video player available",0).show() }
+                        .onFailure { android.widget.Toast.makeText(context,"No video player available",android.widget.Toast.LENGTH_SHORT).show() }
                 } else if(open!=null) open() else enlarged=urls[i]
             },contentAlignment=Alignment.Center) {
                 if(video) Icon(Icons.Rounded.PlayCircle,"Play video",Modifier.size(56.dp))

@@ -59,7 +59,7 @@ private class Typeset(val body:String,width:Int,height:Int,font:Float,spacing:Fl
     val layout=StaticLayout.Builder.obtain(text,0,text.length,paint,width)
         .setIndents(intArrayOf(indent,indent,0),null)
         .setLineSpacing(spacing,1f).setIncludePad(false)
-        .setJustificationMode(Layout.JUSTIFICATION_MODE_INTER_WORD).build()
+        .setJustificationMode(android.graphics.text.LineBreaker.JUSTIFICATION_MODE_INTER_WORD).build()
     val pages=pageLines(layout.lineCount,height,layout::getLineBottom)
 }
 
