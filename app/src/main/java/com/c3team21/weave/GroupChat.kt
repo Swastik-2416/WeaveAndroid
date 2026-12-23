@@ -11,7 +11,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import java.time.ZoneId
+import java.time.LocalDate
+import java.time.Duration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import coil.compose.AsyncImage
@@ -70,24 +75,26 @@ internal fun chatMessage(chat:JSONObject,user:String,text:String):JSONObject {
         if(loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if(!loading && !issue && messages.isEmpty()) Text("Start the conversation",Modifier.padding(20.dp),color=colors.onSurfaceVariant)
         LazyColumn(Modifier.weight(1f).fillMaxWidth(),state=list,reverseLayout=true,contentPadding=PaddingValues(14.dp),
-            verticalArrangement=Arrangement.spacedBy(8.dp,Alignment.Bottom)) {
-            items(messages,key={it.id}) { entry ->
-                val sender=entry.field("sender_id")
-                val mine=sender==m.user
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=if(mine) Arrangement.End else Arrangement.Start) {
-                    Surface(shape=RoundedCornerShape(18.dp),color=if(mine) colors.primary else colors.surface,
-                        contentColor=if(mine) colors.onPrimary else colors.onSurface) {
-                        Column(Modifier.widthIn(max=290.dp).padding(horizontal=14.dp,vertical=8.dp)) {
-                            if(!mine && chat.optBoolean("is_group")) Text(m.name(sender),fontWeight=FontWeight.Bold,color=colors.primary)
-                            entry.strings("image_urls").forEach {path -> ChatAttachment(path,m)}
-                            if(entry.field("content").isNotEmpty()) Text(entry.field("content"))
-                            if(entry.field("audio_url").isNotEmpty()) ChatAttachment(entry.field("audio_url"),m)
-                            Row(Modifier.align(Alignment.End),verticalAlignment=Alignment.CenterVertically) {
-                                Text(entry.field("created_at").instant()?.formatTime("h:mm a").orEmpty(),fontSize=11.sp)
-                                ChatActions(entry,m,mine) {revision++}
-                            }
+            verticalArrangement=Arrangement.spacedBy(3.dp,Alignment.Bottom)) {
+            itemsIndexed(messages,key={_,entry->entry.id}) {i,entry ->
+                val older=messages.getOrNull(i+1)
+                val newer=messages.getOrNull(i-1)
+                val first=!sameRun(entry,older)
+                val last=!sameRun(entry,newer)
+                val time=entry.field("created_at").instant()
+                val day=time?.atZone(ZoneId.systemDefault())?.toLocalDate()
+                Column {
+                    if(day!=null && day!=older?.field("created_at")?.instant()?.atZone(ZoneId.systemDefault())?.toLocalDate()) {
+                        val label=when(day) {
+                            LocalDate.now()->"Today"
+                            LocalDate.now().minusDays(1)->"Yesterday"
+                            else->time.formatTime("EEE, d MMM yyyy")
+                        }
+                        Box(Modifier.fillMaxWidth().padding(vertical=12.dp),contentAlignment=Alignment.Center) {
+                            Text(label,style=MaterialTheme.typography.labelMedium,color=colors.onSurfaceVariant)
                         }
                     }
+                    Bubble(entry,m,chat.optBoolean("is_group"),first,last) {revision++}
                 }
             }
             if(more) item {TextButton({limit+=100}) {Text("Load earlier messages")}}
@@ -100,22 +107,65 @@ internal fun chatMessage(chat:JSONObject,user:String,text:String):JSONObject {
                 IconButton({clearAttachment()},enabled=!m.busy) {Icon(Icons.Rounded.Close,"Remove attachment")}
             }
         }
-        Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Alignment.CenterVertically) {
+        HorizontalDivider(color=colors.outlineVariant)
+        Row(Modifier.fillMaxWidth().background(colors.surface).padding(horizontal=4.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
             AttachButton(m,!m.busy && photo==null,{recording=it}) {uri,mime->photo=uri;type=mime}
-            OutlinedTextField(draft,{if(it.codePointCount(0,it.length)<=4000) draft=it},Modifier.weight(1f),
-                shape=rounded,placeholder={Text("Message")},maxLines=5,readOnly=m.busy)
+            TextField(draft,{if(it.codePointCount(0,it.length)<=4000) draft=it},Modifier.weight(1f),
+                shape=MaterialTheme.shapes.extraLarge,
+                colors=TextFieldDefaults.colors(focusedIndicatorColor=androidx.compose.ui.graphics.Color.Transparent,
+                    unfocusedIndicatorColor=androidx.compose.ui.graphics.Color.Transparent,
+                    focusedContainerColor=colors.surfaceVariant,unfocusedContainerColor=colors.surfaceVariant),
+                placeholder={Text("Message")},maxLines=5,readOnly=m.busy)
             FilledIconButton({m.sendChat(chat,draft,photo,type) {draft="";clearAttachment();revision++}},
                 enabled=!recording && !m.busy && (draft.isNotBlank() || photo!=null)) {Icon(Icons.AutoMirrored.Rounded.Send,"Send")}
         }
     }
 }
 
-@Composable private fun ChatActions(row:JSONObject,m:WeaveModel,mine:Boolean,refresh:()->Unit) {
+internal fun sameRun(row:JSONObject,other:JSONObject?,zone:ZoneId=ZoneId.systemDefault()):Boolean {
+    if(other==null || row.field("sender_id")!=other.field("sender_id")) return false
+    val a=row.field("created_at").instant()?.atZone(zone) ?: return false
+    val b=other.field("created_at").instant()?.atZone(zone) ?: return false
+    return a.toLocalDate()==b.toLocalDate() && Duration.between(a,b).abs()<Duration.ofMinutes(5)
+}
+
+@Composable private fun Bubble(row:JSONObject,m:WeaveModel,group:Boolean,first:Boolean,last:Boolean,refresh:()->Unit) {
+    val sender=row.field("sender_id")
+    val mine=sender==m.user
+    val text=row.field("content")
+    val context=LocalContext.current
     var menu by remember {mutableStateOf(false)}
     var confirm by remember {mutableStateOf(false)}
-    Box {
-        IconButton({menu=true},Modifier.size(36.dp)) {Icon(Icons.Rounded.MoreHoriz,"Message options",Modifier.size(18.dp))}
+    val edge=if(last) 18.dp else 5.dp
+    val start=if(first) 18.dp else 5.dp
+    val shape=if(mine) RoundedCornerShape(18.dp,start,edge,18.dp) else RoundedCornerShape(start,18.dp,18.dp,edge)
+    Row(Modifier.fillMaxWidth().padding(top=if(first) 8.dp else 0.dp),
+        horizontalArrangement=if(mine) Arrangement.End else Arrangement.Start) {
+        if(group && !mine) Box(Modifier.width(42.dp)) {
+            if(first) Avatar(m["people"].find {it.id==sender},m.name(sender),34.dp)
+        }
+        Column(Modifier.fillMaxWidth(if(mine) .79f else .88f),
+            horizontalAlignment=if(mine) Alignment.End else Alignment.Start) {
+            if(group && !mine && first) Text(m.name(sender),Modifier.padding(start=4.dp,bottom=4.dp),
+                style=MaterialTheme.typography.labelLarge,color=colors.primary)
+            Surface(shape=shape,color=if(mine) colors.primary else colors.surface,
+                contentColor=if(mine) colors.onPrimary else colors.onSurface) {
+                Column(Modifier.combinedClickable(onClick={menu=true},onLongClickLabel="Message options",onLongClick={menu=true})
+                    .padding(horizontal=14.dp,vertical=10.dp)) {
+                    row.strings("image_urls").forEach {ChatAttachment(it,m)}
+                    if(text.isNotBlank()) Text(text,style=MaterialTheme.typography.bodyLarge)
+                    if(row.field("audio_url").isNotEmpty()) ChatAttachment(row.field("audio_url"),m)
+                }
+            }
+            if(last) Text(row.field("created_at").instant()?.formatTime("h:mm a").orEmpty(),
+                Modifier.padding(horizontal=4.dp,vertical=3.dp),style=MaterialTheme.typography.labelSmall,color=colors.onSurfaceVariant)
+        }
         DropdownMenu(menu,{menu=false}) {
+            if(text.isNotBlank()) DropdownMenuItem(text={Text("Copy")},onClick={
+                menu=false
+                context.getSystemService(android.content.ClipboardManager::class.java)
+                    .setPrimaryClip(android.content.ClipData.newPlainText("Message",text))
+            })
             if(mine) DropdownMenuItem(text={Text("Delete message")},onClick={menu=false;confirm=true})
             else {
                 DropdownMenuItem(text={Text("Report message")},onClick={menu=false;m.report("message",row.id,"other")})
@@ -129,4 +179,23 @@ internal fun chatMessage(chat:JSONObject,user:String,text:String):JSONObject {
             if(mine) m.change("messages",mapOf("id" to row.id,"sender_id" to m.user),true,refresh)
             else m.change("blocked_users",mapOf("blocker_id" to m.user,"blocked_id" to row.field("sender_id")))
         },enabled=!m.busy) {Text("Confirm")}})
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable fun ChatHeader(chat:JSONObject,m:WeaveModel) {
+    val group=chat.optBoolean("is_group")
+    val title=if(group) chat.field("group_name").removeSuffix(" Chat") else m.name(chat.other(m.user))
+    val members=chat.strings("participant_ids").size
+    TopAppBar(title={
+        Column(Modifier.clickable(enabled=group) {m.navigator.open("Chat members",chat)}) {
+            Text(title,style=MaterialTheme.typography.titleMedium,maxLines=1,overflow=TextOverflow.Ellipsis)
+            if(group) Text(if(members==1) "1 member" else "$members members",
+                style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
+        }
+    },windowInsets=WindowInsets(0),navigationIcon={
+        IconButton({m.navigator.back()}) {Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Back")}
+    },actions={
+        if(group) IconButton({m.navigator.open("Chat members",chat)}) {Icon(Icons.Rounded.Group,"Chat members")}
+    },colors=TopAppBarDefaults.topAppBarColors(containerColor=colors.surface))
 }

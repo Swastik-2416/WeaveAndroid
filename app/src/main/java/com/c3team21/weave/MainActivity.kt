@@ -93,12 +93,12 @@ val colors @Composable get() = MaterialTheme.colorScheme
         }
         Scaffold(contentColor=colors.onSurface,topBar={
             Column(Modifier.statusBarsPadding()) {
-                Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                if(title=="Messages") ChatHeader(page.row!!,m)
+                else Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
                     if(!root) IconButton({backDispatcher?.onBackPressed()}) { Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Back") }
                     Text(when(title) {
                         "Collection" -> m.stories.firstOrNull { it.collection==page.branch }?.book ?: "Collection"
                         "Author" -> "Profile"
-                        "Messages" -> page.row!!.field("group_name").ifBlank {m.name(page.row.other(m.user))}
                         "Group" -> page.row!!.field("name")
                         else -> title
                     },Modifier.weight(1f).padding(start=6.dp).clickable(enabled=title=="Group") { nav.open("About",page.row) },
@@ -111,11 +111,6 @@ val colors @Composable get() = MaterialTheme.colorScheme
                             if(m.joined(page.row!!)) m.openGroupChat(page.row)
                             else nav.open("About",page.row)
                         },enabled=!m.busy) { Icon(Icons.Rounded.Forum,"Group chat") }
-                    } else if(title=="Messages" && page.row!!.optBoolean("is_group")) {
-                        TextButton({nav.open("Chat members",page.row)}) {
-                            Icon(Icons.Rounded.Group,"Chat members")
-                            Text(page.row.strings("participant_ids").size.toString())
-                        }
                     } else if(title=="Post" || title=="Thread") {
                         IconButton({m.loadDiscussion(page.row!!.id)},enabled=!m.busy) { Icon(Icons.Rounded.Refresh,"Refresh comments") }
                     } else if(root) {
