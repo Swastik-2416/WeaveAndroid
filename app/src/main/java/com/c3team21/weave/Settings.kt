@@ -17,7 +17,32 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 
-internal val settingPages=setOf("Settings","Username","Change password","Delete account","Edit profile","My communities","Past events","Blocked users")
+private data class Region(val title:String,val description:String,val arts:List<String>)
+private val regions=listOf(
+    Region("North India","Home to classical Hindustani music, Kathak dance, Mughal architecture, and the vibrant colours of Holi and Diwali.",
+        listOf("Kathak","Hindustani Classical Music","Madhubani Painting","Chikankari Embroidery")),
+    Region("South India","Rich in Carnatic music, Bharatanatyam, ancient temple architecture, and classical literature.",
+        listOf("Bharatanatyam","Carnatic Music","Tanjore Painting","Kanjivaram Weaving")),
+    Region("East India","A cradle of literature, cinema, and spiritual thought. Bengal gave rise to Tagore's poetry and Durga Puja.",
+        listOf("Baul Music","Odissi Dance","Pattachitra","Kantha Embroidery")),
+    Region("West India","Known for its colourful folk art, Garba and Dandiya dances, and rich desert culture.",
+        listOf("Garba","Dandiya","Warli Painting","Bandhani Textile"))
+)
+private val questions=mapOf(
+    "How do I create a post?" to "Open Buzz and tap the pencil at the top. Write a post or add a photo, then tap Post.",
+    "How do I change my language?" to "Open Settings and choose Language. Your spoken languages are listed separately in Edit profile.",
+    "How do I connect with others?" to "Tap a member’s name on a post to open their profile. Choose Follow or Message.",
+    "How do I delete my account?" to "Choose Delete account in Settings. Enter your password, then confirm permanent deletion."
+)
+private val libraries=mapOf(
+    "AndroidX, Compose & Material 3" to "https://android.googlesource.com/platform/frameworks/support/+/androidx-main/LICENSE.txt",
+    "Kotlin" to "https://github.com/JetBrains/kotlin/blob/master/license/LICENSE.txt",
+    "Coil" to "https://github.com/coil-kt/coil/blob/main/LICENSE.txt",
+    "LiveKit" to "https://github.com/livekit/client-sdk-android/blob/main/LICENSE",
+    "osmdroid" to "https://github.com/osmdroid/osmdroid/blob/master/LICENSE"
+)
+
+internal val settingPages=setOf("Cultural preferences","Region","About Weave","Open source licenses","Help & support","Privacy & policies","Settings","Username","Change password","Delete account","Edit profile","My communities","Past events","Blocked users")
 
 @Composable private fun Setting(icon:ImageVector,label:String,action:()->Unit) {
     ListItem(headlineContent={Text(label)},leadingContent={Icon(icon,null,tint=colors.onSurfaceVariant)},
@@ -53,6 +78,7 @@ internal val settingPages=setOf("Settings","Username","Change password","Delete 
                         val text=m.name(m.user)+(if(handle.isBlank()) "" else " (@$handle)")+" on Weave"
                         launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),null))
                     }
+                    Setting(Icons.Rounded.Palette,"Cultural preferences") { nav.open("Cultural preferences") }
                     Setting(Icons.Rounded.Key,"Change password") { nav.open("Change password") }
                     Setting(Icons.Rounded.Block,"Blocked users") { nav.open("Blocked users") }
                 } }
@@ -62,13 +88,9 @@ internal val settingPages=setOf("Settings","Username","Change password","Delete 
                     Setting(Icons.Rounded.Bookmarks,"Saved stories") { nav.open("Saved stories") }
                 } }
                 item { Section("Information & support") {
-                    Setting(Icons.Rounded.Email,"Email support") { launch(Intent(Intent.ACTION_SENDTO,"mailto:c3team21@gmail.com".toUri())) }
-                    Setting(Icons.Rounded.PrivacyTip,"Privacy policy") {
-                        launch(Intent(Intent.ACTION_VIEW,"https://prem-kumar-dev.github.io/weave-site/privacy.html".toUri()))
-                    }
-                    Setting(Icons.Rounded.Description,"Terms of service") {
-                        launch(Intent(Intent.ACTION_VIEW,"https://prem-kumar-dev.github.io/weave-site/terms.html".toUri()))
-                    }
+                    Setting(Icons.AutoMirrored.Rounded.HelpOutline,"Help & support") { nav.open("Help & support") }
+                    Setting(Icons.Rounded.PrivacyTip,"Privacy & policies") { nav.open("Privacy & policies") }
+                    Setting(Icons.Rounded.Info,"About Weave") { nav.open("About Weave") }
                 } }
                 item {
                     OutlinedButton({confirm="logout"},Modifier.fillMaxWidth(),enabled=!m.busy) { Text("Sign out",color=colors.error) }
@@ -76,10 +98,85 @@ internal val settingPages=setOf("Settings","Username","Change password","Delete 
                     Text("Weave "+BuildConfig.VERSION_NAME,Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
                 }
             }
+            "Cultural preferences" -> {
+                val prefs=context.getSharedPreferences("library",0)
+                val key="culture:${m.user}"
+                item {
+                    var interests by remember(key) { mutableStateOf(prefs.getStringSet(key,emptySet()).orEmpty().toSet()) }
+                    Section("Your cultural interests") {
+                        FlowRow(Modifier.padding(16.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            listOf("Classical Music","Folk Dance","Painting & Art","Poetry & Literature",
+                                "Theater & Drama","Sculpture","Textile & Weaving","Culinary Arts").forEach { name ->
+                                FilterChip(name in interests,{
+                                    interests=if(name in interests) interests-name else interests+name
+                                    prefs.edit().putStringSet(key,interests).apply()
+                                },label={Text(name)})
+                            }
+                        }
+                    }
+                }
+                item { Section("Explore regions") {
+                    regions.forEach { region -> Setting(Icons.Rounded.Explore,region.title) {
+                        nav.stack.add(Page("Region",branch=region.title))
+                    } }
+                } }
+            }
+            "Region" -> {
+                val region=regions.first { it.title==page.branch }
+                item { Text(region.description,style=MaterialTheme.typography.bodyLarge) }
+                item { Section("Notable art forms") {
+                    region.arts.forEach { ListItem(headlineContent={Text(it)}) }
+                } }
+            }
+            "Help & support" -> {
+                item { Section("Frequently asked questions") {
+                    questions.forEach { (question,answer) ->
+                        var open by rememberSaveable { mutableStateOf(false) }
+                        ListItem(headlineContent={Text(question)},supportingContent=if(open) {{Text(answer)}} else null,
+                            trailingContent={Icon(if(open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,null)},
+                            modifier=Modifier.clickable {open=!open})
+                    }
+                } }
+                item { Section("Contact us") {
+                    Setting(Icons.Rounded.Email,"Email support") { launch(Intent(Intent.ACTION_SENDTO,"mailto:c3team21@gmail.com".toUri())) }
+                    Setting(Icons.Rounded.Feedback,"Send feedback") {
+                        launch(Intent(Intent.ACTION_SENDTO,"mailto:c3team21@gmail.com?subject=Weave%20Android%20feedback".toUri()))
+                    }
+                    androidx.compose.foundation.text.selection.SelectionContainer {
+                        Text("c3team21@gmail.com",Modifier.padding(16.dp),color=colors.onSurfaceVariant)
+                    }
+                } }
+            }
+            "Privacy & policies" -> item { Section("Legal") {
+                listOf("Privacy policy" to "privacy","Terms of service" to "terms","Community guidelines" to "community-guidelines").forEach { (name,path) ->
+                    Setting(Icons.Rounded.Description,name) {
+                        launch(Intent(Intent.ACTION_VIEW,"https://prem-kumar-dev.github.io/weave-site/$path.html".toUri()))
+                    }
+                }
+            } }
+            "About Weave" -> {
+                item { Column(Modifier.fillMaxWidth(),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally) {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.weave),null,Modifier.size(100.dp))
+                    Text("Weave",style=MaterialTheme.typography.headlineMedium)
+                    Text("Celebrating Indian Culture",color=colors.onSurfaceVariant)
+                } }
+                item { Section("App details") {
+                    ListItem(headlineContent={Text("Version")},trailingContent={Text(BuildConfig.VERSION_NAME)})
+                    ListItem(headlineContent={Text("Build")},trailingContent={Text(BuildConfig.VERSION_CODE.toString())})
+                    ListItem(headlineContent={Text("Development & design")},trailingContent={Text("Team 21")})
+                    Setting(Icons.Rounded.Code,"Open source licenses") { nav.open("Open source licenses") }
+                } }
+            }
+            "Open source licenses" -> item { Section("Android libraries") {
+                libraries.forEach { (title,url) ->
+                    Setting(Icons.AutoMirrored.Rounded.OpenInNew,title) { launch(Intent(Intent.ACTION_VIEW,url.toUri())) }
+                }
+            } }
             "My communities" -> {
-                val groups=m["Community"].filter(m::joined)
-                if(groups.isEmpty()) item { Text("You haven’t joined any communities yet.") }
-                items(groups,key={it.id}) { CommunityCard(it,m,true) }
+                item { Sections(listOf("Created","Joined"),tab) {tab=it} }
+                val groups=m["Community"].filter { if(tab==0) it.field("created_by")==m.user else m.joined(it) }
+                if(groups.isEmpty()) item { Text(if(tab==0) "Communities you create will appear here." else "You haven’t joined any communities yet.") }
+                items(groups,key={it.id}) { CommunityCard(it,m,m.joined(it)) }
             }
             "Past events" -> {
                 item { Sections(listOf("Joined","Created"),tab) { tab=it } }

@@ -101,6 +101,7 @@ val colors @Composable get() = MaterialTheme.colorScheme
                     if(!root) IconButton({backDispatcher?.onBackPressed()}) { Icon(Icons.AutoMirrored.Rounded.ArrowBack,"Back") }
                     Text(when(title) {
                         "Collection" -> m.stories.firstOrNull { it.collection==page.branch }?.book ?: "Collection"
+                        "Region" -> page.branch.orEmpty()
                         "Author" -> "Profile"
                         "Group" -> page.row!!.field("name")
                         else -> title
