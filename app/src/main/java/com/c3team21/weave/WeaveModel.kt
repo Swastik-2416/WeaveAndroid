@@ -483,7 +483,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         refresh()
         if(!joined) error="Event created. Automatic joining failed. You can join from the event page."
     }
-    internal fun saveProfile(page:Page,original:JSONObject,edit:ProfileEdit,photo:String?)=execute {
+    internal fun saveProfile(page:Page?,original:JSONObject,edit:ProfileEdit,photo:String?)=execute {
         check(user.isNotBlank() && original.id==user && edit.valid) { "Check your profile details." }
         val patch=edit.changes(original)
         if(photo!=null) {
@@ -505,8 +505,13 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         return draftTargets(this["Community"].filter(this::joined),town.events,keys)
     }
 
-    suspend fun suggestedProfiles()=api.list("rpc/suggested_follows?result_limit=50")
-        .map { it.field("candidate_id") }.distinct().filterNot { it==user || blocked(it) || has("following","following_id",it) }
+    suspend fun suggestedProfiles():Map<String,String> {
+        val rows=api.list("rpc/suggested_follows?result_limit=50").filterNot {
+            val id=it.field("candidate_id")
+            id.isBlank() || id==user || blocked(id) || has("following","following_id",id)
+        }
+        return rankSuggestions(rows,java.time.Instant.now())
+    }
 
     suspend fun bookmarkedPosts():List<JSONObject> {
         val ids=this["bookmarks"].map { it.field("post_id") }.filter { it.isNotBlank() }.distinct()

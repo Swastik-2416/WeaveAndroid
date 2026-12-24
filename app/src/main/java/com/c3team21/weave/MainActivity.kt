@@ -112,6 +112,8 @@ val colors @Composable get() = MaterialTheme.colorScheme
                         fontSize=if(root) 34.sp else 21.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis)
                     if(m.user.isNotEmpty() && (title=="Profile" || title=="Author" && page.row?.id==m.user)) {
                         IconButton({nav.open("Settings")}) { Icon(Icons.Rounded.Settings,"Settings") }
+                    } else if(title=="Author" && !m.blocked(page.row!!.id)) {
+                        MemberMenu(page.row.id,m)
                     } else if(title=="The Folk Library") {
                         IconButton({nav.open("Saved stories")}) {Icon(Icons.Rounded.Bookmarks,"Saved stories")}
                     } else if(title=="Group") {

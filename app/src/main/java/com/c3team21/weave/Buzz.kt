@@ -140,7 +140,7 @@ private fun String.source()=when {
     }
 }
 
-@Composable fun BuzzCard(row:JSONObject,m:WeaveModel,detail:Boolean=false,focus:()->Unit={}) {
+@Composable fun BuzzCard(row:JSONObject,m:WeaveModel,detail:Boolean=false,hideAuthor:Boolean=false,focus:()->Unit={}) {
     val post=m["Buzz"].firstOrNull { it.id==row.id } ?: row
     val text=post.field("content")
     val liked=m.has("likes","post_id",row.id)
@@ -154,7 +154,11 @@ private fun String.source()=when {
         border=if(detail) null else BorderStroke(1.dp,colors.surfaceVariant)) {
         Column(Modifier.fillMaxWidth().padding(horizontal=if(detail) 20.dp else 16.dp).padding(top=16.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { Author(post,true,m) }
+                Box(Modifier.weight(1f)) {
+                    if(hideAuthor) Text(post.field("created_at").instant()?.formatTime("d MMM yyyy · h:mm a").orEmpty(),
+                        style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
+                    else Author(post,true,m)
+                }
                 Options(post,m,"post")
             }
             if(text.isNotBlank()) Text(text,Modifier.fillMaxWidth().clickable(enabled=!detail) { open() },

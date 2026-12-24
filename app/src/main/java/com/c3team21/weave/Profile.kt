@@ -1,6 +1,20 @@
 package com.c3team21.weave
 
-import androidx.compose.foundation.clickable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.*
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material.icons.Icons
@@ -35,7 +49,7 @@ internal fun draftTargets(groups:List<JSONObject>,events:List<TownEvent>,keys:Se
     }
 }
 
-@Composable private fun MemberMenu(id:String,m:WeaveModel) {
+@Composable internal fun MemberMenu(id:String,m:WeaveModel) {
     var menu by remember { mutableStateOf(false) }
     var block by remember { mutableStateOf(false) }
     var report by remember { mutableStateOf(false) }
@@ -85,7 +99,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
     val person=m["people"].find { it.id==id } ?: page.row
     val suggested=page.title=="People you may know"
     var search by rememberSaveable { mutableStateOf("") }
-    var suggestions by remember { mutableStateOf(emptyList<String>()) }
+    var suggestions by remember { mutableStateOf(emptyMap<String,String>()) }
     var savedPosts by remember { mutableStateOf(emptyList<JSONObject>()) }
     var loading by remember { mutableStateOf(false) }
     val connections=suggested || page.title in listOf("Followers","Following")
@@ -99,7 +113,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
         failed=false
         loading=true
         try {
-            if(content==null || !connections) content=m.profileContent(id)
+            if(!suggested) content=m.profileContent(id) else content=ProfileContent(emptyList(),emptyList(),emptyList())
             if(suggested) suggestions=m.suggestedProfiles()
             if(!connections && mine && selected==1) savedPosts=m.bookmarkedPosts()
         }
@@ -117,32 +131,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
             }
             return@LazyColumn
         }
-        if(!connections) item {
-            Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,
-                verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                Avatar(person,m.name(id),88.dp)
-                Text(m.name(id),style=MaterialTheme.typography.headlineSmall)
-                person?.field("username")?.takeIf { it.isNotBlank() }?.let { Text("@"+it.removePrefix("@"),color=colors.onSurfaceVariant) }
-                person?.field("bio")?.takeIf { it.isNotBlank() }?.let { Text(it,style=MaterialTheme.typography.bodyMedium) }
-                if(mine) OutlinedButton({nav.open("Edit profile")}) { Text(ui("Edit profile")) }
-                else Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    MemberMenu(id,m)
-                    FollowButton(id,m)
-                    Button({m.account("message this member") { m.contactHost(id) }},enabled=!m.busy) { Text(ui("Message")) }
-                }
-                if(info!=null) Row(Modifier.fillMaxWidth()) {
-                    listOf("Followers" to info.followers.size,"Following" to info.following.size,"Posts" to info.posts.size)
-                        .forEach { (label,count) ->
-                            Column(Modifier.weight(1f).clickable {
-                                if(label=="Posts") selected=0 else if(person!=null) nav.open(label,person)
-                            }.padding(vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                                Text(count.toString(),style=MaterialTheme.typography.titleLarge)
-                                Text(ui(label),style=MaterialTheme.typography.labelLarge,color=colors.onSurfaceVariant)
-                            }
-                        }
-                }
-            }
-        }
+        if(!connections) item { ProfileHeader(person,id,info,m) { selected=0 } }
         if(failed) item { TextButton({retry++}) { Text("Couldn’t load profile. Retry") } }
         if(info==null) {
             if(!failed) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
@@ -152,7 +141,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
             if(!suggested) item { Sections(listOf("Followers","Following"),selected) { selected=it } }
             item { OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),singleLine=true,
                 leadingIcon={Icon(Icons.Rounded.Search,null)},label={Text(ui("Search by name or username"))}) }
-            val ids=if(suggested) suggestions else if(selected==0) info.followers else info.following
+            val ids=if(suggested) suggestions.keys.toList() else if(selected==0) info.followers else info.following
             val query=search.trim().removePrefix("@")
             val people=m["people"].associateBy { it.id }
             val matches=ids.filter { other ->
@@ -171,7 +160,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
             items(matches,key={it}) { other ->
                 val who=people.getValue(other)
                 ListItem(headlineContent={Text(m.name(other))},leadingContent={Avatar(who,m.name(other),44.dp)},
-                    supportingContent={Text("@"+who.field("username").removePrefix("@"))},
+                    supportingContent={Text(suggestions[other] ?: ("@"+who.field("username").removePrefix("@")))},
                     trailingContent={if(other!=m.user) FollowButton(other,m)},
                     modifier=Modifier.clickable { nav.open("Author",who) })
             }
@@ -181,10 +170,24 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
         if(mine && selected==2) {
             val drafts=m.profileDrafts()
             if(drafts.isEmpty()) item { Text("Unpublished posts you save on this device will appear here.") }
-            items(drafts.entries.toList()) { (key,target) ->
-                ListItem(headlineContent={Text(target.shared?.title ?: target.row?.field("name") ?: "Buzz")},
-                    supportingContent={Text(m.draft(key).ifBlank { "Photo draft" },maxLines=2,overflow=TextOverflow.Ellipsis)},
-                    modifier=Modifier.clickable { nav.stack.add(target) })
+            items(drafts.entries.toList().chunked(3)) { row ->
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (key,target) ->
+                        Surface(onClick={nav.stack.add(target)},modifier=Modifier.weight(1f).aspectRatio(1f),
+                            shape=MaterialTheme.shapes.medium) {
+                            Box {
+                                val image=m.draftMedia(key).firstOrNull()
+                                if(image!=null) AsyncImage(image,"Photo draft",Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
+                                else Text(m.draft(key),Modifier.padding(8.dp),maxLines=3,overflow=TextOverflow.Ellipsis,
+                                    style=MaterialTheme.typography.bodySmall)
+                                Text(target.shared?.title ?: target.row?.field("name") ?: "Buzz",
+                                    Modifier.align(Alignment.BottomStart).fillMaxWidth().background(colors.surface.copy(.88f)).padding(6.dp),
+                                    style=MaterialTheme.typography.labelSmall,maxLines=1,overflow=TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    repeat(3-row.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
         } else {
             val saved=mine && selected==1
@@ -197,7 +200,84 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
                     if(mine && !saved) Button({nav.open("New post")}) { Text(ui("Create your first post")) }
                 }
             }
-            items(posts,key={it.id}) { BuzzCard(it,m) }
+            items(posts,key={it.id}) { BuzzCard(it,m,hideAuthor=!saved) }
+        }
+    }
+}
+
+@Composable private fun ProfileHeader(person:JSONObject?,id:String,info:ProfileContent?,m:WeaveModel,selectPosts:()->Unit) {
+    val mine=id==m.user
+    val name=person?.field("name").orEmpty().ifBlank { m.name(id) }
+    val source=person?.field("profile_picture")?.takeIf { it.startsWith("https://") }
+    val owner=m["viewer"].singleOrNull { it.id==id }
+    var preview by remember { mutableStateOf(false) }
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if(uri!=null && owner!=null) m.saveProfile(null,owner,ProfileEdit.from(owner),uri.toString())
+    }
+    val gold=Color(0xffe6b141)
+    val accent=colors.primary
+    Column(verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        Box {
+            Rangoli(Modifier.size(142.dp).align(Alignment.TopEnd).alpha(.09f),animated=false)
+            Row(Modifier.fillMaxWidth().padding(top=8.dp),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(18.dp)) {
+                Box(Modifier.rotate(-4f)) {
+                    Surface(shape=RoundedCornerShape(8.dp),shadowElevation=4.dp) {
+                        Box(Modifier.padding(7.dp).padding(bottom=15.dp).size(88.dp).clip(RoundedCornerShape(5.dp))
+                            .background(colors.surfaceVariant).clickable(enabled=source!=null) {preview=true},contentAlignment=Alignment.Center) {
+                            Text(name.take(1).uppercase(),style=MaterialTheme.typography.headlineLarge,color=accent)
+                            if(source!=null) AsyncImage(source,"Profile photo",Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
+                        }
+                    }
+                    Box(Modifier.offset(x=6.dp,y=(-5).dp).rotate(-20f).size(50.dp,15.dp).background(gold.copy(.5f)))
+                    if(mine) FilledIconButton({picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))},
+                        Modifier.align(Alignment.BottomEnd).offset(x=8.dp,y=8.dp),enabled=!m.busy && owner!=null) {
+                        Icon(Icons.Rounded.PhotoCamera,"Change profile photo",Modifier.size(18.dp))
+                    }
+                }
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text(name,Modifier.drawBehind {
+                        drawRect(gold.copy(.3f),topLeft=Offset(0f,size.height-10.dp.toPx()),size=Size(size.width,10.dp.toPx()))
+                    },style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                    person?.field("username")?.takeIf {it.isNotBlank()}?.let {
+                        Text("@"+it.removePrefix("@"),style=MaterialTheme.typography.bodyMedium,color=colors.onSurfaceVariant)
+                    }
+                    if(mine) TextButton({m.navigator.open("Edit profile")},contentPadding=PaddingValues(horizontal=0.dp)) {
+                        Text(ui("Edit profile"))
+                    }
+                }
+            }
+        }
+        person?.field("bio")?.takeIf { it.isNotBlank() }?.let { bio ->
+            Text(bio,Modifier.fillMaxWidth().drawBehind {
+                drawRect(accent.copy(.55f),size=Size(3.dp.toPx(),size.height))
+            }.padding(start=12.dp),style=MaterialTheme.typography.bodyLarge,fontStyle=FontStyle.Italic)
+        }
+        if(info!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            listOf("Followers" to info.followers.size,"Following" to info.following.size,"Posts" to info.posts.size)
+                .forEachIndexed { index,(label,count) ->
+                    Surface(onClick={
+                        if(label=="Posts") selectPosts() else if(person!=null) m.navigator.open(label,person)
+                    },modifier=Modifier.weight(1f).rotate(listOf(-4f,2.5f,-1.5f)[index]),shape=RoundedCornerShape(10.dp),
+                        shadowElevation=1.dp,border=BorderStroke(1.dp,colors.surfaceVariant)) {
+                        Column(Modifier.padding(vertical=10.dp,horizontal=3.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                            Text(count.toString(),style=MaterialTheme.typography.titleLarge)
+                            Text(ui(label),style=MaterialTheme.typography.labelMedium,color=colors.onSurfaceVariant)
+                        }
+                    }
+                }
+        }
+        if(!mine) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp,Alignment.CenterHorizontally)) {
+            FollowButton(id,m)
+            Button({m.account("message this member") {m.contactHost(id)}},enabled=!m.busy) {Text(ui("Message"))}
+        }
+    }
+    if(preview && source!=null) Dialog(onDismissRequest={preview=false},properties=DialogProperties(usePlatformDefaultWidth=false)) {
+        Box(Modifier.fillMaxSize().background(Color.Black)) {
+            AsyncImage(source,"Profile photo",Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
+            IconButton({preview=false},Modifier.align(Alignment.TopEnd).statusBarsPadding()) {
+                Icon(Icons.Rounded.Close,"Close",tint=Color.White)
+            }
         }
     }
 }

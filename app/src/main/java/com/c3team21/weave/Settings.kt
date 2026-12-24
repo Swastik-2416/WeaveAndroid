@@ -55,7 +55,7 @@ internal val settingPages=setOf("Language","Cultural preferences","Region","Abou
 
 @Composable private fun Section(title:String,content:@Composable ColumnScope.()->Unit) {
     Text(ui(title),Modifier.padding(start=12.dp,bottom=8.dp),style=MaterialTheme.typography.titleSmall,color=colors.primary)
-    Surface(shape=MaterialTheme.shapes.large) { Column(content=content) }
+    Surface(Modifier.fillMaxWidth(),shape=MaterialTheme.shapes.large) { Column(content=content) }
 }
 
 @Composable fun Settings(page:Page,m:WeaveModel,modifier:Modifier) {

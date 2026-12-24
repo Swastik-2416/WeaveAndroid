@@ -15,6 +15,17 @@ class ProfileTest {
         assertEquals(event,drafts["event-event-group"]!!.shared)
     }
 
+    @Test fun suggestionsRankFollowersAndReserveRoomForSharedInterests() {
+        val now=Instant.parse("2026-01-31T00:00:00Z")
+        val reverse=JSONObject().put("candidate_id","a").put("is_reverse_follower",true)
+        val recent=JSONObject().put("candidate_id","b").put("last_login",now.toString())
+        val similar=JSONObject().put("candidate_id","c").put("is_profile_match",true)
+        val ranked=rankSuggestions(listOf(recent,similar,reverse),now,2)
+        assertEquals(listOf("a","c"),ranked.keys.toList())
+        assertEquals("Follows you",ranked["a"])
+        assertEquals(listOf("a","b"),rankSuggestions(listOf(recent,reverse),now).keys.toList())
+    }
+
     @Test fun connectionListsRespectDirectionAndBlocks() {
         fun edge(a:String,b:String)=JSONObject().put("follower_id",a).put("following_id",b)
         val edges=listOf(edge("a","me"),edge("me","b"),edge("x","me"),edge("me","b"),edge("b","z"))
