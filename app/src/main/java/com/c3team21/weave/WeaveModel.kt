@@ -18,6 +18,8 @@ val JSONObject.id get() = field("id")
 data class Story(val book:String,val title:String,val subtitle:String,val body:String,val image:String?,
     val id:String,val collection:String,val chapter:Int,val cover:String?,val region:String,val language:String)
 
+private class InvalidRefresh : IllegalStateException("Your session expired. Please sign in again.")
+
 private class Backend {
     private val host = BuildConfig.SUPABASE_HOST
     private val key = BuildConfig.SUPABASE_PUBLISHABLE_KEY
@@ -55,6 +57,7 @@ private class Backend {
                 conn.outputStream.use { stream -> stream.write(it.toString().toByteArray()) }
             }
             val code = conn.responseCode
+            if(path=="auth/v1/token?grant_type=refresh_token" && code in listOf(400,401,403)) throw InvalidRefresh()
             check(code in 200..299) {
                 when {
                     path=="auth/v1/user" -> "Couldn’t update your password. Choose another password or sign in again."
@@ -283,7 +286,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         val result = JSONObject(api.request("auth/v1/token?grant_type=password","POST",
             JSONObject().put("email",email.trim()).put("password",password)))
         discussions.clear()
-        loginEmail=email.trim()
+        saveSession(result,email.trim())
         api.token=result.getString("access_token")
         if(navigator.stack.last().title=="Sign in") {
             navigator.back()
@@ -304,6 +307,27 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
     }
     var accountNotice by mutableStateOf("")
     private var loginEmail=""
+    private val sessionStore=SessionStore(app)
+    private fun saveSession(session:JSONObject,email:String) {
+        sessionStore.save(session.getString("refresh_token"),email)
+        loginEmail=email
+    }
+
+    private suspend fun restoreSession() {
+        val stored=try { sessionStore.read() } catch(e:Exception) {
+            sessionStore.clear()
+            error("Please sign in again to restore your account.")
+        }
+        val session=try {
+            JSONObject(api.request("auth/v1/token?grant_type=refresh_token","POST",JSONObject().put("refresh_token",stored.getString("refresh"))))
+        } catch(e:InvalidRefresh) {
+            sessionStore.clear()
+            throw e
+        }
+        saveSession(session,session.getJSONObject("user").field("email").ifBlank { stored.getString("email") })
+        api.token=session.getString("access_token")
+        user=session.getJSONObject("user").id
+    }
     private var verifiedPage:Page?=null
 
     internal suspend fun usernameHistory()=api.list("users?id=eq.$user&select=username_change_dates")
@@ -334,6 +358,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         val session=JSONObject(api.request("auth/v1/token?grant_type=password","POST",
             JSONObject().put("email",loginEmail).put("password",password)))
         check(session.getJSONObject("user").id==user) { "Please sign in again." }
+        saveSession(session,loginEmail)
         api.token=session.getString("access_token")
     }
 
@@ -380,6 +405,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         }
     }
     private fun clearSession() {
+        sessionStore.clear()
         loginEmail=""
         verifiedPage=null
         navigator.tab("Home")
@@ -412,7 +438,10 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
     var town by mutableStateOf(TownIndex(emptyMap(),java.time.Instant.now()))
         private set
     fun refreshClock() { town=TownIndex(data,java.time.Instant.now()) }
-    fun reload() = execute { refresh() }
+    fun reload() = execute {
+        if(user.isEmpty() && sessionStore.exists) restoreSession()
+        refresh()
+    }
 
     private suspend fun refresh() = supervisorScope {
         val blocked = if(user.isBlank()) emptySet() else api.list("blocked_users?select=blocked_id&blocker_id=eq.$user").map { it.field("blocked_id") }.toSet()
@@ -789,4 +818,6 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
 
     suspend fun voiceToken(id:String)=JSONObject(api.request("functions/v1/livekit-token","POST",JSONObject().put("podId",id)))
     fun blocked(id:String)=id in blockedAuthors
+    init { if(sessionStore.exists) reload() }
+
 }
