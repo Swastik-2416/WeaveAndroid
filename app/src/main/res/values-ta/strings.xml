@@ -114,7 +114,7 @@
     <string name="ui_north_india" formatted="false">வட இந்தியா</string>
     <string name="ui_not_now" formatted="false">இப்போது வேண்டாம்</string>
     <string name="ui_notable_art_forms" formatted="false">குறிப்பிடத்தக்க கலை வடிவங்கள்</string>
-    <string name="ui_one_number" formatted="false">குறைந்தது ஒரு எண் (0-9)</string>
+    <string name="ui_one_number" formatted="false">குறைந்தது ஒரு எண் (0–9)</string>
     <string name="ui_one_special_character" formatted="false">குறைந்தது ஒரு சிறப்பு எழுத்து (!@#$)</string>
     <string name="ui_one_uppercase_letter" formatted="false">குறைந்தது ஒரு பெரிய எழுத்து (A-Z)</string>
     <string name="ui_open_source_licenses" formatted="false">ஓப்பன் சோர்ஸ் உரிமங்கள்</string>
@@ -191,4 +191,13 @@
     <string name="ui_unfollow">பின்தொடர்வதை நிறுத்து</string>
     <string name="ui_create_your_first_post">முதல் பதிவை எழுதுங்கள்</string>
     <string name="ui_no_bookmarked_posts_yet">இதுவரை எந்தப் பதிவும் சேமிக்கப்படவில்லை.</string>
+
+    <string name="account_removed" formatted="false">• உங்கள் சுயவிவரம், சுயவிவரப் படம் மற்றும் அமைப்புகள்\n\n• உங்கள் பதிவுகள், கருத்துகள், விருப்பங்கள் மற்றும் புக்மார்க்குகள்\n\n• உங்கள் செய்திகள். தனிப்பட்ட அரட்டைகள் இருவருக்கும் நீக்கப்படும்; குழு அரட்டைகளில் உங்கள் செய்திகள் மட்டுமே நீக்கப்படும்\n\n• நீங்கள் உருவாக்கிய நிகழ்வுகள், பிற நிகழ்வுகளில் உங்கள் விருப்பங்கள் மற்றும் RSVPகள்\n\n• உங்கள் சமூகக் கேள்விகள், பதில்கள், ஆதரவு வாக்குகள் மற்றும் புள்ளிகள்\n\n• நீங்கள் உருவாக்கிய சமூகங்கள்: வேறு நிர்வாகி இருந்தால் அவருக்குச் செல்லும், இல்லையெனில் அதன் பதிவுகள் மற்றும் கேள்விகளுடன் நீக்கப்படும்\n\n• நீங்கள் நடத்தும் பாட்கள், உங்கள் பின்தொடர்வுகள் மற்றும் தடைகள்\n\n• நீங்கள் பதிவேற்றிய ஒவ்வொரு புகைப்படம், காணொளி, குரல் குறிப்பு மற்றும் ஆவணம்</string>
+    <string name="account_retained" formatted="false">• உங்கள் உள்ளடக்கம் எதுவும் இல்லை. நீக்கம் கோரப்பட்டதற்கான பதிவை, உங்கள் கணக்கு ID மற்றும் தேதிகளுடன், அது முடிந்ததை உறுதிப்படுத்த வைத்திருக்கிறோம்.\n\n• பிறரின் உள்ளடக்கம் குறித்து நீங்கள் அளித்த புகார்கள், உங்கள் பெயர் இல்லாமல், எங்கள் மதிப்பீட்டாளர்கள் நடவடிக்கை எடுக்கும் வகையில்.</string>
+    <string name="account_timing" formatted="false">நீக்கம் பொதுவாக உடனே முடியும். ஒரு பகுதி இன்னும் நடந்தால், 24 மணி நேரத்திற்குள் முடியும்.</string>
+    <string name="account_verify" formatted="false">இது நீங்கள்தான் என்பதை உறுதிப்படுத்த கடவுச்சொல்லை உள்ளிடவும்.</string>
+    <string name="account_confirm" formatted="false">உங்கள் கணக்கும் இங்கே பட்டியலிடப்பட்ட அனைத்தும் நிரந்தரமாக நீக்கப்படும்.</string>
+    <string name="account_details" formatted="false">எவை நீக்கப்படும்</string>
+    <string name="account_danger" formatted="false">அபாயப் பகுதி</string>
+    <string name="account_handle_rules">3–30 எழுத்துகள் (a–z, 0–9, . அல்லது _). முதல் மற்றும் கடைசி எழுத்து எழுத்தாகவோ எண்ணாகவோ இருக்க வேண்டும். குறிகளை அடுத்தடுத்து இட வேண்டாம்.</string>
 </resources>

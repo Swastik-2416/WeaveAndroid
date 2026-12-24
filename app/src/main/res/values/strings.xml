@@ -191,4 +191,13 @@
     <string name="ui_unfollow">Unfollow</string>
     <string name="ui_create_your_first_post">Create your first post</string>
     <string name="ui_no_bookmarked_posts_yet">No bookmarked posts yet.</string>
+
+    <string name="account_removed" formatted="false">• Your profile, profile photo and settings\n\n• Your posts, comments, likes and bookmarks\n\n• Your messages. One-to-one chats are removed for both people; in group chats only your messages are removed\n\n• Events you created, and your likes and RSVPs on other events\n\n• Your community questions, answers, upvotes and points\n\n• Communities you created: each passes to another admin if it has one, otherwise it is deleted with its posts and questions\n\n• Pods you host, and your follows and blocks\n\n• Every photo, video, voice note and document you uploaded</string>
+    <string name="account_retained" formatted="false">• None of your content. We keep a record that a deletion was requested, with your account ID and its dates, so we can confirm it completed.\n\n• Reports you filed about other people\'s content, without your name, so our moderators can still act on them.</string>
+    <string name="account_timing" formatted="false">Deletion usually finishes right away. If part of it is still running, it completes within 24 hours.</string>
+    <string name="account_verify" formatted="false">Enter your password to confirm it\'s you.</string>
+    <string name="account_confirm" formatted="false">Your account and everything listed here will be permanently deleted.</string>
+    <string name="account_details" formatted="false">What gets deleted</string>
+    <string name="account_danger" formatted="false">Danger Zone</string>
+    <string name="account_handle_rules">Use 3–30 characters (a–z, 0–9, . or _). Start and end with a letter or number. Keep periods and underscores apart.</string>
 </resources>

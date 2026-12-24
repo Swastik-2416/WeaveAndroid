@@ -114,7 +114,7 @@
     <string name="ui_north_india" formatted="false">उत्तर भारत</string>
     <string name="ui_not_now" formatted="false">आत्ता नाही</string>
     <string name="ui_notable_art_forms" formatted="false">उल्लेखनीय कला प्रकार</string>
-    <string name="ui_one_number" formatted="false">किमान एक अंक (0-9)</string>
+    <string name="ui_one_number" formatted="false">किमान एक अंक (0–9)</string>
     <string name="ui_one_special_character" formatted="false">किमान एक विशेष वर्ण (!@#$)</string>
     <string name="ui_one_uppercase_letter" formatted="false">किमान एक कॅपिटल अक्षर (A-Z)</string>
     <string name="ui_open_source_licenses" formatted="false">ओपन सोर्स परवाने</string>
@@ -191,4 +191,13 @@
     <string name="ui_unfollow">अनफॉलो करा</string>
     <string name="ui_create_your_first_post">पहिली पोस्ट लिहा</string>
     <string name="ui_no_bookmarked_posts_yet">अद्याप कोणतीही पोस्ट जतन केलेली नाही.</string>
+
+    <string name="account_removed" formatted="false">• तुमची प्रोफाइल, प्रोफाइल फोटो आणि सेटिंग्ज\n\n• तुमच्या पोस्ट, टिप्पण्या, आवडी आणि बुकमार्क\n\n• तुमचे संदेश. वैयक्तिक चॅट दोघांसाठी काढले जातात; ग्रुप चॅटमध्ये फक्त तुमचे संदेश काढले जातात\n\n• तुम्ही तयार केलेले कार्यक्रम, आणि इतर कार्यक्रमांवरील तुमच्या आवडी आणि RSVP\n\n• तुमचे कम्युनिटी प्रश्न, उत्तरे, अपव्होट आणि गुण\n\n• तुम्ही तयार केलेल्या कम्युनिटीज: दुसरा अ‍ॅडमिन असल्यास ती त्यांच्याकडे जाते, अन्यथा तिच्या पोस्ट आणि प्रश्नांसह हटवली जाते\n\n• तुम्ही होस्ट केलेले पॉड्स, आणि तुमचे फॉलो व ब्लॉक\n\n• तुम्ही अपलोड केलेला प्रत्येक फोटो, व्हिडिओ, व्हॉइस नोट आणि दस्तऐवज</string>
+    <string name="account_retained" formatted="false">• तुमची कोणतीही सामग्री नाही. हटवण्याची विनंती झाल्याची नोंद, तुमचा खाते ID आणि तारखांसह, आम्ही ठेवतो जेणेकरून ते पूर्ण झाल्याची खात्री करता येईल.\n\n• इतरांच्या सामग्रीबद्दल तुम्ही केलेल्या तक्रारी, तुमच्या नावाशिवाय, जेणेकरून आमचे मॉडरेटर त्यावर कारवाई करू शकतील.</string>
+    <string name="account_timing" formatted="false">हटवणे सहसा लगेच पूर्ण होते. काही भाग अजून सुरू असल्यास, तो 24 तासांत पूर्ण होतो.</string>
+    <string name="account_verify" formatted="false">हे तुम्हीच आहात याची खात्री करण्यासाठी तुमचा पासवर्ड टाका.</string>
+    <string name="account_confirm" formatted="false">तुमचे खाते आणि येथे सूचीबद्ध सर्व काही कायमचे हटवले जाईल.</string>
+    <string name="account_details" formatted="false">काय हटवले जाते</string>
+    <string name="account_danger" formatted="false">धोका क्षेत्र</string>
+    <string name="account_handle_rules">३–३० अक्षरे वापरा (a–z, 0–9, . किंवा _). सुरुवात आणि शेवट अक्षर किंवा अंकाने करा. चिन्हे सलग वापरू नका.</string>
 </resources>

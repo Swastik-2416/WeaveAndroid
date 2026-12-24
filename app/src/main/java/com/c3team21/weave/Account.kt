@@ -1,6 +1,7 @@
 package com.c3team21.weave
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -55,18 +56,21 @@ internal fun passwordRules(current:String,next:String,repeat:String)=listOf(
         verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Text(ui("You can change your username twice every 30 days."),style=MaterialTheme.typography.bodyLarge)
         if(remaining!=null) Text("$remaining / 2 changes left",color=colors.primary)
+        if(remaining==0) history?.mapNotNull { it.instant() }?.sortedDescending()?.getOrNull(1)?.let {
+            Text("Next change: "+it.plus(30,ChronoUnit.DAYS).formatTime("d MMM yyyy"),color=colors.onSurfaceVariant)
+        }
         OutlinedTextField(value,{value=it.trim().lowercase()},Modifier.fillMaxWidth(),singleLine=true,
             enabled=!m.busy && remaining!=0,label={Text(ui("Username"))},prefix={Text("@")},
             keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Ascii,autoCorrectEnabled=false),
             isError=!validHandle(value) || available==false,
             supportingText={Text(when {
                 !checkable -> "${value.length}/30"
-                available==true -> "Username is available"
-                available==false -> "Username is taken"
+                available==true -> ui("Username is available")
+                available==false -> ui("Username is taken")
                 failed -> "Check failed"
                 else -> "Checking availability…"
             })})
-        Text("Use 3–30 lowercase letters, numbers, periods or underscores. Start and end with a letter or number. Keep periods and underscores apart.",
+        Text(stringResource(R.string.account_handle_rules),
             color=colors.onSurfaceVariant)
         if(failed) TextButton({retry++}) {Text("Retry")}
         Button({m.changeUsername(page,value)},Modifier.fillMaxWidth(),
@@ -96,10 +100,12 @@ internal fun passwordRules(current:String,next:String,repeat:String)=listOf(
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         if(deleting) {
             Text(ui("This action is permanent"),style=MaterialTheme.typography.titleLarge,color=colors.error)
-            Text("Your profile, uploads, posts, comments, activity, events, hosted Pods, follows and blocks will be deleted.")
-            Text("Direct chats disappear for both people. Group chats lose only your messages. Communities you created pass to another admin or are deleted with their content.")
+            Text(stringResource(R.string.account_details),style=MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.account_removed))
             Text(ui("What stays"),style=MaterialTheme.typography.titleMedium)
-            Text("Weave keeps your account ID and request dates to track deletion, and keeps reports you filed without your name. Processing can take up to 24 hours.")
+            Text(stringResource(R.string.account_retained))
+            Text(stringResource(R.string.account_timing),color=colors.onSurfaceVariant)
+            Text(stringResource(R.string.account_verify))
         }
         PasswordField("Current password",current,!m.busy) {current=it}
         if(!deleting) {
@@ -123,7 +129,7 @@ internal fun passwordRules(current:String,next:String,repeat:String)=listOf(
         }
     }
     if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text(ui("Permanently delete your account?"))},
-        text={Text("You won’t be able to recover this account or its content.")},
+        text={Text(stringResource(R.string.account_confirm))},
         confirmButton={TextButton({confirm=false;m.deleteAccount(page)}) {Text(ui("Delete account"),color=colors.error)}},
         dismissButton={TextButton({confirm=false}) {Text(ui("Cancel"))}})
 }

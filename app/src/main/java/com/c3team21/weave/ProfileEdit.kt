@@ -93,7 +93,7 @@ internal data class ProfileEdit(val name:String,val bio:String,val city:String,v
                 }
                 if(photo!=null) TextButton({photo=null},enabled=!m.busy) { Text("Undo photo change") }
                 TextButton({m.navigator.open("Username")},enabled=!m.busy) {
-                    Text("Edit username  @"+original.field("username").removePrefix("@"))
+                    Text(ui("Username")+"  @"+original.field("username").removePrefix("@"))
                 }
             }
             OutlinedTextField(edit.name,{edit=edit.copy(name=it)},Modifier.fillMaxWidth(),enabled=!m.busy,

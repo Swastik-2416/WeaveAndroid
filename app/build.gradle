@@ -17,6 +17,7 @@ android {
             buildConfigField 'String', key, groovy.json.JsonOutput.toJson(providers.gradleProperty(key).getOrElse(staging.getProperty(key,'')).trim())
         }
     }
+    bundle { language { enableSplit = false } }
     buildFeatures { compose true; buildConfig true }
 }
 dependencies {

@@ -114,7 +114,7 @@
     <string name="ui_north_india" formatted="false">উত্তৰ ভাৰত</string>
     <string name="ui_not_now" formatted="false">এতিয়া নহয়</string>
     <string name="ui_notable_art_forms" formatted="false">উল্লেখযোগ্য কলাৰূপ</string>
-    <string name="ui_one_number" formatted="false">অন্ততঃ এটা সংখ্যা (0-9)</string>
+    <string name="ui_one_number" formatted="false">অন্ততঃ এটা সংখ্যা (0–9)</string>
     <string name="ui_one_special_character" formatted="false">অন্ততঃ এটা বিশেষ আখৰ (!@#$)</string>
     <string name="ui_one_uppercase_letter" formatted="false">অন্ততঃ এটা ডাঙৰ আখৰ (A-Z)</string>
     <string name="ui_open_source_licenses" formatted="false">মুক্ত উৎস লাইচেন্স</string>
@@ -191,4 +191,13 @@
     <string name="ui_unfollow">অনুসৰণ বন্ধ কৰক</string>
     <string name="ui_create_your_first_post">আপোনাৰ প্ৰথম পোষ্ট লিখক</string>
     <string name="ui_no_bookmarked_posts_yet">এতিয়ালৈকে কোনো পোষ্ট সংৰক্ষণ কৰা নাই।</string>
+
+    <string name="account_removed" formatted="false">• আপোনাৰ প্ৰফাইল, প্ৰফাইল ফটো আৰু ছেটিংছ\n\n• আপোনাৰ পোষ্ট, মন্তব্য, ভাল পোৱা আৰু বুকমাৰ্ক\n\n• আপোনাৰ বাৰ্তা। ব্যক্তিগত চেট দুয়োজনৰ বাবে আঁতৰোৱা হয়; গোট চেটত কেৱল আপোনাৰ বাৰ্তা আঁতৰোৱা হয়\n\n• আপুনি সৃষ্টি কৰা অনুষ্ঠান, আৰু আন অনুষ্ঠানত আপোনাৰ ভাল পোৱা আৰু RSVP\n\n• আপোনাৰ সম্প্ৰদায়ৰ প্ৰশ্ন, উত্তৰ, আপভ\'ট আৰু পইণ্ট\n\n• আপুনি সৃষ্টি কৰা সম্প্ৰদায়: আন এজন এডমিন থাকিলে তেওঁলৈ যায়, নহ\'লে পোষ্ট আৰু প্ৰশ্নসহ মচা হয়\n\n• আপুনি আয়োজন কৰা পড, আৰু আপোনাৰ ফল\' আৰু ব্লক\n\n• আপুনি আপল\'ড কৰা প্ৰতিটো ফটো, ভিডিঅ\', ভইচ নোট আৰু নথি</string>
+    <string name="account_retained" formatted="false">• আপোনাৰ কোনো সমলেই নহয়। মচাৰ অনুৰোধৰ এটা ৰেকৰ্ড, আপোনাৰ একাউণ্ট ID আৰু তাৰিখসহ, আমি ৰাখোঁ যাতে ই সম্পূৰ্ণ হোৱাটো নিশ্চিত কৰিব পাৰোঁ।\n\n• আনৰ সমলৰ বিষয়ে আপুনি দাখিল কৰা ৰিপ\'ৰ্ট, আপোনাৰ নাম অবিহনে, যাতে আমাৰ মডাৰেটৰে ব্যৱস্থা ল\'ব পাৰে।</string>
+    <string name="account_timing" formatted="false">মচা সাধাৰণতে লগে লগে শেষ হয়। কিছু অংশ এতিয়াও চলি থাকিলে, ২৪ ঘণ্টাৰ ভিতৰত সম্পূৰ্ণ হয়।</string>
+    <string name="account_verify" formatted="false">এইটো আপুনিয়েই বুলি নিশ্চিত কৰিবলৈ পাছৱৰ্ড দিয়ক।</string>
+    <string name="account_confirm" formatted="false">আপোনাৰ একাউণ্ট আৰু ইয়াত তালিকাভুক্ত সকলো স্থায়ীভাৱে মচা হ\'ব।</string>
+    <string name="account_details" formatted="false">কি মচা হয়</string>
+    <string name="account_danger" formatted="false">বিপদজনক অংশ</string>
+    <string name="account_handle_rules">৩–৩০টা আখৰ ব্যৱহাৰ কৰক (a–z, 0–9, . বা _)। আৰম্ভণি আৰু শেষত আখৰ বা সংখ্যা ৰাখক। একেৰাহে চিন নিদিব।</string>
 </resources>

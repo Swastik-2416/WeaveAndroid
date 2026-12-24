@@ -114,7 +114,7 @@
     <string name="ui_north_india" formatted="false">উত্তর ভারত</string>
     <string name="ui_not_now" formatted="false">এখন নয়</string>
     <string name="ui_notable_art_forms" formatted="false">উল্লেখযোগ্য শিল্পকলা</string>
-    <string name="ui_one_number" formatted="false">কমপক্ষে একটি সংখ্যা (0-9)</string>
+    <string name="ui_one_number" formatted="false">কমপক্ষে একটি সংখ্যা (0–9)</string>
     <string name="ui_one_special_character" formatted="false">কমপক্ষে একটি বিশেষ অক্ষর (!@#$)</string>
     <string name="ui_one_uppercase_letter" formatted="false">কমপক্ষে একটি বড় হাতের অক্ষর (A-Z)</string>
     <string name="ui_open_source_licenses" formatted="false">ওপেন সোর্স লাইসেন্স</string>
@@ -191,4 +191,13 @@
     <string name="ui_unfollow">আনফলো করুন</string>
     <string name="ui_create_your_first_post">প্রথম পোস্ট লিখুন</string>
     <string name="ui_no_bookmarked_posts_yet">এখনও কোনো পোস্ট সংরক্ষণ করা হয়নি।</string>
+
+    <string name="account_removed" formatted="false">• আপনার প্রোফাইল, প্রোফাইল ছবি এবং সেটিংস\n\n• আপনার পোস্ট, মন্তব্য, পছন্দ এবং বুকমার্ক\n\n• আপনার বার্তা। ব্যক্তিগত চ্যাট দুজনের জন্যই মুছে যায়; গ্রুপ চ্যাটে শুধু আপনার বার্তা মোছা হয়\n\n• আপনার তৈরি ইভেন্ট, এবং অন্যান্য ইভেন্টে আপনার পছন্দ ও RSVP\n\n• আপনার কমিউনিটি প্রশ্ন, উত্তর, আপভোট এবং পয়েন্ট\n\n• আপনার তৈরি কমিউনিটি: অন্য অ্যাডমিন থাকলে সেটি তাঁর কাছে যায়, না থাকলে পোস্ট ও প্রশ্নসহ মুছে ফেলা হয়\n\n• আপনার হোস্ট করা পড, এবং আপনার ফলো ও ব্লক\n\n• আপনার আপলোড করা প্রতিটি ছবি, ভিডিও, ভয়েস নোট এবং নথি</string>
+    <string name="account_retained" formatted="false">• আপনার কোনো কনটেন্টই নয়। মোছার অনুরোধের একটি রেকর্ড, আপনার অ্যাকাউন্ট ID ও তারিখসহ, আমরা রাখি যাতে নিশ্চিত করতে পারি যে তা সম্পূর্ণ হয়েছে।\n\n• অন্যদের কনটেন্ট নিয়ে আপনার করা রিপোর্ট, আপনার নাম ছাড়া, যাতে আমাদের মডারেটররা সেগুলিতে ব্যবস্থা নিতে পারেন।</string>
+    <string name="account_timing" formatted="false">মোছা সাধারণত সঙ্গে সঙ্গে শেষ হয়। কিছু অংশ চলতে থাকলে তা ২৪ ঘণ্টার মধ্যে শেষ হয়।</string>
+    <string name="account_verify" formatted="false">এটি আপনিই তা নিশ্চিত করতে পাসওয়ার্ড দিন।</string>
+    <string name="account_confirm" formatted="false">আপনার অ্যাকাউন্ট এবং এখানে তালিকাভুক্ত সবকিছু স্থায়ীভাবে মুছে ফেলা হবে।</string>
+    <string name="account_details" formatted="false">কী মোছা হয়</string>
+    <string name="account_danger" formatted="false">বিপজ্জনক অংশ</string>
+    <string name="account_handle_rules">৩–৩০টি অক্ষর লিখুন (a–z, 0–9, . বা _)। শুরু ও শেষে বর্ণ বা সংখ্যা রাখুন। পাশাপাশি ডট বা আন্ডারস্কোর দেবেন না।</string>
 </resources>

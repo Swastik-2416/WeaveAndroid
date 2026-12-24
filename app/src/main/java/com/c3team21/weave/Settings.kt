@@ -2,6 +2,8 @@ package com.c3team21.weave
 
 import android.content.Intent
 import androidx.core.net.toUri
+import androidx.core.content.edit
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -45,7 +47,7 @@ private val libraries=mapOf(
     "osmdroid" to "https://github.com/osmdroid/osmdroid/blob/master/LICENSE"
 )
 
-internal val settingPages=setOf("Language","Cultural preferences","Region","About Weave","Open source licenses","Help & support","Privacy & policies","Settings","Username","Change password","Delete account","Edit profile","My communities","Past events","Blocked users")
+internal val settingPages=setOf("Share profile","Language","Cultural preferences","Region","About Weave","Open source licenses","Help & support","Privacy & policies","Settings","Username","Change password","Delete account","Edit profile","My communities","Past events","Blocked users")
 
 @Composable private fun Setting(icon:ImageVector,label:String,action:()->Unit) {
     ListItem(headlineContent={Text(ui(label))},leadingContent={Icon(icon,null,tint=colors.onSurfaceVariant)},
@@ -76,11 +78,7 @@ internal val settingPages=setOf("Language","Cultural preferences","Region","Abou
             "Settings" -> {
                 item { Section("Account & profile") {
                     Setting(Icons.Rounded.Edit,"Edit profile") { nav.open("Edit profile") }
-                    Setting(Icons.Rounded.Share,"Share profile") {
-                        val handle=m["people"].find { it.id==m.user }?.field("username").orEmpty().removePrefix("@")
-                        val text=m.name(m.user)+(if(handle.isBlank()) "" else " (@$handle)")+" on Weave"
-                        launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),null))
-                    }
+                    Setting(Icons.Rounded.Share,"Share profile") { nav.open("Share profile") }
                     Setting(Icons.Rounded.Palette,"Cultural preferences") { nav.open("Cultural preferences") }
                     Setting(Icons.Rounded.Translate,"Language") { nav.open("Language") }
                     Setting(Icons.Rounded.Key,"Change password") { nav.open("Change password") }
@@ -96,10 +94,36 @@ internal val settingPages=setOf("Language","Cultural preferences","Region","Abou
                     Setting(Icons.Rounded.PrivacyTip,"Privacy & policies") { nav.open("Privacy & policies") }
                     Setting(Icons.Rounded.Info,"About Weave") { nav.open("About Weave") }
                 } }
-                item {
-                    OutlinedButton({confirm="logout"},Modifier.fillMaxWidth(),enabled=!m.busy) { Text(ui("Sign out"),color=colors.error) }
-                    TextButton({nav.open("Delete account")},Modifier.fillMaxWidth()) {Text(ui("Delete account"),color=colors.error)}
-                    Text("Weave "+BuildConfig.VERSION_NAME,Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
+                item { Section(stringResource(R.string.account_danger)) {
+                    ListItem(headlineContent={Text(ui("Sign out"),color=colors.error)},
+                        leadingContent={Icon(Icons.AutoMirrored.Rounded.Logout,null,tint=colors.error)},
+                        modifier=Modifier.clickable(enabled=!m.busy) { confirm="logout" })
+                    ListItem(headlineContent={Text(ui("Delete account"),color=colors.error)},
+                        leadingContent={Icon(Icons.Rounded.DeleteOutline,null,tint=colors.error)},
+                        modifier=Modifier.clickable(enabled=!m.busy) { nav.open("Delete account") })
+                } }
+            }
+            "Share profile" -> item {
+                val person=m["people"].find { it.id==m.user }
+                val handle=person?.field("username").orEmpty().removePrefix("@")
+                val name=m.name(m.user)
+                Column(Modifier.fillMaxWidth().padding(vertical=20.dp),
+                    horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally,
+                    verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Avatar(person,name,96.dp)
+                    Text(name,style=MaterialTheme.typography.headlineSmall)
+                    if(handle.isNotBlank()) androidx.compose.foundation.text.selection.SelectionContainer {
+                        Text("@$handle",color=colors.onSurfaceVariant)
+                    }
+                    Button({
+                        val text="$name (@$handle) on Weave"
+                        launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),null))
+                    },Modifier.fillMaxWidth(),enabled=handle.isNotBlank()) { Text(ui("Share profile")) }
+                    TextButton({
+                        context.getSystemService(android.content.ClipboardManager::class.java)
+                            .setPrimaryClip(android.content.ClipData.newPlainText("Username","@$handle"))
+                        android.widget.Toast.makeText(context,"Username copied",android.widget.Toast.LENGTH_SHORT).show()
+                    },enabled=handle.isNotBlank()) {Text("Copy username")}
                 }
             }
             "Language" -> item { LanguageOptions(m) }
@@ -113,7 +137,7 @@ internal val settingPages=setOf("Language","Cultural preferences","Region","Abou
                             culturalInterests.forEach { name ->
                                 FilterChip(name in interests,{
                                     interests=if(name in interests) interests-name else interests+name
-                                    prefs.edit().putStringSet(key,interests).apply()
+                                    prefs.edit { putStringSet(key,interests) }
                                 },label={Text(ui(name))})
                             }
                         }

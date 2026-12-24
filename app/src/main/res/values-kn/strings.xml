@@ -114,7 +114,7 @@
     <string name="ui_north_india" formatted="false">ಉತ್ತರ ಭಾರತ</string>
     <string name="ui_not_now" formatted="false">ಈಗ ಬೇಡ</string>
     <string name="ui_notable_art_forms" formatted="false">ಗಮನಾರ್ಹ ಕಲಾ ಪ್ರಕಾರಗಳು</string>
-    <string name="ui_one_number" formatted="false">ಕನಿಷ್ಠ ಒಂದು ಸಂಖ್ಯೆ (0-9)</string>
+    <string name="ui_one_number" formatted="false">ಕನಿಷ್ಠ ಒಂದು ಸಂಖ್ಯೆ (0–9)</string>
     <string name="ui_one_special_character" formatted="false">ಕನಿಷ್ಠ ಒಂದು ವಿಶೇಷ ಅಕ್ಷರ (!@#$)</string>
     <string name="ui_one_uppercase_letter" formatted="false">ಕನಿಷ್ಠ ಒಂದು ದೊಡ್ಡ ಅಕ್ಷರ (A-Z)</string>
     <string name="ui_open_source_licenses" formatted="false">ಓಪನ್ ಸೋರ್ಸ್ ಪರವಾನಗಿಗಳು</string>
@@ -191,4 +191,13 @@
     <string name="ui_unfollow">ಅನುಸರಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿ</string>
     <string name="ui_create_your_first_post">ಮೊದಲ ಪೋಸ್ಟ್ ಬರೆಯಿರಿ</string>
     <string name="ui_no_bookmarked_posts_yet">ಇನ್ನೂ ಯಾವುದೇ ಪೋಸ್ಟ್ ಉಳಿಸಿಲ್ಲ.</string>
+
+    <string name="account_removed" formatted="false">• ನಿಮ್ಮ ಪ್ರೊಫೈಲ್, ಪ್ರೊಫೈಲ್ ಫೋಟೋ ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳು\n\n• ನಿಮ್ಮ ಪೋಸ್ಟ್‌ಗಳು, ಟಿಪ್ಪಣಿಗಳು, ಇಷ್ಟಗಳು ಮತ್ತು ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು\n\n• ನಿಮ್ಮ ಸಂದೇಶಗಳು. ಖಾಸಗಿ ಚಾಟ್‌ಗಳನ್ನು ಇಬ್ಬರಿಗೂ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ; ಗುಂಪು ಚಾಟ್‌ಗಳಲ್ಲಿ ನಿಮ್ಮ ಸಂದೇಶಗಳನ್ನು ಮಾತ್ರ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ\n\n• ನೀವು ರಚಿಸಿದ ಕಾರ್ಯಕ್ರಮಗಳು, ಮತ್ತು ಇತರ ಕಾರ್ಯಕ್ರಮಗಳಲ್ಲಿ ನಿಮ್ಮ ಇಷ್ಟಗಳು ಹಾಗೂ RSVPಗಳು\n\n• ನಿಮ್ಮ ಸಮುದಾಯ ಪ್ರಶ್ನೆಗಳು, ಉತ್ತರಗಳು, ಅಪ್‌ವೋಟ್‌ಗಳು ಮತ್ತು ಅಂಕಗಳು\n\n• ನೀವು ರಚಿಸಿದ ಸಮುದಾಯಗಳು: ಮತ್ತೊಬ್ಬ ನಿರ್ವಾಹಕರಿದ್ದರೆ ಅವರಿಗೆ ಹೋಗುತ್ತದೆ, ಇಲ್ಲದಿದ್ದರೆ ಅದರ ಪೋಸ್ಟ್‌ಗಳು ಮತ್ತು ಪ್ರಶ್ನೆಗಳೊಂದಿಗೆ ಅಳಿಸಲಾಗುತ್ತದೆ\n\n• ನೀವು ಆತಿಥ್ಯ ವಹಿಸುವ ಪಾಡ್‌ಗಳು, ಮತ್ತು ನಿಮ್ಮ ಅನುಸರಣೆಗಳು ಹಾಗೂ ನಿರ್ಬಂಧಗಳು\n\n• ನೀವು ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಪ್ರತಿ ಫೋಟೋ, ವೀಡಿಯೊ, ಧ್ವನಿ ಟಿಪ್ಪಣಿ ಮತ್ತು ದಾಖಲೆ</string>
+    <string name="account_retained" formatted="false">• ನಿಮ್ಮ ಯಾವುದೇ ವಿಷಯವಿಲ್ಲ. ಅಳಿಸುವಿಕೆ ವಿನಂತಿಸಲಾಗಿದೆ ಎಂಬ ದಾಖಲೆಯನ್ನು, ನಿಮ್ಮ ಖಾತೆ ID ಮತ್ತು ದಿನಾಂಕಗಳೊಂದಿಗೆ, ಅದು ಪೂರ್ಣಗೊಂಡಿದೆಯೆಂದು ದೃಢೀಕರಿಸಲು ಇಟ್ಟುಕೊಳ್ಳುತ್ತೇವೆ.\n\n• ಇತರರ ವಿಷಯದ ಬಗ್ಗೆ ನೀವು ಸಲ್ಲಿಸಿದ ವರದಿಗಳು, ನಿಮ್ಮ ಹೆಸರಿಲ್ಲದೆ, ನಮ್ಮ ಮಾಡರೇಟರ್‌ಗಳು ಕ್ರಮ ಕೈಗೊಳ್ಳಲು.</string>
+    <string name="account_timing" formatted="false">ಅಳಿಸುವಿಕೆ ಸಾಮಾನ್ಯವಾಗಿ ತಕ್ಷಣ ಮುಗಿಯುತ್ತದೆ. ಯಾವುದಾದರೂ ಭಾಗ ಇನ್ನೂ ನಡೆಯುತ್ತಿದ್ದರೆ, 24 ಗಂಟೆಗಳಲ್ಲಿ ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ.</string>
+    <string name="account_verify" formatted="false">ಇದು ನೀವೇ ಎಂದು ದೃಢೀಕರಿಸಲು ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.</string>
+    <string name="account_confirm" formatted="false">ನಿಮ್ಮ ಖಾತೆ ಮತ್ತು ಇಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಿದ ಎಲ್ಲವನ್ನೂ ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="account_details" formatted="false">ಏನು ಅಳಿಸಲಾಗುತ್ತದೆ</string>
+    <string name="account_danger" formatted="false">ಅಪಾಯದ ವಲಯ</string>
+    <string name="account_handle_rules">3–30 ಅಕ್ಷರಗಳು (a–z, 0–9, . ಅಥವಾ _). ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿಯಿಂದ ಆರಂಭಿಸಿ ಮತ್ತು ಕೊನೆಗೊಳಿಸಿ. ಚಿಹ್ನೆಗಳನ್ನು ಸತತವಾಗಿ ಬಳಸಬೇಡಿ.</string>
 </resources>

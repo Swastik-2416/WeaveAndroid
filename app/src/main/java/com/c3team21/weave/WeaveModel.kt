@@ -1,6 +1,7 @@
 package com.c3team21.weave
 
 import android.app.Application
+import androidx.core.content.edit
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -163,7 +164,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
     fun selectLanguage(code:String) {
         require(code in languages)
         language=code
-        prefs.edit().putString("interfaceLanguage",code).apply()
+        prefs.edit { putString("interfaceLanguage",code) }
     }
     var saved by mutableStateOf(prefs.getStringSet("saved",emptySet()).orEmpty().toSet())
     var read by mutableStateOf(prefs.getStringSet("read",emptySet()).orEmpty().toSet())
@@ -358,17 +359,25 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         verifiedPage=null
         val status=JSONObject(api.request("functions/v1/delete-account","POST",JSONObject())).field("status")
         check(status in listOf("completed","pending")) { "Deletion status unknown. Please contact support." }
-        val editor=prefs.edit()
-        prefs.all.keys.filter { it=="draft-$user" || it.startsWith("draft-$user-") || it.startsWith("progress:$user:") ||
-            it=="culture:$user" }.forEach { editor.remove(it) }
-        editor.apply()
+        prefs.edit {
+            prefs.all.keys.filter { it=="draft-$user" || it.startsWith("draft-$user-") || it.startsWith("progress:$user:") ||
+                it=="culture:$user" }.forEach { remove(it) }
+        }
         positions.keys.filter { it.startsWith("progress:$user:") }.forEach { positions.remove(it) }
         clearSession()
         accountNotice=if(status=="completed") "Account deleted." else "Deletion requested. Processing can take up to 24 hours."
     }
 
-    fun logout() {
-        if(!busy) clearSession()
+    fun logout()=execute {
+        try {
+            api.request("auth/v1/logout?scope=local","POST")
+        } catch(e:CancellationException) {
+            throw e
+        } catch(e:Exception) {
+            accountNotice="Signed out on this device. We couldn’t confirm sign-out with the server."
+        } finally {
+            clearSession()
+        }
     }
     private fun clearSession() {
         loginEmail=""

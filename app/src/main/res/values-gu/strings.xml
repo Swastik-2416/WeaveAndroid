@@ -114,7 +114,7 @@
     <string name="ui_north_india" formatted="false">ઉત્તર ભારત</string>
     <string name="ui_not_now" formatted="false">હમણાં નહીં</string>
     <string name="ui_notable_art_forms" formatted="false">નોંધપાત્ર કલા સ્વરૂપો</string>
-    <string name="ui_one_number" formatted="false">ઓછામાં ઓછો એક અંક (0-9)</string>
+    <string name="ui_one_number" formatted="false">ઓછામાં ઓછો એક અંક (0–9)</string>
     <string name="ui_one_special_character" formatted="false">ઓછામાં ઓછો એક વિશેષ અક્ષર (!@#$)</string>
     <string name="ui_one_uppercase_letter" formatted="false">ઓછામાં ઓછો એક કેપિટલ અક્ષર (A-Z)</string>
     <string name="ui_open_source_licenses" formatted="false">ઓપન સોર્સ લાયસન્સ</string>
@@ -191,4 +191,13 @@
     <string name="ui_unfollow">અનુસરવાનું બંધ કરો</string>
     <string name="ui_create_your_first_post">તમારી પહેલી પોસ્ટ લખો</string>
     <string name="ui_no_bookmarked_posts_yet">હજી કોઈ પોસ્ટ સાચવી નથી.</string>
+
+    <string name="account_removed" formatted="false">• તમારી પ્રોફાઇલ, પ્રોફાઇલ ફોટો અને સેટિંગ્સ\n\n• તમારી પોસ્ટ, ટિપ્પણીઓ, પસંદ અને બુકમાર્ક્સ\n\n• તમારા સંદેશા. વ્યક્તિગત ચેટ બંને માટે દૂર થાય છે; ગ્રુપ ચેટમાં ફક્ત તમારા સંદેશા દૂર થાય છે\n\n• તમે બનાવેલા કાર્યક્રમો, અને અન્ય કાર્યક્રમો પરની તમારી પસંદ અને RSVP\n\n• તમારી કોમ્યુનિટીના પ્રશ્નો, જવાબો, અપવોટ અને પોઇન્ટ\n\n• તમે બનાવેલી કોમ્યુનિટીઓ: બીજા એડમિન હોય તો તેમને મળે છે, નહીં તો તેની પોસ્ટ અને પ્રશ્નો સાથે કાઢી નખાય છે\n\n• તમે હોસ્ટ કરેલા પોડ્સ, અને તમારા ફૉલો અને બ્લૉક\n\n• તમે અપલોડ કરેલો દરેક ફોટો, વિડિયો, વૉઇસ નોટ અને દસ્તાવેજ</string>
+    <string name="account_retained" formatted="false">• તમારી કોઈ સામગ્રી નહીં. કાઢી નાખવાની વિનંતીનો રેકોર્ડ, તમારા એકાઉન્ટ ID અને તારીખો સાથે, અમે રાખીએ છીએ જેથી તે પૂર્ણ થયાની પુષ્ટિ કરી શકીએ.\n\n• બીજાની સામગ્રી વિશે તમે કરેલી જાણ, તમારા નામ વગર, જેથી અમારા મોડરેટર તેના પર કાર્યવાહી કરી શકે.</string>
+    <string name="account_timing" formatted="false">કાઢી નાખવાનું સામાન્ય રીતે તરત પૂરું થાય છે. જો કોઈ ભાગ હજી ચાલુ હોય, તો તે 24 કલાકમાં પૂર્ણ થાય છે.</string>
+    <string name="account_verify" formatted="false">આ તમે જ છો તેની પુષ્ટિ કરવા તમારો પાસવર્ડ દાખલ કરો.</string>
+    <string name="account_confirm" formatted="false">તમારું એકાઉન્ટ અને અહીં સૂચિબદ્ધ બધું કાયમ માટે કાઢી નખાશે.</string>
+    <string name="account_details" formatted="false">શું કાઢી નખાય છે</string>
+    <string name="account_danger" formatted="false">જોખમી વિભાગ</string>
+    <string name="account_handle_rules">૩–૩૦ અક્ષરો વાપરો (a–z, 0–9, . અથવા _). શરૂઆત અને અંત અક્ષર કે અંકથી કરો. ચિહ્નો સળંગ ન લખો.</string>
 </resources>
