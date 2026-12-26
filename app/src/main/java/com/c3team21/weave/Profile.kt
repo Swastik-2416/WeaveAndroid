@@ -209,10 +209,10 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
     val mine=id==m.user
     val name=person?.field("name").orEmpty().ifBlank { m.name(id) }
     val source=person?.field("profile_picture")?.takeIf { it.startsWith("https://") }
-    val owner=m["viewer"].singleOrNull { it.id==id }
+
     var preview by remember { mutableStateOf(false) }
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if(uri!=null && owner!=null) m.saveProfile(null,owner,ProfileEdit.from(owner),uri.toString())
+        if(uri!=null) m.updateAvatar(uri.toString())
     }
     val gold=Color(0xffe6b141)
     val accent=colors.primary
@@ -231,7 +231,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
                     }
                     Box(Modifier.offset(x=6.dp,y=(-5).dp).rotate(-20f).size(50.dp,15.dp).background(gold.copy(.5f)))
                     if(mine) FilledIconButton({picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))},
-                        Modifier.align(Alignment.BottomEnd).offset(x=8.dp,y=8.dp),enabled=!m.busy && owner!=null) {
+                        Modifier.align(Alignment.BottomEnd).size(48.dp),enabled=!m.busy) {
                         Icon(Icons.Rounded.PhotoCamera,"Change profile photo",Modifier.size(18.dp))
                     }
                 }
@@ -242,9 +242,7 @@ internal fun pastEvents(events:List<TownEvent>,user:String,joined:Set<String>,cr
                     person?.field("username")?.takeIf {it.isNotBlank()}?.let {
                         Text("@"+it.removePrefix("@"),style=MaterialTheme.typography.bodyMedium,color=colors.onSurfaceVariant)
                     }
-                    if(mine) TextButton({m.navigator.open("Edit profile")},contentPadding=PaddingValues(horizontal=0.dp)) {
-                        Text(ui("Edit profile"))
-                    }
+
                 }
             }
         }

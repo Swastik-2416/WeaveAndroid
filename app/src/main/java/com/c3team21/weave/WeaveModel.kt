@@ -291,7 +291,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         if(navigator.stack.last().title=="Sign in") {
             navigator.back()
             resumeCreation?.let { navigator.open(it) }
-        } else if(navigator.stack.last().title!="Profile") navigator.tab("Home")
+        } else if(navigator.stack.last().title !in listOf("Profile","Chats")) navigator.tab("Home")
         resumeCreation=null
         user=result.getJSONObject("user").getString("id")
         val owner=user
@@ -524,6 +524,15 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
     internal fun saveProfile(page:Page?,original:JSONObject,edit:ProfileEdit,photo:String?)=execute {
         check(user.isNotBlank() && original.id==user && edit.valid) { "Check your profile details." }
         val patch=edit.changes(original)
+        writeProfile(page,patch,photo)
+    }
+
+    fun updateAvatar(photo:String)=execute {
+        check(user.isNotBlank())
+        writeProfile(null,JSONObject(),photo)
+    }
+
+    private suspend fun writeProfile(page:Page?,patch:JSONObject,photo:String?) {
         if(photo!=null) {
             val path="profile-images/$user/avatar.jpg"
             api.request("storage/v1/object/$path","POST",jpeg=preparePhoto(getApplication(),photo),upsert=true)
@@ -568,6 +577,22 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
         ProfileContent(posts,connectionIds(edges,id,false,blockedAuthors),connectionIds(edges,id,true,blockedAuthors))
     }
 
+    suspend fun searchDirectory(section:String,query:String):List<JSONObject> {
+        val args=JSONObject().put("query",query.trim())
+        val function=when(section) {
+            "Buzz" -> { args.put("caller_id",user.ifBlank { null } ?: JSONObject.NULL); "search_posts" }
+            "Community" -> "search_communities"
+            "InTown" -> "search_events"
+            "People" -> { args.put("result_limit",30).put("result_offset",0); "search_profiles" }
+            else -> error("Unknown search category")
+        }
+        return JSONArray(api.request("rest/v1/rpc/$function","POST",args)).rows().filter {
+            it.id !in reportedIds && !it.optBoolean("is_deleted") &&
+                listOf("id","user_id","created_by","organizer_id").none { key -> blocked(it.field(key)) } &&
+                (section!="InTown" || it.optBoolean("is_public",true) || has("community_memberships","community_id",it.field("community_id")))
+        }
+    }
+
     fun contactHost(id:String)=execute {
         check(user.isNotBlank() && user!=id)
         val existing=this["Chats"].firstOrNull { !it.optBoolean("is_group") && it.other(user)==id }
@@ -578,7 +603,7 @@ class WeaveModel(app:Application): AndroidViewModel(app) {
             api.request("rest/v1/conversations","POST",chat)
             data=data+("Chats" to (this["Chats"]+chat))
         }
-        if(navigator.stack.last().title in listOf("Event","Author")) navigator.open("Messages",chat)
+        if(navigator.stack.last().title in listOf("Event","Author","New message","Profile")) navigator.open("Messages",chat)
     }
     fun change(table:String, values:Map<String,String>, remove:Boolean=false, done:()->Unit={}) = execute {
         check(user.isNotEmpty()) { "Sign in to continue." }

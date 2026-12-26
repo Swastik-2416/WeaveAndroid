@@ -241,6 +241,10 @@ val colors @Composable get() = MaterialTheme.colorScheme
                     Settings(page,m,Modifier.padding(inset).consumeWindowInsets(inset))
                     return@SaveableStateProvider
                 }
+                if(title=="Search" || title=="New message" || title=="Chats" && m.user.isNotEmpty()) {
+                    Directory(page,m,Modifier.padding(inset))
+                    return@SaveableStateProvider
+                }
                 val state=rememberLazyListState()
                 var search by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
                 LazyColumn(Modifier.fillMaxSize().padding(inset),state,
@@ -254,15 +258,8 @@ val colors @Composable get() = MaterialTheme.colorScheme
                             if(joined.isEmpty()) item { Action("Explore InTown") { nav.tab("InTown") } }
                             items(joined) { Event(it,m) }
                         }
-                        "Search","Saved stories" -> {
-                            item { OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),placeholder={Text(if(title=="Search") "Search Weave" else "Find stories or collections")},shape=CircleShape,singleLine=true) }
-                            if(title=="Search" && search.isNotBlank()) {
-                                tabs.slice(1..3).forEach { type ->
-                                    val matches=m[type].filter { (it.field("name")+it.field("content")).contains(search,true) }
-                                    if(matches.isNotEmpty()) item { Heading(type) }
-                                    items(matches) { SocialCard(type,it,m,nav) }
-                                }
-                            }
+                        "Saved stories" -> {
+                            item { OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),label={Text("Find stories or collections")},singleLine=true) }
                             val found=m.stories.filter { (title!="Saved stories" || it.title in m.saved) &&
                                 (it.book+" "+it.title+" "+it.subtitle).contains(search,true) }
                             if(found.isEmpty()) item { Text("No stories found.") }
